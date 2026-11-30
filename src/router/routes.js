@@ -118,10 +118,16 @@ const routes = [
          component: () => import('@/pages/EditAppointmentPage.vue'),
        },
 
-      // {
-      //   path: 'profile',
-      //   component: () => import('@/pages/ProfilePage.vue'),
-      // },
+       //ruta za korisnički profil
+       {
+         path: 'profile',
+         component: () => import('@/pages/ProfilePage.vue'),
+       },
+       // Ruta za promjenu lozinke prijavljenog trenera
+       {
+         path: 'profile/change-password',
+         component: () => import('@/pages/EditPasswordPage.vue'),
+       },
 
      ], //Children zagrada
 

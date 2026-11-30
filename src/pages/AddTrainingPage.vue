@@ -644,7 +644,6 @@ onMounted(async () => {
     border-radius: 16px;
     padding: 16px;
     box-sizing: border-box;
-    margin-bottom: 20px;
 }
 /*LABELA ODRAĐENE VJEŽBE */
 .exercises-label{
@@ -683,13 +682,13 @@ onMounted(async () => {
 /*GUMB SPREMI KOMPLETAN TRENING */
 .buttons-container{
   flex-shrink: 0;
-  padding: 8px 12px 12px;
-  box-sizing: border-box;
+  padding: 12px 16px 20px;
 }
 .save-button{
   width: 100%;
-  height:52px;
-  font-size:18px;
+  min-height: 46px;
+  background: #BDC4D4;
+  font-weight: 700;
 }
 
 </style>

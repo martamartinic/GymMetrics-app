@@ -1097,7 +1097,7 @@ onMounted(async () => {
 /* Naslov DETALJI KLIJENTA */
 .page-title {
   color: #BDC4D4;
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 600;
   text-align: center;
 }
@@ -1240,7 +1240,7 @@ onMounted(async () => {
   color: #BDC4D4;
   font-size: 17px;
   font-weight: 700;
-  margin-bottom: 6px;  /* Razmak ispod imena. */
+  margin-bottom: 6px;  /* Razmak ispod imena */
 }
 .client-detail {
   color: rgba(189, 196, 212, 0.82);

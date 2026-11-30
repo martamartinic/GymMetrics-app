@@ -802,14 +802,6 @@ onMounted(async () => {
 
 /* Zaglavlje odabranog dana */
 .selected-day-header {
- /* display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 16px 8px;
-  border-bottom: 1px solid rgba(189, 196, 212, 0.35);
-  flex-shrink: 0;*/
-
   width: 100%;
   box-sizing: border-box;
   padding: 12px 8px;
@@ -899,17 +891,7 @@ onMounted(async () => {
 
 /* Oznaka sata s lijeve strane */
 .hour-label {
- /* position: absolute;
-  top: -9px;
-  left: 8px;
-  width: 48px;
-  color: #BDC4D4;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: left;
-  */
-
-   position: absolute;
+  position: absolute;
   top: -9px;
   left: 8px;
   z-index: 1;

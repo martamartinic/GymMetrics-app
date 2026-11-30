@@ -135,15 +135,7 @@ class AuthService {
                 ]
             ); //await db.run zagrada
 
-            //privremeno dodano za provjeru što se sprema u bazu:
-            //obrisat prije pusha završne verzije
-            /*const trener = await db.query(
-                `SELECT Ime_trenera, Prezime_trenera, Email, Lozinka FROM Treneri`
-            )//const trener zagrada
-            console.log(trener.values);
-            */
-
-            //novo
+             //novo
             const noviTrener = await db.query(
                 `
                 SELECT
@@ -172,13 +164,6 @@ class AuthService {
                     email: trener.Email
                 }//trener zagrada
             } //return zagrada
-           
-            //ovo je ostalo od prije:
-            // Ako je sve prije uspješno prošlo vraća se poruka za uspješnu registraciju.
-        /*    return {
-                success: true, message: 'Registracija je uspješna!'
-            }; //return zagrada
-            */
 
         } //try zagrada
 
@@ -200,73 +185,166 @@ class AuthService {
 
     async login(email, lozinka){
 
-    try{
-        const db = this.getDatabase();   //dohvaća bazu
+        try{
+            const db = this.getDatabase();   //dohvaća bazu
 
-        if(!db){    //provjera baze, ako baza nije otvorena šalje se poruka
-            return{
-                success:false, message:'SQLite baza nije otvorena.'
+            if(!db){    //provjera baze, ako baza nije otvorena šalje se poruka
+                return{
+                    success:false, message:'SQLite baza nije otvorena.'
+                }; //return zagrada
+            } //if zagrada
+
+            //kako bi se sprječilo da MARTA@gmail.com i marta@gmail.com budu različiti korisnici
+            email = email.trim().toLowerCase();
+            //lozinka = lozinka.trim();
+
+            const rezultat = await db.query(   //uzima trenera //dohvat trenera po emailu
+                `
+                SELECT
+                    ID_trenera,
+                    Ime_trenera,
+                    Prezime_trenera,
+                    Email,
+                    Lozinka
+                FROM Treneri
+                WHERE Email = ?;
+                `,
+            [email]
+            ); //const rezultat zagrada
+
+            if(!rezultat.values || rezultat.values.length === 0){   //ako email ne postoji javlja se poruka
+                return{
+                    success:false, message:'Email ili lozinka nije ispravna!' //kako bi se zaštitilo znanje postoji li određeni email u bazi ili ne
+                };
+
+            } //if zagrada
+
+            const trener = rezultat.values[0];  //dohvaća trenera (uzima prvi i jedini red)
+
+            const ispravnaLozinka = await this.verifyPassword(   //provjera lozinke -->ako bcrypt vrati true trener je prijavljen
+                lozinka,
+                trener.Lozinka
+            ); //const ispravnalozinka zagrada
+
+            if(!ispravnaLozinka){
+                return{
+                    success:false, message:'Email ili lozinka nije ispravna' 
+                };
+            } //if zagrada
+
+            return{  //vraća podatke o treneru kako bi kasnije spremili trenutnog trenera u pinia store
+                success:true, message:'Prijava uspješna.',
+                trener:{
+                    id:trener.ID_trenera,
+                    ime:trener.Ime_trenera,
+                    prezime:trener.Prezime_trenera,
+                    email:trener.Email
+                } //trener zagrada
             }; //return zagrada
-        } //if zagrada
 
-        //kako bi se sprječilo da MARTA@gmail.com i marta@gmail.com budu različiti korisnici
-        email = email.trim().toLowerCase();
-        //lozinka = lozinka.trim();
-
-        const rezultat = await db.query(   //uzima trenera //dohvat trenera po emailu
-            `
-            SELECT
-                ID_trenera,
-                Ime_trenera,
-                Prezime_trenera,
-                Email,
-                Lozinka
-            FROM Treneri
-            WHERE Email = ?;
-            `,
-        [email]
-        ); //const rezultat zagrada
-
-        if(!rezultat.values || rezultat.values.length === 0){   //ako email ne postoji javlja se poruka
+        } //try zagrada
+        catch(error){
+            console.error('Greška kod prijave:', error);
             return{
-                success:false, message:'Email ili lozinka nije ispravna!' //kako bi se zaštitilo znanje postoji li određeni email u bazi ili ne
+                success:false, message:'Greška kod prijave.'
             };
+        } //catch error zagrada
 
-        } //if zagrada
+    } //async login zagrada
 
-        const trener = rezultat.values[0];  //dohvaća trenera (uzima prvi i jedini red)
+    // FUNKCIJA ZA PROMJENU LOZINKE TRENERA
+    //metoda dohvaća hash postojeće lozinke prijavljenog trenera, provjerava odgovara li unesena stara lozinka spremljenom hashu, ako je stara lozinka pogrešna, vraća poruku o pogrešci, aAko je ispravna, hashira novu lozinku, sprema novi hash u stupac Lozinka tablice Treneri
+    async changePassword(trainerId, oldPassword, newPassword) {
 
-        const ispravnaLozinka = await this.verifyPassword(   //provjera lozinke -->ako bcrypt vrati true trener je prijavljen
-            lozinka,
-            trener.Lozinka
-        ); //const ispravnalozinka zagrada
+        try {
+            const db = this.getDatabase() // Dohvaća otvorenu SQLite bazu
 
-        if(!ispravnaLozinka){
-            return{
-                success:false, message:'Email ili lozinka nije ispravna' 
-            };
-        } //if zagrada
+            // Provjera je li baza otvorena
+            if (!db) {
+                return {
+                    success: false,
+                    message: 'SQLite baza nije otvorena.'
+                }
+            } //if zagrada
 
-        return{  //vraća podatke o treneru kako bi kasnije spremili trenutnog trenera u pinia store
-            success:true, message:'Prijava uspješna.',
-            trener:{
-                id:trener.ID_trenera,
-                ime:trener.Ime_trenera,
-                prezime:trener.Prezime_trenera,
-                email:trener.Email
-            } //trener zagrada
-        }; //return zagrada
+            // Provjera obaveznih podataka
+            if (!trainerId || !oldPassword || !newPassword) {
+                return {
+                    success: false,
+                    message: 'Sva polja su obavezna.'
+                }
+            } //if zagrada
 
-    } //try zagrada
-    catch(error){
-        console.error('Greška kod prijave:', error);
-        return{
-            success:false, message:'Greška kod prijave.'
-        };
-    } //catch error zagrada
+            // Dohvaća trenutni hash lozinke prijavljenog trenera
+            const rezultat = await db.query(
+                `
+                SELECT Lozinka
+                FROM Treneri
+                WHERE ID_trenera = ?;
+                `,
+                [trainerId]
+            )
 
-} //async login zagrada
+            // Provjera postoji li trener
+            if (!rezultat.values || rezultat.values.length === 0) {
+                return {
+                    success: false,
+                    message: 'Podaci o treneru nisu pronađeni.'
+                }
+            } //if zagrada
 
+            const trenutniHash = rezultat.values[0].Lozinka
+
+            // Provjerava odgovara li unesena stara lozinka spremljenom hashu
+            const ispravnaLozinka = await this.verifyPassword(
+                oldPassword,
+                trenutniHash
+            )
+
+            if (!ispravnaLozinka) {
+                return {
+                    success: false,
+                    message: 'Stara lozinka nije ispravna.'
+                }
+            } //if zagrada
+
+            // Hashira novu lozinku prije spremanja u bazu
+            const noviHash = await this.hashPassword(newPassword)
+
+            // Sprema novi hash lozinke u bazu
+            const promjena = await db.run(
+                `
+                UPDATE Treneri
+                SET Lozinka = ?
+                WHERE ID_trenera = ?;
+                `,
+                [noviHash, trainerId],
+                false
+            )
+
+            // Provjera je li lozinka uspješno promijenjena
+            if (promjena?.changes?.changes === 0) {
+                return {
+                    success: false,
+                    message: 'Lozinka nije promijenjena.'
+                }
+            } //if zagrada
+
+            return {
+                success: true,
+                message: 'Lozinka je uspješno promijenjena!'
+            }
+
+        } catch (error) {
+            console.error('Greška kod promjene lozinke:', error)
+
+            return {
+                success: false,
+                message: 'Došlo je do greške prilikom promjene lozinke.'
+            }
+        } //catch zagrada
+
+    } // changePassword zagrada
 
 } //class authservice zagrada
 
