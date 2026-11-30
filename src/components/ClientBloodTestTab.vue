@@ -617,12 +617,15 @@ watch(
 
 /* Poruka kada nema podataka za grafikon */
 .chart-placeholder-empty-text {
-  color: rgba(189, 196, 212, 0.65);
-  font-size: 13px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 110px;
+  padding: 18px 8px;
+  color: #BDC4D4;
+  font-size: 12px;
   font-weight: 600;
   text-align: center;
-  margin-top: 80px;
-  margin-bottom: 40px;
 }
 
 /* Poruke učitavanja i praznog stanja */
@@ -630,9 +633,9 @@ watch(
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 80px;
-  padding: 16px 8px;
-  color: rgba(189, 196, 212, 0.65);
+  min-height: 110px;
+  padding: 18px 8px;
+  color: #BDC4D4;
   font-size: 12px;
   font-weight: 600;
   text-align: center;

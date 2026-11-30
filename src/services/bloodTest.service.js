@@ -1,4 +1,4 @@
-//servis služi kao centralno mjesto preko kojeg će aplikacija komunicirati sa svime vezano uz krvnu sliku klijenta // Servis je zadužen za pristup podacima krvne slike u SQLite bazi -- komponente pozivaju metode u ovom servisu umjessto pisanja SQL upita
+//servis služi kao centralno mjesto preko kojeg će aplikacija komunicirati sa svime vezano uz krvnu sliku klijenta // Servis je zadužen za pristup podacima krvne slike u SQLite bazi -- komponente pozivaju metode u ovom servisu umjesto pisanja SQL upita
 
 // Uvoz servisa koji daje pristup otvorenoj SQLite bazi
 import databaseService from './database.service'

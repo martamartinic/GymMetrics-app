@@ -213,6 +213,39 @@
             </div>
         </div>
     </div>
+
+      <!-- Dijalog za potvrdu brisanja mjerenja -->
+    <q-dialog v-model="showDeleteDialog">
+        <q-card class="delete-dialog">
+
+            <q-card-section class="dialog-message">
+                Jeste li sigurni da želite obrisati ovo mjerenje klijenta?
+            </q-card-section>
+
+            <q-card-actions align="right" class="dialog-actions">
+                <q-btn
+                    flat
+                    label="ODUSTANI"
+                    no-caps
+                    class="cancel-button"
+                    :disable="deleting"
+                    @click="showDeleteDialog = false"
+                />
+
+                <q-btn
+                    unelevated
+                    rounded
+                    label="OBRIŠI"
+                    no-caps
+                    class="confirm-delete-button"
+                    :loading="deleting"
+                    @click="confirmDeleteMeasurement"
+                />
+            </q-card-actions>
+
+        </q-card>
+    </q-dialog>
+
 </template>
 
 <script setup>
@@ -260,6 +293,11 @@ const measurementPeriods = [
     { id: '1y', label: '1 GOD' },
     { id: 'all', label: 'SVE' }
 ]
+
+//REAKTIVNE VARIJABLE ZA BRISANJE:
+const showDeleteDialog = ref(false) // Kontrola prikaza dijaloga za brisanje mjerenja
+const selectedMeasurement = ref(null)  // Spremanje odabranog mjerenja koje se želi obrisati
+const deleting = ref(false)  // Praćenje postupka brisanja
 
 //PORUKE ZA NAPREDAK  PROGRESS BAR
 const progressPoruka = computed(() => {
@@ -585,6 +623,7 @@ function showMoreMeasurements() {
 
 // Brisanje pojedinačnog zapisa mjerenja
 async function deleteMeasurement(measurement) {
+    /*
     // Provjera postoji li zapis
     if (!measurement) { return } // if
 
@@ -632,7 +671,72 @@ async function deleteMeasurement(measurement) {
             position: 'top'
         })
     } // try/catch
+     */
+
+     // Provjera postoji li zapis mjerenja
+    if (!measurement) { return } // if
+
+    // Spremanje odabranog mjerenja
+    selectedMeasurement.value = measurement
+
+    // Otvaranje popup prozora
+    showDeleteDialog.value = true
 } // deleteMeasurement
+// FUNKCIJA ZA POTVRDU I BRISANJE MJERENJA
+async function confirmDeleteMeasurement() {
+    // Provjera postoji li odabrano mjerenje i traje li već brisanje
+    if (!selectedMeasurement.value || deleting.value) { return } // if
+
+    // Uključivanje oznake učitavanja
+    deleting.value = true
+
+    try {
+        // Poziv servisne metode za brisanje mjerenja
+        const result = await measurementService.deleteMeasurement(
+            selectedMeasurement.value.id
+        )
+
+        // Provjera rezultata brisanja
+        if (result === 0 || result?.changes === 0) {
+            Notify.create({
+                message: 'Mjerenje nije pronađeno ili nije obrisano',
+                type: 'negative',
+                position: 'top'
+            })
+
+            return
+        } // if
+
+        // Zatvaranje popup prozora
+        showDeleteDialog.value = false
+
+        // Poništavanje odabranog mjerenja
+        selectedMeasurement.value = null
+
+        // Ponovno učitavanje zapisa nakon brisanja
+        await loadMeasurements()
+
+        // Obavijest o uspješnom brisanju
+        Notify.create({
+            message: 'Uspješno brisanje mjerenja klijenta',
+            type: 'positive',
+            position: 'top'
+        })
+
+    } catch (error) {
+        console.error('Greška pri brisanju mjerenja klijenta:', error)
+
+        Notify.create({
+            message: 'Greška pri brisanju mjerenja klijenta',
+            type: 'negative',
+            position: 'top'
+        })
+
+    } finally {
+        // Isključivanje oznake učitavanja
+        deleting.value = false
+    } // try/catch/finally
+} // confirmDeleteMeasurement
 
 // Ponovno postavljanje broja kartica nakon promjene vrste
 watch(selectedMeasurementTypeId, () => {
@@ -880,20 +984,28 @@ onMounted(async () => {
 
 /* Poruka kada nema podataka */
 .chart-placeholder-empty-text {
-    color: rgba(189, 196, 212, 0.65);
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
-    margin-top: 80px;
-    margin-bottom: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 110px;
+  padding: 18px 8px;
+  color: #BDC4D4;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* Poruke praznog stanja */
 .empty-measurements {
-    text-align: center;
-    padding: 20px 10px;
-    color: rgba(189, 196, 212, 0.65);
-    font-size: 13px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 110px;
+  padding: 18px 8px;
+  color: #BDC4D4;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* Kartica pojedinačnog mjerenja */
@@ -959,5 +1071,37 @@ onMounted(async () => {
 .show-more-button {
     color: #BDC4D4;
     font-weight: 600;
+}
+
+/* Okvir dijaloga za potvrdu brisanja */
+.delete-dialog {
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid rgba(189, 196, 212, 0.45);
+  border-radius: 16px;
+  background: #1C2E4A;
+  color: #FFFFFF;
+}
+/* Tekst potvrde */
+.dialog-message {
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* Područje gumba dijaloga */
+.dialog-actions {
+  padding: 8px 16px 16px;
+}
+/* Gumb za odustajanje */
+.cancel-button {
+  color: #BDC4D4;
+  font-weight: 600;
+}
+/* Gumb za potvrdu brisanja */
+.confirm-delete-button {
+  background: #BDC4D4;
+  color: #0F1A2B;
+  font-weight: 700;
+  padding: 0 18px;
 }
 </style>

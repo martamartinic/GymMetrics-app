@@ -192,7 +192,7 @@
         <div class="pressure-title"> POSLJEDNJI ZAPISI TLAKA </div>
 
         <!-- poruka kada klijent nema nijedan zapis -->
-        <div v-if="allPressures.length === 0 && !loading" class="empty-text">
+        <div v-if="allPressures.length === 0 && !loading" class="chart-placeholder-empty-text">
             ZA KLIJENTA JOŠ NEMA SPREMLJENIH ZAPISA TLAKA
         </div>
 

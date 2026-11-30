@@ -416,7 +416,7 @@ watch(
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 90px;
+    min-height: 110px;
     padding: 18px 8px;
     color: #BDC4D4;
     font-size: 12px;

@@ -451,7 +451,6 @@ async function saveTraining() {
   )
 
   // POKRETANJE SPREMANJA.
-
   // Tek sada uključuje se loading // Ovo je važno jer kod neispravnog unosa više se gumb ne ostavlja trajno u loading stanju
   loading.value = true
 

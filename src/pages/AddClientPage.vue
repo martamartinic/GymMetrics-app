@@ -561,8 +561,8 @@ async function saveClient() {
         //poziv fumkcije za restiranje forme nakon uspješnog spremanja klijenta
         resetClientForm()
 
-        //vraćanje korisnika/trenera natrag na dashboard
-       // router.back()
+       // POVRATAK NA DASHBOARD
+      await router.push('/dashboard')
 
     } //try zagrada
     //hvatanje pogrešaka

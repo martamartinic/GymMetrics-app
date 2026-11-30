@@ -1,5 +1,4 @@
 <!-- TAB TESTOVI NA EKRANU DETALJA KLIJENTA -->
-<!-- sadrži gumb za unos, sažetak napretka, izbor vrste testa, grafikon i zapise testova klijenta -->
 
 <template>
     <!-- Glavni sadržaj kartice testova -->
@@ -222,6 +221,40 @@
             </div>
         </div>
     </div>
+
+
+    <!-- Dijalog za potvrdu brisanja testa -->
+    <q-dialog v-model="showDeleteDialog">
+        <q-card class="delete-dialog">
+
+            <q-card-section class="dialog-message">
+                Jeste li sigurni da želite obrisati ovaj test klijenta?
+            </q-card-section>
+
+            <q-card-actions align="right" class="dialog-actions">
+                <q-btn
+                    flat
+                    label="ODUSTANI"
+                    no-caps
+                    class="cancel-button"
+                    :disable="deleting"
+                    @click="showDeleteDialog = false"
+                />
+
+                <q-btn
+                    unelevated
+                    rounded
+                    label="OBRIŠI"
+                    no-caps
+                    class="confirm-delete-button"
+                    :loading="deleting"
+                    @click="confirmDeleteTest"
+                />
+            </q-card-actions>
+
+        </q-card>
+    </q-dialog>
+
 </template>
 
 <script setup>
@@ -238,6 +271,9 @@ import { Notify } from 'quasar'
 import testsService from '@/services/tests.service'
 // Komponenta linijskog grafikona
 import TestsLineChart from '@/components/TestsLineChart.vue'
+
+// Uvoz servisa za ažuriranje statusa klijenta
+import clientService from '@/services/client.service'
 
 //podaci klijenta stižu iz roditeljske komponente
 const props = defineProps({
@@ -259,6 +295,11 @@ const testPeriods = [
   {id: '1y', label: '1 GOD'},
   {id: 'all', label: 'SVE'}
 ] //const testPeriods zagrada
+
+//REAKTIVNE VARIJABLE ZA BRISANJE:
+const showDeleteDialog = ref(false) // Kontrola prikaza dijaloga za brisanje testa
+const selectedTest = ref(null) // Spremanje odabranog testa koji se želi obrisati
+const deleting = ref(false)  // Praćenje postupka brisanja
 
 //PORUKE ZA NAPREDAK - PROGRESS BAR
 const progressPoruka = computed(() => {
@@ -560,6 +601,7 @@ function showMoreTests() {
 
 //FUNKCIJA ZA BRISANJE POJEDINAČNOG ZAPISA TESTA KLIJENTA
 async function deleteTest(test){
+    /*
     if(!test) {return } //provjera postoji li zapis testa klijenta
 
     //potvrda prije trajnog brisanja
@@ -601,7 +643,76 @@ async function deleteTest(test){
             positon: 'top'
         }) //notify zagrada
     } //catch zagrada
+     */
+
+    // Provjera postoji li zapis testa
+    if (!test) { return } // if
+
+    // Spremanje odabranog testa
+    selectedTest.value = test
+
+    // Otvaranje popup prozora
+    showDeleteDialog.value = true
+
 } //deleteTest zagrada
+// FUNKCIJA ZA POTVRDU I BRISANJE TESTA
+async function confirmDeleteTest() {
+    // Provjera postoji li odabrani test i traje li već brisanje
+    if (!selectedTest.value || deleting.value) { return } // if
+
+    // Uključivanje oznake učitavanja
+    deleting.value = true
+
+    try {
+        // Poziv servisne metode za brisanje testa
+        const rezultat = await testsService.deleteTest(
+            selectedTest.value.id
+        )
+
+        // Provjera rezultata brisanja
+        if (rezultat === 0 || rezultat?.changes === 0) {
+            Notify.create({
+                message: 'Test klijenta nije pronađen ili nije obrisan',
+                type: 'negative',
+                position: 'top'
+            })
+
+            return
+        } // if
+
+        // Zatvaranje popup prozora
+        showDeleteDialog.value = false
+
+        // Poništavanje odabranog testa
+        selectedTest.value = null
+
+        // Ponovno izračunavanje statusa klijenta nakon brisanja testa
+        await clientService.updateClientActivityStatus(null, props.client.id)
+
+        // Ponovno učitavanje zapisa nakon brisanja
+        await loadTests()
+
+        // Obavijest o uspješnom brisanju
+        Notify.create({
+            message: 'Uspješno brisanje testa klijenta',
+            type: 'positive',
+            position: 'top'
+        })
+
+    } catch (error) {
+        console.error('Greška pri brisanju testa klijenta:', error)
+
+        Notify.create({
+            message: 'Greška pri brisanju testa klijenta',
+            type: 'negative',
+            position: 'top'
+        })
+
+    } finally {
+        // Isključivanje oznake učitavanja
+        deleting.value = false
+    } // try/catch/finally
+} // confirmDeleteTest
 
 //PONOVNO POSTAVLJANJE BROJA KARTICA NAKON PROMJENE VRSTE
 watch(selectedTestTypeId, () => {
@@ -845,20 +956,28 @@ onMounted(async () => {
 
 /* Poruka kada nema podataka */
 .chart-placeholder-empty-text {
-    color: rgba(189, 196, 212, 0.65);
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
-    margin-top: 80px;
-    margin-bottom: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 110px;
+  padding: 18px 8px;
+  color: #BDC4D4;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* Poruke praznog stanja */
 .empty-test {
-    text-align: center;
-    padding: 20px 10px;
-    color: rgba(189, 196, 212, 0.65);
-    font-size: 13px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 110px;
+  padding: 18px 8px;
+  color: #BDC4D4;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;  
 }
 
 /* Kartica pojedinačnog testa */
@@ -940,5 +1059,37 @@ onMounted(async () => {
 .show-more-button {
     color: #BDC4D4;
     font-weight: 600;
+}
+
+/* Okvir dijaloga za potvrdu brisanja */
+.delete-dialog {
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid rgba(189, 196, 212, 0.45);
+  border-radius: 16px;
+  background: #1C2E4A;
+  color: #FFFFFF;
+}
+/* Tekst potvrde */
+.dialog-message {
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* Područje gumba dijaloga */
+.dialog-actions {
+  padding: 8px 16px 16px;
+}
+/* Gumb za odustajanje */
+.cancel-button {
+  color: #BDC4D4;
+  font-weight: 600;
+}
+/* Gumb za potvrdu brisanja */
+.confirm-delete-button {
+  background: #BDC4D4;
+  color: #0F1A2B;
+  font-weight: 700;
+  padding: 0 18px;
 }
 </style>

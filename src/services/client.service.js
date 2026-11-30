@@ -13,11 +13,9 @@ class ClientService {
   async updateClientActivityStatus(trainerId = null, clientId = null) {
      const db = this.getDatabase() // Dohvat otvorene baze
 
-    if (!db) {
-      throw new Error('SQLite baza nije otvorena.')
-    } // if zagrada
+    if (!db) { throw new Error('SQLite baza nije otvorena.') } // if zagrada
 
-    // Status je aktivan ako postoji trening danas ili u prethodnih 29 kalendarskih dana.
+    // Status je aktivan ako postoji trening/test danas ili u prethodnih 29 kalendarskih dana.
     let sql = ` UPDATE Klijenti  SET Aktivan_flag = CASE
         WHEN EXISTS (
           SELECT 1
@@ -25,11 +23,18 @@ class ClientService {
           WHERE t.ID_klijenta = Klijenti.ID_klijenta
             AND date(t.Datum_treninga) >= date('now', 'localtime', '-29 days')
             AND date(t.Datum_treninga) <= date('now', 'localtime')
-        ) THEN 1
+        ) 
+        OR EXISTS (
+          SELECT 1
+          FROM Testovi_klijenta test
+          WHERE test.ID_klijenta = Klijenti.ID_klijenta
+            AND date(test.Datum_testa) >= date('now', 'localtime', '-29 days')
+            AND date(test.Datum_testa) <= date('now', 'localtime')
+        )            
+        THEN 1
         ELSE 0
       END
     `
-
     const params = [] // Parametri za neobavezne filtre
 
     // Ako je proslijeđen ID klijenta, ažurira se samo taj klijent

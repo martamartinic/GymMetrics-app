@@ -1,8 +1,6 @@
 <!-- EKRAN ZA DETALJE KLIJENTA -->
 
-<template>
-    <!--cijeli sadržaj ekrana detalja klijenta. 
-    Visina 100% omogućavat će da ekran koristi prostor između glavnog headera i donje navigacije-->
+<template>   
     <q-page class="client-details-page">
         <!-- glavni kontejner ekrana - zaglavlje je fiksno, sredina je scrollabilna kao i kod addclientpage -->
         <div class="client-details-content">
@@ -109,7 +107,7 @@
                                     icon="delete"
                                     aria-label="Obriši klijenta"
                                     class="action-button delete-action"
-                                    @click="confirmDeleteClient"
+                                    @click="showDeleteClientDialog = true"
                                 />
                              </div>
                         </div>
@@ -279,7 +277,7 @@
                              <div class="training-history-container">
                                 <div class="statistics-title"> POSLJEDNJI TRENINZI  </div>
                                 <!-- ako nema treninga za klijenta na keranu se prikazuje naveden tekst -->
-                                <div v-if="trainings.length === 0" class="empty-trainings"> Za ovog klijenta još nema spremljenih treninga </div>
+                                <div v-if="trainings.length === 0" class="empty-trainings"> ZA KLIJENTA JOŠ NEMA SPREMLJENIH ZAPISA TRENINGA </div>
                                 <!--ako nema treninga za klijenta za odabranu vrstu treninga na ekranu se prikazuje informativna poruka -->
                                 <div v-else-if="visibleTrainings.length === 0" class="empty-trainings"> ZA ODABRANU VRSTU TRENINGA NEMA SPREMLJENIH ZAPISA TRENINGA </div>
                                 
@@ -298,7 +296,7 @@
                                         icon="delete"
                                         aria-label="Obriši trening"
                                         class="delete-training-button"
-                                        @click="deleteTraining(training)"
+                                        @click="selectedTrainingToDelete = training; showDeleteTrainingDialog = true "
                                         
                                     />
                                 </div> 
@@ -393,7 +391,76 @@
                   <div v-else class="empty-state"> Klijent nije pronađen </div>
 
             </div>
-        </div>    
+        </div>   
+        
+        <!-- POPUP ZA POTVRDU BRISANJA KLIJENTA -->
+        <q-dialog v-model="showDeleteClientDialog">
+          <q-card class="delete-dialog">
+
+            <q-card-section class="dialog-message">
+              Brisanjem klijenta trajno se brišu i svi njegovi podaci treninga,
+              mjerenja, testova, prehrane, zdravstvenog stanja, krvne slike i termina.
+
+              Jeste li sigurni da želite nastaviti?
+            </q-card-section>
+
+            <q-card-actions align="right" class="dialog-actions">
+
+              <q-btn
+                flat
+                label="ODUSTANI"
+                no-caps
+                class="cancel-button"
+                @click="showDeleteClientDialog = false"
+              />
+
+              <q-btn
+                unelevated
+                rounded
+                label="OBRIŠI"
+                no-caps
+                class="confirm-delete-button"
+                :loading="deletingClient"
+                @click="deleteClient"
+              />
+
+            </q-card-actions>
+
+          </q-card>
+        </q-dialog>
+        <!-- POPUP ZA POTVRDU BRISANJA TRENINGA -->
+        <q-dialog v-model="showDeleteTrainingDialog">
+          <q-card class="delete-dialog">
+
+            <q-card-section class="dialog-message">
+              Jeste li sigurni da želite obrisati trening?
+            </q-card-section>
+
+            <q-card-actions align="right" class="dialog-actions">
+
+              <q-btn
+                flat
+                label="ODUSTANI"
+                no-caps
+                class="cancel-button"
+                @click="showDeleteTrainingDialog = false"
+              />
+
+              <q-btn
+                unelevated
+                rounded
+                label="OBRIŠI"
+                no-caps
+                class="confirm-delete-button"
+                :loading="deletingTraining"
+                @click="deleteTraining"
+              />
+
+            </q-card-actions>
+
+          </q-card>
+        </q-dialog>
+
     </q-page>
 
 </template>
@@ -404,9 +471,7 @@
 import {computed, onMounted, ref, watch} from 'vue'
 //uvoz useRoute za čitanje ID-ja klijenta iz URL-a
 import {useRoute, useRouter } from 'vue-router'
-//dohvat trenutne router instance
 const router = useRouter()
-//dohvat trenutne route instance
 const route = useRoute()
 
 //uvoz quasar notify funkcije za prikaz poruka
@@ -432,7 +497,6 @@ import ClientHealthTab from '@/components/ClientHealthTab.vue'
 import ClientBloodTestTab from '@/components/ClientBloodTestTab.vue'
 //komponenta za prikaz prehrane odabranog klijenta - tab prehrana
 import ClientNutritionTab from '@/components/ClientNutritionTab.vue'
-
 
 //uvoz komponente za linijski grafikon ocjena kroz vrijeme
 import RatingLineChart from '@/components/RatingLineChart.vue'
@@ -468,6 +532,13 @@ const trainings = ref([])
 //broj treninga koji se trenutno prikazuje
 const visibleTrainingCount = ref(5)
 
+// KONTROLA POPUPA ZA BRISANJE KLIJENTA
+const showDeleteClientDialog = ref(false)
+const deletingClient = ref(false) // PRAĆENJE POSTUPKA BRISANJA KLIJENTA
+const showDeleteTrainingDialog = ref(false) // KONTROLA POPUPA ZA BRISANJE TRENINGA
+const selectedTrainingToDelete = ref(null) // SPREMANJE TRENINGA KOJI SE TRENUTNO BRIŠE
+const deletingTraining = ref(false) // PRAĆENJE POSTUPKA BRISANJA TRENINGA
+
 // FUNKCIJA - DATUM IZ BAZE FORMATIRA SE ZA PRIKAZ U TABLICI I U ZAPISIMA TLAKA
 function formatDate(value) {
     // Ako vrijednost nije dostupna, prikazuje se crtica
@@ -499,7 +570,6 @@ function getStarClass(rating, star) {
 } //function getStarClass zagrada
 
 //IZVEDENE VRIJEDNOSTI:
-
 //pretvaranje prosječne ocjene iz raspona od 0-5 u raspon od 0-1 koji koristi progress komponenta
 const ratingProgress = computed(() => {
     //ako nema ocjene, progress je 0
@@ -535,31 +605,6 @@ const visibleTrainings = computed(() => {
   //iz filtriranih treninga uzima se samo prvih n -->vrijednost n je vrijednost visibleTrainingCount
   return filteredTrainings.value.slice(0, visibleTrainingCount.value)
 }) //const visibleTrainings zagrada
-
-//tekst trenutno aktivnog tab-a
-/*
-const activeTabLabel = computed(() => {
-    //pr. ako je otvoren tab treninzi onda se prikazuje values za treninge, ako je za mjerenja onda mjerenja itd.
-    if(activeTab.value === 'treninzi') {
-        return 'Treninzi'
-    } //if zagrada
-    if(activeTab.value === 'mjerenja') {
-        return 'Mjerenja'
-    } //if zagrada
-    if(activeTab.value === 'testovi') {
-        return 'Testovi'
-    }//if zagrada
-    if(activeTab.value === 'zdravstveno') {
-        return 'ZD stanje'
-    }//if zagrada
-    if(activeTab.value === 'krvnaSlika') {
-        return 'K slika'
-    }//if zagrada
-    //u suprotnom je odabrana prehrana
-    return 'Prehrana'
-
-}) //const activeTabLabel zagrada
-*/
 
 //ZATVARANJE EKRANA:
 //funkcija za povrat na prethodni ekran
@@ -615,9 +660,6 @@ async function loadClient() {
             return
         } //if zagrada
 
-        //nakon uspješnog dohvaćanja klijenta dohvaćanjamo njegov cilj
-      // clientGoal.value = await clientService.getClientGoal(clientId, authStore.trainerId)
-    
     } //try zagrada
     catch(error) {
         console.error('Greška pri dohvaćanju detalja klijenta', error)
@@ -859,9 +901,7 @@ function addTraining() {
 //METODA ZA DOHVAT SVIH ZAPISA TRENINGA KLIJENTA
 async function loadClientTrainings() {
     // Ako klijent nije učitan, prekid dohvata
-    if (!client.value) {
-        return
-    } //if zagrada
+    if (!client.value) { return } //if zagrada
 
     //pokušaj dohvata treninga
     try {
@@ -896,60 +936,59 @@ function showMoreTrainings() {
 } //Function showMoreTrainings zagrada
 
 //FUNKCIJA ZA BRISANJE POJEDINOG/JEDNOG ZAPISA TRENINGA
-async function deleteTraining(training) {
-    // Provjera postoji li trening koji želimo obrisati
-    if(!training) {
-        return //prekid
+async function deleteTraining() {
+  
+  const training = selectedTrainingToDelete.value
+
+  if (!training || deletingTraining.value) { return }
+
+  deletingTraining.value = true
+
+  try {
+    // BRISANJE TRENINGA PREKO SERVISA
+    const deletedRows = await trainingService.deleteTraining(training.id)
+
+    if (deletedRows === 0) {
+      Notify.create({
+        message: 'Trening nije pronađen ili nije obrisan',
+        type: 'negative',
+        position: 'top'
+      })
+
+      return
     } //if zagrada
 
-    // Prikaz potvrde prije trajnog brisanja.
-    const confirmed = window.confirm(
-      'Jeste li sigurni da želite obrisati ovaj trening?'
-    ) //const confirmed zagrada
+    // ZATVARANJE POPUPA
+    showDeleteTrainingDialog.value = false
+    selectedTrainingToDelete.value = null
 
-    // Ako trener ne potvrdi brisanje, prekid funkcije
-    if(!confirmed) {
-        return
-    } //if zagrada
+    // PONOVNI DOHVAT TRENINGA
+    await loadClientTrainings()
 
-    // Pokušaj brisanja treninga
-    try {
-        // Poziv metode servisa koja briše trening iz SQLite baze
-        const deletedRows = await trainingService.deleteTraining(training.id)
+    // PONOVNI DOHVAT PROSJEČNE OCJENE
+    await loadAverageRating()
 
-        // Provjerava je li stvarno obrisan jedan zapis
-        if(deletedRows === 0) {
-            // Ako nije obrisan niti jedan zapis, prikazuje se poruku o grešci
-            Notify.create({
-                message: 'Trening nije pronađen ili nije obrisan',
-                type: 'negative',
-                position: 'top'
-            })//notify zagrada
-            // Prekid funkcije.
-            return
-        } //if zagrada
+    // PONOVNI DOHVAT POVIJESTI OCJENA
+    await loadRatingHistory()
 
-        // nakon brisanja zapisa treninga ponovni dohvat ostalih treninga iz baze - Time će se iz popisa treninga ukloniti obrisani trening
-        await loadClientTrainings()
-        // nakon brisanja zapisa treninga ponovni dohvat prosječne ocjene za trenutno odabranu vrstu treninga //time će se osvježiti: prosjek zvjezdice progress bar postotak napretka
-        await loadAverageRating()
-        //nakon brisanja zapisa treninga, ponovni dohvat povijesti ocjena ostalih treninga za grafikon
-        await loadRatingHistory()
-        
-        Notify.create({
-            message: 'Trening je uspješno obrisan',
-            type: 'positive',
-            position: 'top'
-        }) //notify zagrada
-    } //try zagrada
-    catch(error) {
-        console.error('Greška pri brisanju treninga: ', error)
-        Notify.create({
-            message: 'Greška pri brisanju treninga',
-            type: 'negative',
-            position: 'top'
-        }) //notify zagrada
-    } //catch zagrada
+    Notify.create({
+      message: 'Trening je uspješno obrisan',
+      type: 'positive',
+      position: 'top'
+    })
+
+  } catch (error) {
+    console.error('Greška pri brisanju treninga:', error)
+
+    Notify.create({
+      message: error.message || 'Greška pri brisanju treninga',
+      type: 'negative',
+      position: 'top'
+    })
+
+  } finally {
+    deletingTraining.value = false
+  }
 } //deleteTraining zagrada
 
 //UREĐIVANJE KLIJENTA
@@ -964,61 +1003,52 @@ function editClient() {
 
 //FUNKCIJA KOJA BRIŠE KLIJENTA IZ BAZE
 async function deleteClient() {
-    //provjera ako ne postoji klijent, prekid
-    if(!client.value) {
-        return
-    } //if zagrada
-    //pokušaj brisanja
-    try{
-        //poziv clientService metode
-        const deletedRows = await clientService.deleteClient(client.value.id, authStore.trainerId )
+ 
+  if (!client.value || deletingClient.value) { return }
 
-        //provjera je li stvarno obrisan 1 zapis
-        if(deletedRows === 0) {
-            //ako nije izbrisan zapis, prikaz greške
-            Notify.create({
-                message:'Neuspješno brisanje klijenta',
-                type:'negative',
-                position:'top'
-            }) //notify zagrada
-            //prekid 
-            return
-        } //if zagrada
-        //poruka o uspješnom brisanju
-        Notify.create({
-            message:'Klijent je uspješno obrisan',
-            type:'positive',
-            position:'top'
-        }) //notify zagrada
-        //povratak na dashboard
-        router.push('/dashboard')
-    }//try zagrada
-    catch(error) {
-        console.error('Greška pri brisanju klijenta: ', error)
-        Notify.create({
-            message:'Greška pri brisanju klijenta',
-            type:'negative',
-            position:'top'
-        }) //notify zagrada
-    } //catch zagrada
+  deletingClient.value = true
+
+  try {
+    const deletedRows = await clientService.deleteClient(
+      client.value.id,
+      authStore.trainerId
+    )
+
+    if (deletedRows === 0) {
+      Notify.create({
+        message: 'Greška pri brisanju klijenta',
+        type: 'negative',
+        position: 'top'
+      })
+      return
+    } //if zagrada
+
+    // ZATVARANJE POPUPA NAKON USPJEŠNOG BRISANJA
+    showDeleteClientDialog.value = false
+
+    Notify.create({
+      message: 'Klijent je uspješno obrisan',
+      type: 'positive',
+      position: 'top'
+    })
+
+    // POVRATAK NA DASHBOARD
+    await router.push('/dashboard')
+
+  } catch (error) {
+
+    Notify.create({
+      message: error.message || 'Greška pri brisanju klijenta',
+      type: 'negative',
+      position: 'top'
+    })
+
+  } finally {
+    deletingClient.value = false
+  } //finally zagrada
 } //function deleteClient zagrada
 
-//Funkcija koja prikazuje POTVRDU prije brisanja klijenta
-function confirmDeleteClient() {
-    //native confirm dijalog koristimo privremeno
-    const confirmed = window.confirm(
-        'Brisanjem klijenta TRAJNO se brišu  i SVI podaci treninga, mjerenja, testova, prehrane, zd stanja, k slike i termina. \n \n Jeste li sigurni da želite nastaviti?'
-    ) //Const confirmed
-    //ako korisnik nije potvrdio, prekida se funkcija
-    if(!confirmed) {
-        return
-    }//if zagrada
-    //ako je korisnik potvrdio, pokreće se stvarno brisanje
-    deleteClient()
-} //function confirmDeleteClient zagrada
-
-//UČITAVANJE/DOHVAT PODATAKA PRI OTVARANJU EKRANA
-// onMounted se izvršava kada se komponenta učita.
+//UČITAVANJE/DOHVAT PODATAKA PRI OTVARANJU EKRANA // onMounted se izvršava kada se komponenta učita.
 onMounted(async () => {
   // Prvo dohvat stvarnih podataka klijenta jer sve ostalo dolazi nakon toga
   await loadClient()
@@ -1487,20 +1517,28 @@ onMounted(async () => {
   font-weight: 800;
 }
 .chart-placeholder-empty-text {
-  /* Boja teksta. */
-  color: rgba(189, 196, 212, 0.65);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-  margin-top: 100px;
+  display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 110px;
+    padding: 18px 8px;
+    color: #BDC4D4;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
 }
 
 /* ZADNJI TRENINZI */
 .empty-trainings {  /*AKO NE POSTOJE ZAPISI O TRENINGU KLIJENTA POJAVLJUJE SE PORUKA ZA OVOG KLIJENTA JOŠ NEMA SPREMLJENIH TRENINGA */
-  text-align: center; /* Centriranje poruke. */
-  padding: 20px 10px; /* Unutarnji razmak. */
-  color: rgba(189, 196, 212, 0.65);
-  font-size: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 110px;
+  padding: 18px 8px;
+  color: #BDC4D4;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* KARTICA/KONTEJNER DETALJA TRENINGA  */
@@ -1572,8 +1610,6 @@ onMounted(async () => {
   margin-top: 10px;          /* gornji razmak između teksta bilješke/kontejnera i labele Bilješka treninga: */
 }
 .exercise-list { /*KONKRETAN POPIS VJEŽBI TRENINGA */
- /* display: flex; /* Vježbe se slažu jedna ispod druge. */
- /* flex-direction: column;  /* Vertikalni raspored. */
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));    /* dva stupca kada širina ekrana to dopušta */
   gap: 8px 24px;   /* Razmak između redova i stupaca */
@@ -1584,9 +1620,6 @@ onMounted(async () => {
   margin-top: 10px;                    /* gornji razmak između početka liste/kontejnera i labele Odrađene vježbe: */
 }
 .exercise-item { /*KONKRETAN NAZIV POJEDINAČNE VJEŽBE NA POPISU VJEŽBI ZAPISA TRENINGA */
- /* border: 1px solid rgba(189, 196, 212, 0.25); /* Obrub pojedinačne vježbe. */
-/*  border-radius: 10px;    /* Zaobljeni rubovi. */
- /* padding: 8px 10px;        /* Unutarnji razmak. */
   border: none;
   border-radius: 0;   /* nema zasebnih zaobljenih kutova */
   color: #BDC4D4;
@@ -1607,34 +1640,6 @@ onMounted(async () => {
   font-weight: 600;
 }
 
-/* OSTALI TABOVI  */
-.coming-soon-container {
-  /* Obrub privremenog sadržaja. */
-  border: 1px solid rgba(189, 196, 212, 0.45);
-  /* Zaobljeni rubovi. */
-  border-radius: 16px;
-  /* Unutarnji razmak. */
-  padding: 24px 16px;
-  /* Centriranje teksta. */
-  text-align: center;
-}
-.coming-soon-title {
-  /* Boja naslova. */
-  color: #BDC4D4;
-  /* Veličina naslova. */
-  font-size: 18px;
-  /* Naglašeni tekst. */
-  font-weight: 700;
-  /* Razmak ispod naslova. */
-  margin-bottom: 8px;
-}
-.coming-soon-text {
-  /* Boja opisa. */
-  color: rgba(189, 196, 212, 0.65);
-  /* Veličina opisa. */
-  font-size: 13px;
-}
-
 /* PRAZNO STANJE */
 .empty-state {
   /* Centriranje teksta. */
@@ -1643,6 +1648,38 @@ onMounted(async () => {
   padding: 30px 10px;
   /* Boja teksta. */
   color: rgba(189, 196, 212, 0.65);
+}
+
+/* OKVIR POPUPA ZA POTVRDU BRISANJA */
+.delete-dialog {
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid rgba(189, 196, 212, 0.45);
+  border-radius: 16px;
+  background: #1C2E4A;
+  color: #FFFFFF;
+}
+/* TEKST POTVRDE */
+.dialog-message {
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* PODRUČJE GUMBA */
+.dialog-actions {
+  padding: 8px 16px 16px;
+}
+/* GUMB ODUSTANI */
+.cancel-button {
+  color: #BDC4D4;
+  font-weight: 600;
+}
+/* GUMB OBRIŠI */
+.confirm-delete-button {
+  background: #BDC4D4;
+  color: #0F1A2B;
+  font-weight: 700;
+  padding: 0 18px;
 }
 
 </style>

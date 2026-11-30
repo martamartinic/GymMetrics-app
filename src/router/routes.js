@@ -81,6 +81,7 @@ const routes = [
           component: () => import('@/pages/AddClientNutritionPage.vue')
         },
 
+        //ruta za prikaz popisa vrsta treninga i pripadajućih vježbi
         {
           path: 'vrste-treninga', //'trainingTypes', 
           component: () => import('@/pages/TrainingTypesExercisesPage.vue'),
@@ -96,10 +97,26 @@ const routes = [
           component: () => import('@/pages/AddNewExercisePage.vue'),
         },
 
-      // {
-      //   path: 'calendar',
-      //   component: () => import('@/pages/CalendarPage.vue'),
-      // },
+        //ruta za kalendar termina prijavljenog trenera
+       {
+         path: 'calendar',
+         component: () => import('@/pages/CalendarPage.vue'),
+       },
+       // Ruta za dodavanje novog termina
+       {
+         path: 'calendar/new-appointment',
+         component: () => import('@/pages/AddAppointmentPage.vue'),
+       },
+       // Ruta za prikaz detalja odabranog termina
+       {
+         path: 'calendar/appointment/:id',
+         component: () => import('@/pages/AppointmentDetailsPage.vue'),
+       },
+      // Ruta za uređivanje odabranog termina
+       {
+         path: 'calendar/appointment/:id/edit',
+         component: () => import('@/pages/EditAppointmentPage.vue'),
+       },
 
       // {
       //   path: 'profile',

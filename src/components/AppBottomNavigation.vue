@@ -1,6 +1,5 @@
 <!-- donja navigacija aplikacije -- ikone za dashboard/popis klijenata, popis vrsta treninga/vježbi, kalendar i profil trenera -->
 
-
 <template>
     <!-- Donja navigacija aplikacije -->
     <q-footer class="app-footer">
