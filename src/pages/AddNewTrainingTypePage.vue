@@ -1,6 +1,5 @@
 <!-- EKRAN ZA DODAVANJE NOVE VRSTE TRENINGA -->
 
-
 <template>
     <q-page class="add-training-type-page">
 
@@ -147,11 +146,8 @@
                     />
 
                 </q-form>
-
             </div>
-
         </div>
-
     </q-page>
 </template>
 
@@ -164,30 +160,20 @@ import { Notify } from 'quasar'
 
 // Uvoz routera za navigaciju između stranica
 import { useRouter } from 'vue-router'
-// Stvaranje router instance
-const router = useRouter()
+const router = useRouter() // Stvaranje router instance
 
 // Uvoz servisa za vrste treninga
 import trainingTypeService from '@/services/training-type.service.js'
-
 // Uvoz servisa za vježbe
 import exerciseService from '@/services/exercise.service.js'
 
-// Sprema naziv nove vrste treninga
-const trainingTypeName = ref('')
-
-// Sprema sve dohvaćene vježbe iz baze
-const exercises = ref([])
-
-// Sprema ID-eve označenih vježbi
-const selectedExercises = ref([])
+//REAKTIVNE VARIJABLE:
+const trainingTypeName = ref('') // Sprema naziv nove vrste treninga
+const exercises = ref([]) // Sprema sve dohvaćene vježbe iz baze
+const selectedExercises = ref([]) // Sprema ID-eve označenih vježbi
 const expandedMuscleGroups = ref([]) // Sprema nazive trenutno otvorenih mišićnih skupina
-
-// Prati učitavanje vježbi
-const loadingExercises = ref(false)
-
-// Prati spremanje nove vrste treninga
-const saving = ref(false)
+const loadingExercises = ref(false) // Prati učitavanje vježbi
+const saving = ref(false) // Prati spremanje nove vrste treninga
 
 // Grupira vježbe prema mišićnim skupinama
 const groupedExercises = computed(() => {
@@ -196,7 +182,6 @@ const groupedExercises = computed(() => {
 
     // Prolazi kroz sve dohvaćene vježbe
     for (const exercise of exercises.value) {
-
         // Određuje naziv mišićne skupine
         const groupName = exercise.muscleGroup || 'Ostale vježbe'
 
@@ -204,20 +189,20 @@ const groupedExercises = computed(() => {
         if (!groups.has(groupName)) {
             // Stvara novu grupu ako još ne postoji
             groups.set(groupName, [])
-        }
+        } //if zagrada
 
         // Dodaje vježbu u odgovarajuću grupu
         groups.get(groupName).push(exercise)
-    }
+    } //for zagrada
 
     // Pretvara mapu u niz grupa
     return Array.from(groups, ([name, groupExercises]) => ({
         name,
         exercises: groupExercises
     })).sort((a, b) => a.name.localeCompare(b.name, 'hr'))
-})
+}) //computed zagrada
 
-// Otvara ili zatvara pojedinačnu mišićnu skupinu
+// FUNKCIJA: Otvara ili zatvara pojedinačnu mišićnu skupinu
 function toggleMuscleGroup(groupName) {
     // Provjerava je li odabrana mišićna skupina već otvorena
     const categoryIsOpen = expandedMuscleGroups.value.includes(groupName)
@@ -230,16 +215,16 @@ function toggleMuscleGroup(groupName) {
         )
         // Prekida funkciju nakon zatvaranja skupine
         return
-    }
+    } //if zagrada
 
     // Otvara odabranu skupinu bez zatvaranja ostalih
     expandedMuscleGroups.value = [
         ...expandedMuscleGroups.value,
         groupName
     ]
-}
+} //toggleMuscleGroup zagrada
 
-// Dohvaća sve postojeće vježbe iz baze
+// FUNKCIJA: Dohvaća sve postojeće vježbe iz baze
 async function loadExercises() {
     // Uključuje prikaz učitavanja
     loadingExercises.value = true
@@ -258,19 +243,18 @@ async function loadExercises() {
             type: 'negative',
             position: 'top'
         })
-
     } finally {
         // Isključuje prikaz učitavanja
         loadingExercises.value = false
-    }
-}
+    } //finally zagrada
+} //loadExercises zagrada
 
-// Vraća korisnika na popis vrsta treninga
+// FUNKCIJA: Vraća korisnika na popis vrsta treninga
 function closePage() {
     router.push('/dashboard/vrste-treninga')
 }
 
-// Sprema novu vrstu treninga i odabrane vježbe
+// FUNKCIJA: Sprema novu vrstu treninga i odabrane vježbe
 async function saveTrainingType() {
     // Uklanja razmake s početka i kraja naziva
     const name = trainingTypeName.value.trim()
@@ -283,12 +267,10 @@ async function saveTrainingType() {
             position: 'top'
         })
         return
-    }
+    } //if zagrada
 
     // Sprječava višestruko pokretanje spremanja
-    if (saving.value) {
-        return
-    }
+    if (saving.value) { return }
 
     // Uključuje prikaz spremanja
     saving.value = true
@@ -314,7 +296,6 @@ async function saveTrainingType() {
                 trainingTypeId: String(newTrainingTypeId)
             }
         })
-
     } catch (error) {
         // Bilježi stvarnu grešku pri spremanju
         console.error('Greška pri spremanju vrste treninga:', error)
@@ -333,12 +314,11 @@ async function saveTrainingType() {
             type: 'negative',
             position: 'top'
         })
-
     } finally {
         // Isključuje prikaz spremanja
         saving.value = false
-    }
-}
+    } //finally zagrada
+} //saveTrainingType zagrada
 
 // Nakon učitavanja stranice dohvaća sve vježbe
 onMounted(async () => {

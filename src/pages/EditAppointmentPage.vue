@@ -1,6 +1,4 @@
-<!-- EKRAN ZA UREĐIVANJE TERMINA -->
-
-<!-- EKRAN ZA UREĐIVANJE POSTOJEĆEG TERMINA -->
+<!-- EKRAN ZA UREĐIVANJE TERMINA --> <!-- EKRAN ZA UREĐIVANJE POSTOJEĆEG TERMINA -->
 
 <template>
   <q-page class="edit-appointment-page">
@@ -149,42 +147,30 @@ import { computed, onMounted, ref } from 'vue'
 
 // UVOZ ROUTERA
 import { useRouter, useRoute } from 'vue-router'
-
 const router = useRouter()
 const route = useRoute()
 
-// UVOZ QUASAR NOTIFY FUNKCIJE
 import { Notify } from 'quasar'
 
 // UVOZ AUTH STORE-A
 import { useAuthStore } from '@/stores/auth.store'
-
 const authStore = useAuthStore()
 
 // UVOZ SERVISA ZA TERMINE
 import appointmentService from '@/services/appointment.service.js'
 
-// ID PRIJAVLJENOG TRENERA
-const trainerId = computed(() => authStore.trainerId)
-
-// POSTOJEĆI PODACI TERMINA
-const appointment = ref(null)
-
+//REAKTINE VARIJABLE
+const trainerId = computed(() => authStore.trainerId) // ID PRIJAVLJENOG TRENERA
+const appointment = ref(null) // POSTOJEĆI PODACI TERMINA
 // PODACI FORME
 const appointmentDate = ref('')
 const appointmentTime = ref('')
-
-// POPIS SVIH KLIJENATA TRENERA
-const clients = ref([])
-
-// ID-EVI ODABRANIH KLIJENATA
-const selectedClientIds = ref([])
-
+const clients = ref([]) // POPIS SVIH KLIJENATA TRENERA
+const selectedClientIds = ref([]) // ID-EVI ODABRANIH KLIJENATA
 // STANJA UČITAVANJA I SPREMANJA
 const loadingAppointment = ref(false)
 const loadingClients = ref(false)
 const saving = ref(false)
-
 
 // FUNKCIJA ZA DOHVAT ID-A TERMINA IZ URL-A
 function getAppointmentId() {
@@ -192,24 +178,23 @@ function getAppointmentId() {
 
   if (!Number.isInteger(appointmentId) || appointmentId <= 0) {
     return null
-  }
+  } //if zagrada
 
   return appointmentId
 } // getAppointmentId zagrada
-
 
 // FUNKCIJA ZA PROVJERU DATUMA TERMINA
 function validateAppointmentDate(value) {
   if (!value || !value.trim()) {
     return 'Datum termina je obavezan'
-  }
+  } //if zagrada
 
   const date = value.trim()
 
   // PROVJERA FORMATA GGGG-MM-DD
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return 'Datum mora biti u formatu GGGG-MM-DD'
-  }
+  } //if zagrada
 
   // PROVJERA POSTOJI LI STVARNI KALENDARSKI DATUM
   const [year, month, day] = date.split('-').map(Number)
@@ -221,11 +206,10 @@ function validateAppointmentDate(value) {
     parsedDate.getUTCDate() !== day
   ) {
     return 'Unesite ispravan datum'
-  }
+  } //zagrada
 
   return true
 } // validateAppointmentDate zagrada
-
 
 // FUNKCIJA ZA POVRATAK NA DETALJE TERMINA
 function closePage() {
@@ -239,9 +223,8 @@ function closePage() {
         view: 'day'
       }
     })
-
     return
-  }
+  } //if zagrada
 
   router.replace({
     path: `/dashboard/calendar/appointment/${appointmentId}`,
@@ -251,7 +234,6 @@ function closePage() {
     }
   })
 } // closePage zagrada
-
 
 // FUNKCIJA ZA DOHVAT POSTOJEĆEG TERMINA
 async function loadAppointment() {
@@ -263,9 +245,8 @@ async function loadAppointment() {
       message: 'Podaci termina nisu valjani',
       position: 'top'
     })
-
     return
-  }
+  } //if zagrada
 
   loadingAppointment.value = true
 
@@ -282,9 +263,8 @@ async function loadAppointment() {
         message: 'Termin nije pronađen',
         position: 'top'
       })
-
       return
-    }
+    } // if zagrada
 
     // POPUNJAVANJE POLJA POSTOJEĆIM PODACIMA
     appointmentDate.value = appointment.value.date || ''
@@ -294,7 +274,6 @@ async function loadAppointment() {
     selectedClientIds.value = appointment.value.clients.map(
       client => Number(client.id)
     )
-
   } catch (error) {
     console.error('Greška pri učitavanju termina:', error)
 
@@ -303,18 +282,14 @@ async function loadAppointment() {
       message: error.message || 'Greška pri učitavanju termina',
       position: 'top'
     })
-
   } finally {
     loadingAppointment.value = false
-  }
+  } //finally zagrada
 } // loadAppointment zagrada
-
 
 // FUNKCIJA ZA DOHVAT SVIH KLIJENATA TRENERA
 async function loadClients() {
-  if (!trainerId.value) {
-    return
-  }
+  if (!trainerId.value) { return }
 
   loadingClients.value = true
 
@@ -328,7 +303,6 @@ async function loadClients() {
       ...client,
       id: Number(client.id)
     }))
-
   } catch (error) {
     console.error('Greška pri učitavanju klijenata:', error)
 
@@ -337,12 +311,10 @@ async function loadClients() {
       message: error.message || 'Greška pri učitavanju klijenata',
       position: 'top'
     })
-
   } finally {
     loadingClients.value = false
-  }
+  } //finally zagrada
 } // loadClients zagrada
-
 
 // FUNKCIJA ZA SPREMANJE IZMJENA TERMINA
 async function saveAppointment() {
@@ -350,7 +322,7 @@ async function saveAppointment() {
 
   if (!appointmentId || !appointment.value) {
     return
-  }
+  } //if zagrada
 
   // PROVJERA DATUMA
   const dateValidation = validateAppointmentDate(appointmentDate.value)
@@ -361,9 +333,8 @@ async function saveAppointment() {
       message: dateValidation,
       position: 'top'
     })
-
     return
-  }
+  } //if zagrada
 
   // PROVJERA VREMENA
   if (!appointmentTime.value) {
@@ -372,9 +343,8 @@ async function saveAppointment() {
       message: 'Vrijeme početka termina je obavezno',
       position: 'top'
     })
-
     return
-  }
+  } //if zagrada
 
   // PROVJERA POSTOJI LI BAREM JEDAN ODABRANI KLIJENT
   if (selectedClientIds.value.length === 0) {
@@ -383,9 +353,8 @@ async function saveAppointment() {
       message: 'Odaberite barem jednog klijenta',
       position: 'top'
     })
-
     return
-  }
+  } //if zagrada
 
   saving.value = true
 
@@ -412,8 +381,7 @@ async function saveAppointment() {
         date: appointmentDate.value.trim(),
         view: 'day'
       }
-    })
-
+    }) //router.replace zagrada
   } catch (error) {
     console.error('Greška pri ažuriranju termina:', error)
 
@@ -423,12 +391,10 @@ async function saveAppointment() {
       position: 'top',
       timeout: 5000
     })
-
   } finally {
     saving.value = false
-  }
+  } //finally zagrada
 } // saveAppointment zagrada
-
 
 // POČETNO UČITAVANJE PODATAKA
 onMounted(async () => {
@@ -438,13 +404,12 @@ onMounted(async () => {
   // ZATIM SE DOHVATE SVI KLIJENTI TRENERA
   if (appointment.value) {
     await loadClients()
-  }
-})
+  } //if zagrada
+}) //onMounted zagrada
 
 </script>
 
 <style scoped>
-
 
 /* CIJELI EKRAN */
 .edit-appointment-page {

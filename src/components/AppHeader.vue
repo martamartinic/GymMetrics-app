@@ -67,8 +67,8 @@ function goToDashboard() {
 
 //funkcija za odjavu
 function logout() {
-  authStore.logout()      //  čišćenje auth store-a.
-  router.replace('/login')  // vraćamo korisnika na ekran za prijavu.
+  authStore.logout()      //  čišćenje auth store-a
+  router.replace('/login')  // vraća korisnika na ekran za prijavu
 }
 
 </script> 

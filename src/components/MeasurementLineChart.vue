@@ -28,6 +28,7 @@
 </template>
 
 <script setup>
+
 // Vue funkcije za životni ciklus, ažuriranje prikaza i praćenje promjena
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -92,7 +93,7 @@ function getNiceStep(rawStep) {
     // Zaštita od nevaljanog ili nultog koraka
     if (!Number.isFinite(rawStep) || rawStep <= 0) {
         return 1
-    } // if
+    } // if zagrada
 
     // Određivanje reda veličine koraka
     const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)))
@@ -112,7 +113,7 @@ function getNiceStep(rawStep) {
     } // else zagrada
 
     return multiplier * magnitude
-} // getNiceStep
+} // getNiceStep zagrada
 
 // Izračun raspona i oznaka Y-osi prema stvarnim mjerenjima
 function getAxisConfig(values) {
@@ -130,7 +131,7 @@ function getAxisConfig(values) {
             ticks: [0, 1, 2, 3, 4, 5],
             gridTicks: [0, 1, 2, 3, 4, 5]
         }
-    } // if
+    } // if zagrada
 
     // Najmanja i najveća stvarna vrijednost
     const minimum = Math.min(...numericValues)
@@ -170,7 +171,7 @@ function getAxisConfig(values) {
         ticks,
         gridTicks
     }
-} // getAxisConfig
+} // getAxisConfig zagrada
 
 // Pretvaranje podataka iz baze u format grafikona
 function getChartData() {
@@ -192,7 +193,7 @@ function getChartData() {
     // Nema točaka ako nema valjanih mjerenja
     if (measurements.length === 0) {
         return []
-    } // if
+    } // if zagrada
 
     // Za jednomjesečni prikaz stavlja se veći razmak između zapisa
     if (props.period === '1m') {
@@ -202,7 +203,7 @@ function getChartData() {
             ...measurement,
             plotX: edgeSpace + index * pointSpacing
         }))
-    } // if
+    } // if zagrada
 
     // Grupiranje mjerenja prema mjesecu i godini
     const groups = new Map()
@@ -213,10 +214,10 @@ function getChartData() {
 
         if (!groups.has(key)) {
             groups.set(key, [])
-        } // if
+        } // if zagrada
 
         groups.get(key).push(measurement)
-    }) // forEach
+    }) // forEach zagrada
 
     // Izračun vodoravnih položaja uz razmak između mjeseci
     let cursor = edgeSpace
@@ -236,7 +237,7 @@ function getChartData() {
     }) // groups.forEach zagrada
 
     return result
-} // getChartData
+} // getChartData zagrada
 
 // Formatiranje punog datuma za tooltip
 function formatTooltipDate(dateValue) {
@@ -245,14 +246,14 @@ function formatTooltipDate(dateValue) {
     // Neispravan datum ne prikazuje se
     if (Number.isNaN(date.getTime())) {
         return ''
-    } // if
+    } // if zagrada
 
     return new Intl.DateTimeFormat('hr-HR', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric'
     }).format(date)
-} // formatTooltipDate
+} // formatTooltipDate zagrada
 
 // Formatiranje kratkog datuma za vodoravnu os
 function formatAxisDate(dateValue) {
@@ -260,13 +261,13 @@ function formatAxisDate(dateValue) {
 
     if (Number.isNaN(date.getTime())) {
         return ''
-    } // if
+    } // if zagrada
 
     const day = String(date.getDate()).padStart(2, '0')
     const month = String(date.getMonth() + 1).padStart(2, '0')
 
     return `${day}.${month}`
-} // formatAxisDate
+} // formatAxisDate zagrada
 
 // Jedinstveni ključ mjeseca i godine
 function getMonthGroupKey(dateValue) {
@@ -274,10 +275,10 @@ function getMonthGroupKey(dateValue) {
 
     if (Number.isNaN(date.getTime())) {
         return null
-    } // if
+    } // if zagrada
 
     return `${date.getFullYear()}-${date.getMonth()}`
-} // getMonthGroupKey
+} // getMonthGroupKey zagrada
 
 // Tekstualna oznaka mjeseca i godine
 function formatMonthGroupLabel(dateValue, showYear = true) {
@@ -285,13 +286,13 @@ function formatMonthGroupLabel(dateValue, showYear = true) {
 
     if (Number.isNaN(date.getTime())) {
         return ''
-    } // if
+    } // if zagrada
 
     const month = monthLabels[date.getMonth()]
     const year = date.getFullYear()
 
     return showYear ? `${month}\n${year}` : month
-} // formatMonthGroupLabel
+} // formatMonthGroupLabel zagrada
 
 // Izrada jedne oznake za svaki mjesec
 function getGroupedAxisLabels(data) {
@@ -316,7 +317,7 @@ function getGroupedAxisLabels(data) {
 
         if (!groupKey || displayedGroups.has(groupKey)) {
             return
-        } // if
+        } // if zagrada
 
         displayedGroups.add(groupKey)
 
@@ -324,10 +325,10 @@ function getGroupedAxisLabels(data) {
             label: formatMonthGroupLabel(item.date, showYear),
             plotX: item.plotX
         })
-    }) // forEach
+    }) // forEach zagrada
 
     return labels
-} // getGroupedAxisLabels
+} // getGroupedAxisLabels zagrada
 
 // Izračun potrebne širine grafikona
 function calculateChartWidth(data) {
@@ -351,38 +352,38 @@ function calculateChartWidth(data) {
     )
 
     return chartPixelWidth.value
-} // calculateChartWidth
+} // calculateChartWidth zagrada
 
 // Uništavanje glavnog grafikona
 function destroyChart() {
     if (chartInstance) {
         chartInstance.destroy()
         chartInstance = null
-    } // if
-} // destroyChart
+    } // if zagrada
+} // destroyChart zagrada
 
 // Uništavanje grafikona fiksne Y-osi
 function destroyYAxisChart() {
     if (yAxisChartInstance) {
         yAxisChartInstance.destroy()
         yAxisChartInstance = null
-    } // if
-} // destroyYAxisChart
+    } // if zagrada
+} // destroyYAxisChart zagrada
 
 // Uništavanje svih aktivnih grafikona
 function destroyCharts() {
     destroyChart()
     destroyYAxisChart()
-} // destroyCharts
+} // destroyCharts zagrada
 
 // Povratak na početak vodoravnog prikaza
 function scrollChartToStart() {
     if (!chartScrollContainer.value) {
         return
-    } // if
+    } // if zagrada
 
     chartScrollContainer.value.scrollLeft = 0
-} // scrollChartToStart
+} // scrollChartToStart zagrada
 
 // Plugin za ručno iscrtavanje oznaka datuma
 const xAxisLabelsPlugin = {
@@ -427,8 +428,8 @@ const xAxisLabelsPlugin = {
         }) // labels.forEach zagrada
 
         ctx.restore()
-    } // afterDraw
-} // xAxisLabelsPlugin
+    } // afterDraw zagrada
+} // xAxisLabelsPlugin zagrada
 
 // Plugin za ručno iscrtavanje vrijednosti fiksne Y-osi
 const yAxisLabelsPlugin = {
@@ -458,8 +459,8 @@ const yAxisLabelsPlugin = {
         }) // axisConfig zagrada
 
         ctx.restore()
-    } // afterDraw
-} // yAxisLabelsPlugin
+    } // afterDraw zagrada
+} // yAxisLabelsPlugin zagrada
 
 // Stvaranje fiksne Y-osi
 function createYAxisChart(axisConfig) {
@@ -509,7 +510,7 @@ function createYAxisChart(axisConfig) {
             } //scales zagrada
         } //options zagrada
     }) //yAxisChartInstance zagrada
-} // createYAxisChart
+} // createYAxisChart zagrada
 
 // Stvaranje glavnog grafikona mjerenja
 async function createChart() {
@@ -526,7 +527,7 @@ async function createChart() {
         destroyCharts()
         chartPixelWidth.value = minimumChartWidth
         return
-    } // if
+    } // if zagrada
 
     // Izračun širine i vertikalne skale
     calculateChartWidth(chartData)
@@ -571,8 +572,8 @@ async function createChart() {
                     fill: true,
 
                     pointRadius: 4,
-                    pointBackgroundColor: '#6A85A1', //'#52677D',
-                    pointBorderColor: '#6A85A1',  //'#52677D',
+                    pointBackgroundColor: '#6A85A1', 
+                    pointBorderColor: '#6A85A1',  
                     pointBorderWidth: 1.5,
                     pointHitRadius: 18,
                 }
@@ -590,7 +591,7 @@ async function createChart() {
             },
 
             animation: {
-                duration: 0, //400,
+                duration: 0,
                 easing: 'easeOutQuart'
             },
 
@@ -700,7 +701,7 @@ async function createChart() {
     // Pomicanje na početak nakon stvaranja grafikona
     await nextTick()
     scrollChartToStart()
-} // createChart
+} // createChart zagrada
 
 // Ponovno stvaranje grafikona nakon promjene podataka ili filtera
 async function refreshChart() {
@@ -709,13 +710,13 @@ async function refreshChart() {
 
     await nextTick()
     await createChart()
-} // refreshChart
+} // refreshChart zagrada
 
 // Početno stvaranje grafikona
 onMounted(async () => {
     await nextTick()
     await createChart()
-}) // onMounted
+}) // onMounted zagrada
 
 // Osvježavanje nakon promjene mjerenja, razdoblja ili jedinice
 watch(
@@ -728,12 +729,12 @@ watch(
         refreshChart()
     },
     { deep: true }
-) // watch
+) // watch zagrada
 
 // Oslobađanje resursa pri napuštanju ekrana
 onBeforeUnmount(() => {
     destroyCharts()
-}) // onBeforeUnmount
+}) // onBeforeUnmount zagrada
 
 </script>
 

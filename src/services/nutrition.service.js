@@ -20,7 +20,7 @@ class NutritionService {
 
     // Prazan niz ako rezultat nema očekivani oblik
     return []
-  } // queryRows
+  } // queryRows zagrada
 
   //FUNKCIJA ZA DOHVAT PODATAKA O PREHRANI KLIJENTA
   async getClientNutrition(clientId) {
@@ -57,7 +57,6 @@ class NutritionService {
     })) //const rows zagrada
     //vraća zapis
     return { rows } //vraća objekt sa svojstvom rows koje sadrži niz zapisa
-    
   } //funkcija getClientNutrition zagrada
 
   //FUNKCIJA ZA SPREMANJE PODATAKA O PREHRANI KLIJENTA
@@ -75,9 +74,7 @@ class NutritionService {
         throw new Error('ID klijenta nije valjan')
     } // if zagrada
 
-    //PROVJERA DA SU UNESENE VRIJEDNOSTI BROJ VEĆI OD NULA
-    // PROVJERA OBAVEZNIH I NEOBAVEZNIH VRIJEDNOSTI
-    // Kalorije su jedina obavezna vrijednost
+    //PROVJERA DA SU UNESENE VRIJEDNOSTI BROJ VEĆI OD NULA // PROVJERA OBAVEZNIH I NEOBAVEZNIH VRIJEDNOSTI  // Kalorije su jedina obavezna vrijednost
     if (kalorije === null || kalorije === undefined || String(kalorije).trim() === '') {
         throw new Error('Dnevne kalorije u kcal su obavezne')
     } //if zagrada
@@ -125,12 +122,10 @@ class NutritionService {
       (ID_klijenta, Dnevne_kalorije_kcal, Proteini_g, Ugljikohidrati_g, Secer_g, Masti_g, Vlakna_g)
       VALUES (?, ?, ?, ?, ?, ?, ?)`, 
       [numericClientId, numericKalorije, numericProteini, numericUgljikohidrati, numericSecer, numericMasti, numericVlakna], false
-    ) //db.run zagrada    
-
+    ) //db.run zagrada   
   } //funkcija addClientNutrition zagrada
 
   // FUNKCIJA ZA UREĐIVANJE I SPREMANJE POJEDINAČNE VRIJEDNOSTI PREHRANE
-
   async updateClientNutrition({ clientId, nutritionId, field, value }) {
 
     // Dohvaćanje veze prema bazi
@@ -199,7 +194,6 @@ class NutritionService {
         `, [numericValue, numericNutritionId, numericClientId],
         false
     ) //return zagrada
-
   } // updateClientNutrition
 
 } //class NutritionService zagrada

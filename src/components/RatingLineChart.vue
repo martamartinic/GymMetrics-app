@@ -44,32 +44,21 @@ const props = defineProps({
 const chartRoot = ref(null)
 
 // REFERENCA NA CANVAS ELEMENTE
-// Referenca na canvas glavnog grafikona
-const chartCanvas = ref(null)
-// Referenca na canvas fiksne Y osi
-const yAxisCanvas = ref(null)
-// Referenca na horizontalno scrollabilni kontejner
-const chartScrollContainer = ref(null)
+const chartCanvas = ref(null) // Referenca na canvas glavnog grafikona
+const yAxisCanvas = ref(null) // Referenca na canvas fiksne Y osi
+const chartScrollContainer = ref(null) // Referenca na horizontalno scrollabilni kontejner
 
 // REFERENCA NA CHART.JS INSTANCE
-// Referenca na trenutno aktivni glavni grafikon
-let chartInstance = null
-// Referenca na trenutno aktivni grafikon Y osi
-let yAxisChartInstance = null
-// Referenca na IntersectionObserver
-let intersectionObserver = null
-// Referenca na timer druge faze početne animacije
-let fillAnimationTimer = null
+let chartInstance = null // Referenca na trenutno aktivni glavni grafikon
+let yAxisChartInstance = null // Referenca na trenutno aktivni grafikon Y osi
+let intersectionObserver = null // Referenca na IntersectionObserver
+let fillAnimationTimer = null // Referenca na timer druge faze početne animacije
 
 // STANJE VIDLJIVOSTI I ANIMACIJE
-// Oznaka je li graf trenutno vidljiv na ekranu
-const chartIsVisible = ref(false)
-// Oznaka je li graf već jednom stvoren
-const chartHasBeenCreated = ref(false)
-// Oznaka čeka li promjena podataka da graf postane vidljiv
-const pendingVisibleUpdate = ref(false)
-// Podaci koji čekaju prikaz nakon što graf ponovno postane vidljiv
-let pendingChartData = null
+const chartIsVisible = ref(false) // Oznaka je li graf trenutno vidljiv na ekranu
+const chartHasBeenCreated = ref(false) // Oznaka je li graf već jednom stvoren
+const pendingVisibleUpdate = ref(false) // Oznaka čeka li promjena podataka da graf postane vidljiv
+let pendingChartData = null // Podaci koji čekaju prikaz nakon što graf ponovno postane vidljiv
 
 // POSTAVKE DIMENZIJA
 const minimumChartWidth = 320  // Minimalna širina grafikona kada nema dovoljno podataka za horizontalni scroll
@@ -508,22 +497,15 @@ async function createChart(initialAnimation = true) {
           backgroundColor: initialAnimation
             ? 'rgba(82, 103, 125, 0)'
             : 'rgba(82, 103, 125, 0.12)',
-          // Debljina linije
-          borderWidth: 2,
-          // Blaga zakrivljenost linije
-          tension: 0.18,
-          // Prikaz ispune ispod linije
-          fill: true,
-          // Veličina obične točke
-          pointRadius: 4,
-          // Boja unutrašnjosti točke
-          pointBackgroundColor: '#6A85A1',
-          // Boja obruba točke
-          pointBorderColor: '#6A85A1',
-          // Debljina obruba točke
-          pointBorderWidth: 1.5,
-          // Povećano područje za dodir
-          pointHitRadius: 18,
+          
+          borderWidth: 2, // Debljina linije          
+          tension: 0.18, // Blaga zakrivljenost linije          
+          fill: true, // Prikaz ispune ispod linije          
+          pointRadius: 4, // Veličina obične točke          
+          pointBackgroundColor: '#6A85A1', // Boja unutrašnjosti točke
+          pointBorderColor: '#6A85A1', // Boja obruba točke          
+          pointBorderWidth: 1.5, // Debljina obruba točke          
+          pointHitRadius: 18, // Povećano područje za dodir
         } // dataset zagrada
       ] // datasets zagrada
     }, //data zagrada
@@ -555,17 +537,12 @@ async function createChart(initialAnimation = true) {
         // Postavke tooltipsa
         tooltip: {
           // Tooltip je uključen
-          enabled: true,
-          // Pozadina tooltipsa
-          backgroundColor: '#1C2E4A',
-          // Boja naslova
-          titleColor: '#BDC4D4',
-          // Boja vrijednosti
-          bodyColor: '#BDC4D4',
-          // Unutarnji razmak
-          padding: 10,
-          // Zaobljeni rubovi
-          cornerRadius: 8,
+          enabled: true,          
+          backgroundColor: '#1C2E4A', // Pozadina tooltipsa          
+          titleColor: '#BDC4D4', // Boja naslova          
+          bodyColor: '#BDC4D4', // Boja vrijednosti          
+          padding: 10, // Unutarnji razmak          
+          cornerRadius: 8, // Zaobljeni rubovi
           // Sadržaj tooltipsa
           callbacks: {
             // Prikaz punog datuma
@@ -626,15 +603,11 @@ async function createChart(initialAnimation = true) {
           // Postavke vodoravnih mrežnih linija
           grid: {
             // Uključivanje mreže
-            display: true,
-            // Mreža se crta preko cijelog grafikona
-            drawOnChartArea: true,
-            // Boja mrežnih linija
-            color: 'rgba(189, 196, 212, 0.18)',
-            // Bez malih oznaka na Y osi
-            drawTicks: false,
-            // Crte su malo tanje
-            lineWidth: 1
+            display: true,            
+            drawOnChartArea: true, // Mreža se crta preko cijelog grafikona            
+            color: 'rgba(189, 196, 212, 0.18)', // Boja mrežnih linija
+            drawTicks: false, // Bez malih oznaka na Y osi            
+            lineWidth: 1 // Crte su tanje
           }, //grid zagrada
           // Glavne oznake su skrivene jer su na fiksnom canvasu
           ticks: { 
@@ -820,7 +793,7 @@ function setupIntersectionObserver() {
       {      
         threshold: 0.15 // Pokretanje kada je vidljiv manji dio grafikona
       }
-    ) //intersectionObserver
+    ) //intersectionObserver zagrada
 
   // Promatranje glavnog kontejnera
   if(chartRoot.value) {intersectionObserver.observe( chartRoot.value ) } //if zagrada

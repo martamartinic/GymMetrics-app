@@ -50,7 +50,7 @@ const props = defineProps({
         type: String,
         default: '1m'
     }
-})
+}) // const props zagrada
 
 // Reference na elemente grafikona
 const chartCanvas = ref(null)
@@ -64,7 +64,7 @@ let yAxisChartInstance = null
 // Dimenzije grafikona
 const minimumChartWidth = 320
 const chartHeight = 270
-const chartTopSpace = 34 //20
+const chartTopSpace = 34 
 const chartBottomSpace = 38
 const edgeSpace = 18
 const rightEndSpace = 90
@@ -85,7 +85,7 @@ function formatValue(value) {
     return Number(value).toLocaleString('hr-HR', {
         maximumFractionDigits: 0
     })
-} // formatValue
+} // formatValue zagrada
 
 // Određivanje razumljivog koraka Y-osi
 function getNiceStep(rawStep) {
@@ -107,7 +107,7 @@ function getNiceStep(rawStep) {
     } //else zagrada
 
     return multiplier * magnitude
-} // getNiceStep
+} // getNiceStep zagrada
 
 // Izračun raspona i oznaka Y-osi prema stvarnim vrijednostima tlaka
 function getAxisConfig(values) {
@@ -167,8 +167,8 @@ function getAxisConfig(values) {
         max: axisMax,
         ticks,
         gridTicks
-    }
-} // getAxisConfig
+    } //return zagrada
+} // getAxisConfig zagrada
 
 // Pretvaranje podataka iz baze u format grafikona
 function getChartData() {
@@ -223,7 +223,7 @@ function getChartData() {
     }) //groups.forEach zagrada
 
     return result
-} // getChartData
+} // getChartData zagrada
 
 // Formatiranje punog datuma za tooltip
 function formatTooltipDate(dateValue) {
@@ -236,7 +236,7 @@ function formatTooltipDate(dateValue) {
         month: '2-digit',
         year: 'numeric'
     }).format(date)
-} // formatTooltipDate
+} // formatTooltipDate zagrada
 
 // Formatiranje kratkog datuma za vodoravnu os
 function formatAxisDate(dateValue) {
@@ -248,7 +248,7 @@ function formatAxisDate(dateValue) {
     const month = String(date.getMonth() + 1).padStart(2, '0')
 
     return `${day}.${month}`
-} // formatAxisDate
+} // formatAxisDate zagrada
 
 // Jedinstveni ključ mjeseca i godine
 function getMonthGroupKey(dateValue) {
@@ -257,7 +257,7 @@ function getMonthGroupKey(dateValue) {
     if (Number.isNaN(date.getTime())) { return null }
 
     return `${date.getFullYear()}-${date.getMonth()}`
-} // getMonthGroupKey
+} // getMonthGroupKey zagrada
 
 // Tekstualna oznaka mjeseca i godine
 function formatMonthGroupLabel(dateValue, showYear = true) {
@@ -269,7 +269,7 @@ function formatMonthGroupLabel(dateValue, showYear = true) {
     const year = date.getFullYear()
 
     return showYear ? `${month}\n${year}` : month
-} // formatMonthGroupLabel
+} // formatMonthGroupLabel zagrada
 
 // Izrada jedne oznake za svaki mjesec
 function getGroupedAxisLabels(data) {
@@ -303,7 +303,7 @@ function getGroupedAxisLabels(data) {
     }) //data.forEach zagrada
 
     return labels
-} // getGroupedAxisLabels
+} // getGroupedAxisLabels zagrada
 
 // Izračun potrebne širine grafikona
 function calculateChartWidth(data) {
@@ -322,7 +322,7 @@ function calculateChartWidth(data) {
     )
 
     return chartPixelWidth.value
-} // calculateChartWidth
+} // calculateChartWidth zagrada
 
 // Uništavanje glavnog grafikona
 function destroyChart() {
@@ -330,7 +330,7 @@ function destroyChart() {
         chartInstance.destroy()
         chartInstance = null
     }
-} // destroyChart
+} // destroyChart zagrada
 
 // Uništavanje grafikona fiksne Y-osi
 function destroyYAxisChart() {
@@ -338,20 +338,20 @@ function destroyYAxisChart() {
         yAxisChartInstance.destroy()
         yAxisChartInstance = null
     }
-} // destroyYAxisChart
+} // destroyYAxisChart zagrada
 
 // Uništavanje svih aktivnih grafikona
 function destroyCharts() {
     destroyChart()
     destroyYAxisChart()
-} // destroyCharts
+} // destroyCharts zagrada
 
 // Povratak na početak vodoravnog prikaza
 function scrollChartToStart() {
     if (!chartScrollContainer.value) { return }
 
     chartScrollContainer.value.scrollLeft = 0
-} // scrollChartToStart
+} // scrollChartToStart zagrada
 
 // Plugin za oznake datuma na X-osi
 const xAxisLabelsPlugin = {
@@ -389,9 +389,7 @@ const xAxisLabelsPlugin = {
         ctx.textAlign = 'left'
 
         labels.forEach(item => {
-            if (!item.label) {
-                return
-            }
+            if (!item.label) { return }
 
             const x = xScale.getPixelForValue(item.plotX)
             const y = xScale.bottom + 4
@@ -399,7 +397,7 @@ const xAxisLabelsPlugin = {
             item.label.split('\n').forEach((line, lineIndex) => {
                 ctx.fillText(line, x, y + lineIndex * 14)
             })
-        })
+        }) //labels zagrada
 
         ctx.restore()
     } //afterDraw zagrada
@@ -433,11 +431,11 @@ const yAxisLabelsPlugin = {
             }
 
             ctx.fillText(formatValue(value), 0, y)
-        })
+        }) //axisConfig.ticks.forEach zagrada
 
         ctx.restore()
     } //afterDraw zagrada
-} // yAxisLabelsPlugin
+} // yAxisLabelsPlugin zagrada
 
 // Plugin za okomite poveznice sistoličkog i dijastoličkog tlaka
 const pressureRangePlugin = {
@@ -463,11 +461,11 @@ const pressureRangePlugin = {
             ctx.moveTo(systolicPoint.x, systolicPoint.y)
             ctx.lineTo(diastolicPoint.x, diastolicPoint.y)
             ctx.stroke()
-        })
+        }) //systolicPoints.forEach zagrada
 
         ctx.restore()
     } //afterDatasetsDraw zagrada
-} // pressureRangePlugin
+} // pressureRangePlugin zagrada
 
 // Plugin za prikaz ukupne vrijednosti tlaka iznad sistoličke točke
 const pressureValueLabelsPlugin = {
@@ -496,11 +494,11 @@ const pressureValueLabelsPlugin = {
                 point.x,
                 point.y - 9
             )
-        })
+        }) // systolicPoints.forEach zagrada
 
         ctx.restore()
     } //afterDatasetsDraw zagrada
-} // pressureValueLabelsPlugin
+} // pressureValueLabelsPlugin zagrada
 
 // Stvaranje fiksne Y-osi
 function createYAxisChart(axisConfig) {
@@ -551,7 +549,7 @@ function createYAxisChart(axisConfig) {
             } //scales zagrada
         } //options zagrada
     }) //yAxisChartInstance zagrada
-} // createYAxisChart
+} // createYAxisChart zagrada
 
 // Stvaranje glavnog grafikona
 async function createChart() {
@@ -565,7 +563,7 @@ async function createChart() {
         destroyCharts()
         chartPixelWidth.value = minimumChartWidth
         return
-    }
+    } //if zagrada
 
     calculateChartWidth(chartData)
 
@@ -585,7 +583,6 @@ async function createChart() {
         x: item.plotX,
         y: item.systolic,
         date: item.date,
-        //pressureType: 'Sistolički tlak'
         systolic: item.systolic,
         diastolic: item.diastolic
     }))
@@ -594,7 +591,6 @@ async function createChart() {
         x: item.plotX,
         y: item.diastolic,
         date: item.date,
-       // pressureType: 'Dijastolički tlak'
         systolic: item.systolic,
         diastolic: item.diastolic
     }))
@@ -616,12 +612,11 @@ async function createChart() {
                     label: 'Sistolički tlak',
                     data: systolicData,
 
-                    showLine: true, //false,
-                    borderColor:  'transparent', //'rgba(82, 103, 125, 0.35)',
-                    backgroundColor: 'rgba(82, 103, 125, 0.12)', //'#6A85A1', 
-                    borderWidth: 0, //2,
+                    showLine: true, 
+                    borderColor:  'transparent',
+                    backgroundColor: 'rgba(82, 103, 125, 0.12)', 
+                    borderWidth: 0, 
                     tension: 0.18,
-                  //  fill: false,
  
                     fill: {
                         target: 1,
@@ -640,10 +635,10 @@ async function createChart() {
                     label: 'Dijastolički tlak',
                     data: diastolicData,
 
-                    showLine: true, //false,
-                    borderColor: 'transparent', //'rgba(82, 103, 125, 0.35)',
-                    backgroundColor: '#6A85A1', //'rgba(82, 103, 125, 0.12)',
-                    borderWidth: 0, //2,
+                    showLine: true, 
+                    borderColor: 'transparent', 
+                    backgroundColor: '#6A85A1', 
+                    borderWidth: 0, 
                     tension: 0.18,
                     fill: false,
 
@@ -798,7 +793,7 @@ async function createChart() {
                     x: systolicPoint.x,
                     y: (systolicPoint.y + diastolicPoint.y) / 2
                 }
-            )
+            ) //chart.tooltip.setActiveElements zagrada
 
             chart.update('none')
         } //onClick zagrada
@@ -806,7 +801,7 @@ async function createChart() {
 
     await nextTick()
     scrollChartToStart()
-} // createChart
+} // createChart zagrada
 
 // Ponovno stvaranje grafikona nakon promjene podataka ili filtera
 async function refreshChart() {
@@ -814,13 +809,13 @@ async function refreshChart() {
 
     await nextTick()
     await createChart()
-} // refreshChart
+} // refreshChart zagrada
 
 // Početno stvaranje grafikona
 onMounted(async () => {
     await nextTick()
     await createChart()
-}) // onMounted
+}) // onMounted zagrada
 
 // Osvježavanje nakon promjene podataka ili razdoblja
 watch(
@@ -832,7 +827,7 @@ watch(
         refreshChart()
     },
     { deep: true }
-) // watch
+) // watch zagrada
 
 // Oslobađanje resursa pri napuštanju ekrana
 onBeforeUnmount(() => {

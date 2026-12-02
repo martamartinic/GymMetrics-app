@@ -188,6 +188,7 @@
 
 // Uvoz Vue funkcija za upravljanje podacima i prikazom
 import { computed, nextTick, onMounted, ref } from 'vue'
+
 // Uvoz routera za navigaciju između ekrana
 import { useRouter, useRoute } from 'vue-router' // Uvoz routera za navigaciju i dohvat parametara trenutačne rute
 const router = useRouter() // Stvaranje router instance
@@ -224,6 +225,7 @@ const croatianCalendarLocale = {
   firstDayOfWeek: 1
 }
 
+//REAKTIVNE VARIJABLE I FUNKCIJE
 // Spremanje ID-a trenutno prijavljenog trenera
 const trainerId = computed(() => authStore.trainerId)
 // Spremanje odabranog datuma u formatu YYYY-MM-DD
@@ -249,12 +251,10 @@ const defaultYearMonth = computed(() => {
 
 // Spremanje svih sati u danu od 00 do 23
 const hours = Array.from({ length: 24 }, (_, index) => index)
-
 // Referenca na područje dnevnog rasporeda radi automatskog pomicanja
 const dayTimelineScroll = ref(null)
-
-// Praćenje učitavanja termina
-const loading = ref(false)
+ 
+const loading = ref(false) // Praćenje učitavanja termina
 
 // Spremanje početne pozicije dodira za prepoznavanje povlačenja
 const touchStartX = ref(0)
@@ -293,13 +293,13 @@ function getTodayDate() {
   const day = String(today.getDate()).padStart(2, '0') // Dohvat dana
 
   return `${year}-${month}-${day}` // Vraćanje datuma u formatu YYYY-MM-DD
-}
+}  //function getTodayDate zagrada
 
 // FUNKCIJA ZA PRETVARANJE ODABRANOG DATUMA U DATE OBJEKT
 function parseSelectedDate() {
   const [year, month, day] = selectedDate.value.split('-').map(Number) // Razdvajanje dijelova datuma
   return new Date(year, month - 1, day) // Kreiranje lokalnog datuma bez UTC pomaka
-}
+} //function parseSelectedDate zagrada
 
 // FUNKCIJA ZA DOHVAT TERMINA ZA TRENUTNO PRIKAZANI MJESEC
 async function loadAppointments() {
@@ -309,7 +309,7 @@ async function loadAppointments() {
       message: 'Podaci o prijavljenom treneru nisu dostupni.'
     })
     return
-  }
+  } //if zagrada
 
   loading.value = true // Pokretanje prikaza učitavanja
 
@@ -328,8 +328,8 @@ async function loadAppointments() {
     })
   } finally {
     loading.value = false // Završetak prikaza učitavanja
-  }
-}
+  } //finally zagrada
+} //async function loadAppointments zagrada
 
 // FUNKCIJA ZA PROMJENU MJESECA U KALENDARU
 async function onMonthNavigation(navigation) {
@@ -337,7 +337,7 @@ async function onMonthNavigation(navigation) {
   currentMonth.value = navigation.month // Spremanje odabranog mjeseca
 
   await loadAppointments() // Ponovni dohvat termina za novi mjesec
-}
+} //async function onMonthNavigation zagrada
 
 // FUNKCIJA ZA ODABIR DATUMA U MJESEČNOM KALENDARU
 async function onDateSelected(dateValue) {
@@ -374,13 +374,13 @@ async function selectDayView() {
     currentMonth.value = month // Ažuriranje mjeseca
 
     await loadAppointments() // Dohvat termina za odabrani mjesec
-  }
+  } // if zagrada
 
   await nextTick() // Čekanje da se dnevni prikaz iscrta
 
   scrollToSelectedDate() // Pomicanje rasporeda ovisno o odabranom datumu
 
-}
+} //async function selectDayView zagrada
 
 // FUNKCIJA ZA PROMJENU DANA POMOĆU NAVIGACIJSKIH STRELICA
 async function changeDay(direction) {
@@ -399,7 +399,7 @@ async function goToToday() {
 
   await nextTick() // Čekanje ažuriranja prikaza
   scrollToCurrentHour() // Pomicanje na trenutni sat
-}
+} //async function goToToday zagrada
 
 // FUNKCIJA ZA AUTOMATSKO POMICANJE DNEVNOG RASPOREDA NA TRENUTNI SAT
 function scrollToCurrentHour() {
@@ -413,7 +413,6 @@ function scrollToCurrentHour() {
    dayTimelineScroll.value.scrollTop =
     (currentHour * 72) + (currentMinute / 60 * 72) - 100 // Postavljanje trenutnog sata malo ispod vrha
 } //function scrollToCurrentHour() zagrada
-
 
 // FUNKCIJA ZA AUTOMATSKO POMICANJE RASPOREDA OVISNO O ODABRANOM DATUMU
 function scrollToSelectedDate() {
@@ -432,7 +431,7 @@ function getAppointmentsForHour(hour) {
     const appointmentHour = Number(termin.time.substring(0, 2)) // Dohvat sata početka termina
     return appointmentHour === hour // Vraćanje termina koji počinju u tom satu
   })
-}
+} //function getAppointmentsForHour zagrada
 
 // FUNKCIJA ZA PRIKAZ VREMENA POČETKA TERMINA
 function formatAppointmentTime(time) {
@@ -444,7 +443,7 @@ function getClientNames(clients) {
   if (!clients || clients.length === 0) return 'Nema odabranih klijenata' // Provjera klijenata
 
   return clients.map(client => client.name).join(', ') // Spajanje imena klijenata
-}
+} //function getClientNames zagrada
 
 // FUNKCIJA ZA ODREĐIVANJE POZICIJE TERMINA UNUTAR VREMENSKE CRTE
 function getAppointmentStyle(appointment) {
@@ -476,8 +475,8 @@ function getAppointmentStyle(appointment) {
         appointments: [termin],
         endMinutes: appointmentEnd
       })
-    }
-  })
+    } //else zagrada
+  }) //sortedAppointments.forEach zagrada
 
   // Dohvat grupe kojoj pripada trenutačni termin
   const appointmentGroup = appointmentGroups.find(group =>
@@ -490,7 +489,7 @@ function getAppointmentStyle(appointment) {
       top: '0px',
       height: '68px'
     }
-  }
+  } //if zagrada
 
   // Određivanje stupca za svaki termin unutar grupe
   const laneEnds = []
@@ -508,11 +507,11 @@ function getAppointmentStyle(appointment) {
       laneEnds.push(termin.startMinutes + 60)
     } else {
       laneEnds[laneIndex] = termin.startMinutes + 60
-    }
+    } //else zagrada
 
     // Spremanje dodijeljenog stupca termina
     appointmentLanes.set(termin.id, laneIndex)
-  })
+  }) //appointmentGroup.appointments.forEach zagrada
 
   // Dohvat broja stupaca i položaja trenutačnog termina
   const laneCount = laneEnds.length
@@ -532,8 +531,8 @@ function getAppointmentStyle(appointment) {
     left: `calc(${lanePercentage}% + ${laneOffset}px)`,
     width: `calc((100% - 74px) / ${laneCount})`,
     right: 'auto'
-  }
-}
+  } //return zagrada
+} //function getAppointmentStyle zagrada
 
 // FUNKCIJA ZA PROMJENU MJESECA POVLAČENJEM PRSTA
 async function changeMonthBySwipe(direction) {
@@ -549,7 +548,7 @@ async function changeMonthBySwipe(direction) {
   selectedDate.value = getFormattedDate(newDate) // Odabir prvog dana novog mjeseca
 
   await loadAppointments() // Dohvat termina za novi mjesec
-}
+} //async function changeMonthBySwipe zagrada
 
 // FUNKCIJA ZA PROMJENU DANA POVLAČENJEM PRSTA
 async function changeDayBySwipe(direction) {
@@ -572,7 +571,6 @@ async function changeDayBySwipe(direction) {
 
   await nextTick() // Čekanje ažuriranja prikaza
   scrollToCurrentHour() // Pomicanje na trenutni sat
-
 } //async function changeDayBySwipe zagrada
 
 // FUNKCIJA ZA FORMATIRANJE DATE OBJEKTA U GGGG-MM-DD
@@ -590,7 +588,7 @@ function handleTouchStart(event) {
 
   touchStartX.value = event.touches[0].clientX // Spremanje početne horizontalne pozicije
   touchStartY.value = event.touches[0].clientY // Spremanje početne vertikalne pozicije
-}
+} //function handleTouchStart zagrada
 
 // FUNKCIJA ZA PREPOZNAVANJE POVLAČENJA PRSTA
 async function handleTouchEnd(event) {
@@ -608,7 +606,7 @@ async function handleTouchEnd(event) {
     await changeMonthBySwipe(differenceX < 0 ? 1 : -1) // Promjena mjeseca prema smjeru povlačenja
   } else {
     await changeDayBySwipe(differenceX < 0 ? 1 : -1) // Promjena dana prema smjeru povlačenja
-  }
+  } //else zagrada
 } //async function handleTouchEnd zagrada
 
 // FUNKCIJA ZA OTVARANJE DETALJA TERMINA
@@ -651,7 +649,7 @@ onMounted(async () => {
     selectedView.value = 'day'
     } else {
     selectedView.value = 'month'
-    }
+    } //else zagrada
 
   // Učitavanje termina za odgovarajući mjesec
   await loadAppointments()
@@ -960,8 +958,6 @@ onMounted(async () => {
   text-align: center;
   padding: 20px 8px;
 }
-
-
 
 </style>
 

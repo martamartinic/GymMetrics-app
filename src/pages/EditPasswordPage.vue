@@ -94,23 +94,23 @@
 
 // Uvoz potrebnih funkcija i servisa
 import { ref } from 'vue'
+
 import { useRouter } from 'vue-router'
+const router = useRouter()
+
 import { Notify } from 'quasar'
+
 import { useAuthStore } from '@/stores/auth.store'
+const authStore = useAuthStore() // Dohvaća router i podatke prijavljenog trenera
 import authService from '@/services/auth.service'
 
-// Dohvaća router i podatke prijavljenog trenera
-const router = useRouter()
-const authStore = useAuthStore()
-
+//REAKTIVNE VARIJABLE ZA POHRANU UNESENIH PODATAKA
 // Podaci uneseni u obrazac
 const oldPassword = ref('')
 const newPassword = ref('')
 const confirmPassword = ref('')
-
 // Stanje spremanja lozinke
 const saving = ref(false)
-
 
 // FUNKCIJA ZA POVRATAK NA EKRAN PROFILA
 function closePage() {
@@ -119,7 +119,6 @@ function closePage() {
 
 // FUNKCIJA ZA SPREMANJE NOVE LOZINKE
 async function savePassword() {
-
   // Dodatna provjera obaveznih polja
   if (
     !oldPassword.value ||
@@ -128,38 +127,33 @@ async function savePassword() {
   ) {
     Notify.create({
       type: 'negative',
-      message: 'Potrebno je ispuniti sva polja.'
+      message: 'Sva polja su obavezna'
     })
-
     return
-  }
+  } //if zagrada
 
   // Provjera podudaraju li se nova lozinka i potvrda
   if (newPassword.value !== confirmPassword.value) {
 
     Notify.create({
       type: 'negative',
-      message: 'Nova lozinka i potvrda se ne podudaraju.'
+      message: 'Nova lozinka i potvrda lozinke se ne podudaraju'
     })
-
     return
-  }
+  } //if zagrada
 
   // Nije dopušteno postaviti istu lozinku
   if (oldPassword.value === newPassword.value) {
-
     Notify.create({
       type: 'negative',
-      message: 'Nova lozinka mora biti različita od stare.'
+      message: 'Nova lozinka mora biti različita od stare'
     })
-
     return
-  }
+  } //if zagrada
 
   saving.value = true
 
   try {
-
     // Poziva AuthService koji provjerava staru i sprema novu lozinku
     const rezultat = await authService.changePassword(
       authStore.trainerId,
@@ -169,40 +163,32 @@ async function savePassword() {
 
     // Ako promjena nije uspjela, prikazuje poruku o pogrešci
     if (!rezultat.success) {
-
       Notify.create({
         type: 'negative',
         message: rezultat.message
       })
-
       return
-    }
+    } //if zagrada
 
     // Prikazuje poruku o uspješnoj promjeni lozinke
     Notify.create({
       type: 'positive',
-      message: 'Lozinka je uspješno promijenjena!'
+      message: 'Lozinka je uspješno promijenjena'
     })
 
     // Vraća korisnika na ekran profila
     router.replace('/dashboard/profile')
-
   } catch (error) {
-
     console.error('Greška kod spremanja nove lozinke:', error)
 
     Notify.create({
       type: 'negative',
       message: 'Došlo je do greške prilikom spremanja lozinke.'
     })
-
   } finally {
-
     saving.value = false
-
-  }
-
-}
+  } //finally zagrada
+} //savePassword zagrada
 
 </script>
 

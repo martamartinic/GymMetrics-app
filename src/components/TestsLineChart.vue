@@ -268,7 +268,7 @@ function formatMonthGroupLabel(dateValue, showYear = true) {
     const year = date.getFullYear()
 
     return showYear ? `${month}\n${year}` : month
-} //formatMonthGroupLabel
+} //formatMonthGroupLabel zagrada
 
 //FUNCKIJA - IZRADA JEDNE OZNAKE ZA SVAKI MJESEC
 function getGroupedAxisLabel(data){
@@ -396,7 +396,7 @@ const xAxisLabelsPlugin = {
 
         ctx.restore()
     } //afterDraw zagrada
-} //xAxisLabelsPlugin
+} //xAxisLabelsPlugin zagrada
 
 //PLUGIN ZA RUČNO ISCRTAVANJE VRIJEDNOSTI FIKSNE Y OSI
 const yAxisLabelsPlugin = {
@@ -459,7 +459,7 @@ function createYAxisChart(axisConfig) {
                     bottom: chartBottomSpace,
                     left: 0
                 } //padding azgrada
-            }, 
+            }, //layout zagrada
 
             scales: {
                 x: {
@@ -492,7 +492,7 @@ async function createChart() {
         destroyCharts()
         chartPixelWidth.value = minimumChartWidth
         return
-    } //IF zagrada
+    } //if zagrada
 
     //izračun širine i vertikalne skale
     calculateChartWidth(chartData)

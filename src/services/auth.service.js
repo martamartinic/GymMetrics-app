@@ -11,7 +11,6 @@ import bcrypt from 'bcryptjs';
 // klasa Servis zadužen za autentikaciju trenera. // Sadrži metode za registraciju, prijavu i odjavu trenera.
 //koristi se klasa radi grupiranja svih metoda vezanih uz autentifikaciju na jednom mjestu
 class AuthService {
-
     //S obzirom da se poziva dataservice koji ima podatke o bazi koja se koristi, kreira se konstruktor u koji se sprema referenca na njega
     //poziva se automatski prilikom stvaranja AuthService objekta
     constructor () {
@@ -43,15 +42,6 @@ class AuthService {
     //prima 1. lozinku koju je korisnik upisao, 2. hash koji je spremljen u sqlite bazi, vraća: true ako lozinka odgovara hashu i false ako ne
     async verifyPassword(upisanaLozinka, hashLozinke) 
     {
-        //bcrypt.compare() sam uspoređuje običnu lozinku s hashom, hash se nikad ne pretvara natrag u običan tekst
-      /*  const rezultat = await bcrypt.compare(
-            upisanaLozinka,
-            hashLozinke
-        ) //const rezultat zagrada
-    */
-        //vraća true ili false
-        //return rezultat;
-
         return await bcrypt.compare(upisanaLozinka, hashLozinke)
     } //async verifyPassword(...) zagrada
 
@@ -60,9 +50,7 @@ class AuthService {
     //Prima ime, prezime, email i plain text lozinku trenera, metoda provjera postoji li otvorena sqlite baza, jesu li sva polja ispunjena, 
     //postoji li trener s istim emailom, hashira lozinku, sprema trenera u sqlite bazu, vraća rezultat registracije
     async signup(ime, prezime, email, lozinka) {
-
-         try {
-            
+         try {            
             const db = this.getDatabase(); // Dohvaća otvorenu SQLite bazu. --> uzima se otvorena sqlite baza, ne otvara se nova nego se koristi ona koju je databaseService otvorio
 
             // Ako baza nije otvorena, registracija se ne izvršava.
@@ -70,7 +58,6 @@ class AuthService {
                 return {
                     success: false, message: 'SQLite baza nije otvorena.'
                 }; //return zagrada
-
             } //if zagrada
 
             // Brišu se praznine s početka i kraja teksta.
@@ -123,7 +110,7 @@ class AuthService {
                 (
                     ?,
                     ?, 
-                    ?, 
+                    ?,
                     ? 
                 );
                 `,
@@ -135,7 +122,6 @@ class AuthService {
                 ]
             ); //await db.run zagrada
 
-             //novo
             const noviTrener = await db.query(
                 `
                 SELECT
@@ -147,8 +133,7 @@ class AuthService {
                 WHERE Email = ?;
                 `,
                 [email]
-            ) //const noviTrener zagrada    
-            
+            ) //const noviTrener zagrada                
 
             if(!noviTrener.values || noviTrener.values.length===0) {
                 return {success: false, message: 'Trener je registriran, ali podaci nisu dohvaćeni'}
@@ -164,9 +149,7 @@ class AuthService {
                     email: trener.Email
                 }//trener zagrada
             } //return zagrada
-
         } //try zagrada
-
         catch (error) {
             console.error(
                 'Greška kod registracije:', error
@@ -176,15 +159,12 @@ class AuthService {
             return {
                 success: false, message: 'Greška kod registracije. \n Registracije neuspješna!'
             }; //return zagrada
-
         } //catch error zagrada
-
     }//async signup zagrada
 
     //                      METODA ZA PRIJAVU TRENERA
 
     async login(email, lozinka){
-
         try{
             const db = this.getDatabase();   //dohvaća bazu
 
@@ -216,7 +196,6 @@ class AuthService {
                 return{
                     success:false, message:'Email ili lozinka nije ispravna!' //kako bi se zaštitilo znanje postoji li određeni email u bazi ili ne
                 };
-
             } //if zagrada
 
             const trener = rezultat.values[0];  //dohvaća trenera (uzima prvi i jedini red)
@@ -249,13 +228,10 @@ class AuthService {
                 success:false, message:'Greška kod prijave.'
             };
         } //catch error zagrada
-
     } //async login zagrada
 
-    // FUNKCIJA ZA PROMJENU LOZINKE TRENERA
-    //metoda dohvaća hash postojeće lozinke prijavljenog trenera, provjerava odgovara li unesena stara lozinka spremljenom hashu, ako je stara lozinka pogrešna, vraća poruku o pogrešci, aAko je ispravna, hashira novu lozinku, sprema novi hash u stupac Lozinka tablice Treneri
+    // FUNKCIJA ZA PROMJENU LOZINKE TRENERA   //metoda dohvaća hash postojeće lozinke prijavljenog trenera, provjerava odgovara li unesena stara lozinka spremljenom hashu, ako je stara lozinka pogrešna, vraća poruku o pogrešci, aAko je ispravna, hashira novu lozinku, sprema novi hash u stupac Lozinka tablice Treneri
     async changePassword(trainerId, oldPassword, newPassword) {
-
         try {
             const db = this.getDatabase() // Dohvaća otvorenu SQLite bazu
 
@@ -334,7 +310,6 @@ class AuthService {
                 success: true,
                 message: 'Lozinka je uspješno promijenjena!'
             }
-
         } catch (error) {
             console.error('Greška kod promjene lozinke:', error)
 
@@ -343,7 +318,6 @@ class AuthService {
                 message: 'Došlo je do greške prilikom promjene lozinke.'
             }
         } //catch zagrada
-
     } // changePassword zagrada
 
 } //class authservice zagrada

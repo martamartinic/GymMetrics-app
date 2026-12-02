@@ -209,6 +209,7 @@
 
 //vue funkcije za reaktivno stanje i životni ciklus
 import {computed, onMounted, ref} from 'vue'
+
 //router omogućuje čitanje ID klijenta i navigaciju
 import {useRoute, useRouter } from 'vue-router'
 const router = useRouter() //inicijalizacija routera
@@ -323,7 +324,6 @@ function validacijaDatumaTesta(value) {
 
     //ako su sve provjere uspješne, vraća true
     return true
-
 } // validacijaDatumaTesta zagrada
 
 //POPUP -SPREMANJE NOVE VRSTE TESTA I AUTOMATSKI ODABRAN U DROPDOWN MENIJU NAKON SPREMANJA
@@ -375,7 +375,6 @@ async function saveTestType() {
             type:'positive',
             position:'top'
         }) //notify zagrada
-
     } //try zagrada
     catch(error){
         console.error('Greška pri spremanju vrste testa: ',error)
@@ -388,7 +387,6 @@ async function saveTestType() {
     finally{
         savingType.value = false //isključivanje pokazatelja spremanja bez obzira na ishod
     } //finally zagrada
-
 } //saveTestType zagrada
 
 //FUNKCIJA ZA ZATVARNJE POPUP PROZORA BEZ SPREMANJA
@@ -422,7 +420,6 @@ async function loadingTestTypes() {
     finally{
         loadingTypes.value = false //isključivanje pokazatelja učitavanja bez obzira na ishod
     }//finally zagrada
-
 } //loadTestTypes zagrada
 
 //FUNKCIJA ZA PROVJERU UNOSA I SPREMANJE TESTA KLIJENTA
@@ -502,7 +499,6 @@ async function saveTest() {
                 testTypeId: String(selectedTestTypeId.value)
             } //query zagrada
         }) //notify zagrada
-
     } catch(error) {
         console.error('Greška pri spremanju testa klijenta: ', error)
 

@@ -214,8 +214,7 @@ function validateAppointmentDate(value) {
   } // if zagrada
 
   return true // Potvrda ispravnog datuma
-} // validateAppointmentDate
-
+} // validateAppointmentDate zagrada
 
 // FUNKCIJA ZA DOHVAT KLIJENATA PRIJAVLJENOG TRENERA
 async function loadClients() {
@@ -243,15 +242,13 @@ async function loadClients() {
     // Isključivanje pokazatelja učitavanja
     loadingClients.value = false
   } // finally zagrada
-} // loadClients
-
+} // loadClients zagrada
 
 // FUNKCIJA ZA ZATVARANJE EKRANA BEZ SPREMANJA
 function closePage() {
   // Povratak na kalendar bez spremanja unesenih podataka
   router.push('/dashboard/calendar')
-} // closePage
-
+} // closePage zagrada
 
 // FUNKCIJA ZA SPREMANJE NOVOG TERMINA
 async function saveAppointment() {
@@ -317,13 +314,12 @@ async function saveAppointment() {
     // Isključivanje pokazatelja spremanja
     saving.value = false
   } // finally zagrada
-} // saveAppointment
-
+} // saveAppointment zagrada
 
 // POČETNO UČITAVANJE KLIJENATA PRI OTVARANJU EKRANA
 onMounted(async () => {
   await loadClients() // Dohvat klijenata prijavljenog trenera
-})
+}) // onMounted zagrada
 
 </script>
 

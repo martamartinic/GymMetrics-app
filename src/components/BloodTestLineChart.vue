@@ -397,16 +397,16 @@ function destroyChart() {
   if (chartInstance) {
     chartInstance.destroy()
     chartInstance = null
-  }
-}
+  } // if zagrada
+} //function destroyChart zagrada
 
 // FUNKCIJA ZA UNIŠTAVANJE FIKSNE Y-OSI
 function destroyYAxisChart() {
   if (yAxisChartInstance) {
     yAxisChartInstance.destroy()
     yAxisChartInstance = null
-  }
-}
+  } // if zagrada
+} //function destroyYAxisChart zagrada
 
 // FUNKCIJA ZA UNIŠTAVANJE SVIH INSTANCI
 function destroyCharts() {
@@ -419,7 +419,7 @@ function scrollChartToStart() {
   if (!chartScrollContainer.value) { return }
 
   chartScrollContainer.value.scrollLeft = 0
-}
+} //function scrollChartToStart zagrada
 
 // PLUGIN ZA OZNAKE DATUMA
 const xAxisLabelsPlugin = {
@@ -427,7 +427,6 @@ const xAxisLabelsPlugin = {
   id: 'bloodTestXAxisLabels',
 
   afterDraw(chart) {
-
     const xScale = chart.scales.x
 
     if (!xScale) { return }
@@ -475,7 +474,6 @@ const xAxisLabelsPlugin = {
 
 // PLUGIN ZA OZNAKE Y-OSI
 const yAxisLabelsPlugin = {
-
   id: 'bloodTestYAxisLabels',
 
   afterDraw(chart) {
@@ -519,7 +517,6 @@ function createYAxisChart(axisConfig) {
   yAxisCanvas.value.height = chartHeight
 
   yAxisChartInstance = new Chart(yAxisCanvas.value, {
-
     type: 'line',
 
     plugins: [yAxisLabelsPlugin],

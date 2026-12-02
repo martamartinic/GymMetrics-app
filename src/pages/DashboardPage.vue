@@ -1,3 +1,5 @@
+<!-- POČETNI EKRAN NAKON PRIJAVE/REGISTRACIJE -->
+
 <template>
   <q-page class="dashboard-page">
 
@@ -176,7 +178,6 @@
     </div>
 
   </q-page>
-
 </template>
 
 <script setup>
@@ -185,10 +186,8 @@
 import { computed, onMounted, ref } from 'vue'
 // Uvoz Vue Router funkcije za navigaciju između ekrana aplikacije.
 import { useRouter } from 'vue-router'
-// Dohvat trenutno aktivne router instance.
-const router = useRouter()
+const router = useRouter() // Dohvat trenutno aktivne router instance
 
-// Uvoz Quasar Notify funkcije za prikaz poruka treneru.
 import { Notify } from 'quasar'
 
 // Uvoz Pinia store-a koji sadrži podatke trenutno prijavljenog trenera.
@@ -199,12 +198,10 @@ const authStore = useAuthStore();
 // Uvoz servisa koji sadrži operacije vezane uz klijente.
 import clientService from '@/services/client.service'
 
-// Reaktivna varijabla koja sadrži tekst koji trener upisuje u tražilicu.
-const searchText = ref('')
-// Reaktivna varijabla koja sadrži sve klijente trenutno prijavljenog trenera.
-const clients = ref([])
-// Reaktivna varijabla koja označava traje li trenutno učitavanje klijenata.
-const loading = ref(false)
+//REAKTIVNE VARIJABLE:
+const searchText = ref('') // Reaktivna varijabla koja sadrži tekst koji trener upisuje u tražilicu
+const clients = ref([]) // Reaktivna varijabla koja sadrži sve klijente trenutno prijavljenog trenera
+const loading = ref(false) // Reaktivna varijabla koja označava traje li trenutno učitavanje klijenata
 
 // Izvedena reaktivna vrijednost koja dohvaća ime trenutno prijavljenog trenera iz auth store-a.
 const trainerName = computed(() => {
@@ -225,7 +222,6 @@ const normalizedSearch = computed(() => {
 function clearSearch() {
   //postavlja se teskt tražilice na prazan string
   searchText.value = ''
-
 } //clearSearch() zagrada
 
 //funkcija za provjeru odgovara li klijent unesenom tekstu u tražilici
@@ -234,7 +230,7 @@ function matchesSearch(client) {
   if (!normalizedSearch.value) {
     //vraća true jer nema aktivnog kriterija pretrage - kako bi se klijenti prikazali
     return true
-  }
+  } //if zagrada
 
   //spaja se ime i prezime u jedan tekst
   const fullName = `${client.firstName} ${client.lastName}`
@@ -249,9 +245,6 @@ function matchesSearch(client) {
       //provjera nalazi li se trenutna riječ unutar punog imena ili prezimena
       return fullName.includes(word)
     }) //searchWords zagrada
-
-    //return fullName.includes(normalizedSearch.value)
-
 } //matchesSearch zagrada
 
 //izvedeni popis neaktivnih klijenata
@@ -272,7 +265,7 @@ const filteredActiveClients =  computed(() => {
 
 // FUNKCIJA ZA DOHVAT KLIJENATA
 async function loadClients() {
-// Provjera postoji li ID trenutno prijavljenog trenera.
+  // Provjera postoji li ID trenutno prijavljenog trenera.
   if (!authStore.trainerId) {
     // Ako trener nije prijavljen, vraća se na login ekran.
     router.push('/login')
@@ -285,14 +278,11 @@ async function loadClients() {
 
   //try blok za pokušaje dohvata klijenata
   try {
-
     //dohvat samo klijenata trenutno prijavljenog trenera
     clients.value = await clientService.getClientsForTrainer(
           authStore.trainerId
     ) //clients.value zagrada
-
   } catch (error) {
-
     //ispis u konzolu ukoliko se dogodi greški pri dohvatu klijenta
     console.error('Greška pri dohvaćanju klijenata:', error )
 
@@ -303,7 +293,6 @@ async function loadClients() {
       position: 'top',                              //položaj poruke na ekranu
       timeout: 2500                                 //vrijeme prikaza poruke u milisekundama
     }) //notify create zagrada
-
     // Blok koji se izvršava bez obzira na uspjeh ili grešku.
   } finally {
     //isključivanje loading stanja nakon završetka dohvaćanja
@@ -347,11 +336,9 @@ function openClientDetails(client) {
 }
 
 /* DOBRODOŠLICA */
-
 .welcome-container {
   margin-bottom: 20px;
 }
-
 .welcome-title {
   color: #BDC4D4; /* ivory */
   font-size: 21px;
@@ -359,14 +346,12 @@ function openClientDetails(client) {
 }
 
 /* PRETRAGA */
-
 .search-container {
   margin-top: 25px;
   margin-bottom: 30px;
 }
 
 /* DODAJ KLIJENTA */
-
 .add-client-container {
   display: flex;
   justify-content: flex-end;
@@ -377,13 +362,11 @@ function openClientDetails(client) {
   background: #fffff0;
   border-radius: 14px;
 }
-
 .client-search :deep(.q-field__control) {
   background: #fffff0;
   border-radius: 14px;
   color: #111111;
 }
-
 .client-search :deep(.q-field__label),
 .client-search :deep(.q-field__native),
 .client-search :deep(.q-icon) {
@@ -403,16 +386,13 @@ function openClientDetails(client) {
 }
 
 /* GLAVNI KONTEJNER KLIJENATA */
-
 .clients-section {
   border: 1px solid rgba(189, 196, 212, 0.35);
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 20px;
 }
-
 /* NASLOV SEKCIJE */
-
 .section-title-container {
   display: flex;
   align-items: center;
@@ -426,15 +406,12 @@ function openClientDetails(client) {
   border-radius: 50%;
   display: inline-block;
 }
-
 .status-dot.active {
   background: #21ba45;
 }
-
 .status-dot.inactive {
   background: #c10015;
 }
-
 .section-title {
   color: #BDC4D4;
   font-size: 18px;
@@ -442,29 +419,23 @@ function openClientDetails(client) {
 }
 
 /* POPIS KARTICA */
-
 .clients-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-
 /* KARTICA KLIJENTA */
-
 .client-card { 
   display: flex;                                   /* Kartica koristi horizontalni raspored. */
   align-items: center;                             /* Vertikalno centriranje sadržaja kartice. */
   gap: 10px;                                       /* Razmak između elemenata kartice. */
-
   border: 1px solid rgba(189, 196, 212, 0.25);   /* Obrub kartice. */
   border-radius: 12px;                             /* Zaobljenje rubova kartice. */
-
   padding: 12px;                                   /* Unutarnji razmak kartice. */
   min-height: 90px;                                /* Minimalna visina kartice. */
 }
 
 /* IKONA */
-
 .client-icon-container {
   flex: 0 0 42px;
   display: flex;
@@ -473,20 +444,17 @@ function openClientDetails(client) {
 }
 
 /* PODACI */
-
 .client-info {
   flex: 1;
   min-width: 0;
   text-align: left;
 }
-
 .client-name {
   color: #BDC4D4;
   font-size: 15px;
   font-weight: 600;
   margin-bottom: 4px;   /* Razmak ispod imena. */
 }
-
 .client-detail {
   color: rgba(189, 196, 212, 0.8);   /* Boja dodatnih podataka klijenta. */
   font-size: 13px;
@@ -494,22 +462,20 @@ function openClientDetails(client) {
 }
 
 /* GUMB */
-
 .client-actions {
   flex: 0 0 auto;  
 }
 
 /* PRAZNO */
-
 .empty-state {
   text-align: center;
   padding: 20px 10px;
   color: rgba(189, 196, 212, 0.65);
 }
 
- .client-actions .q-btn {
-    padding: 4px 8px;       /* Vertikalni unutarnji razmak gumba. */
-    font-size: 12px;        /* Veličina teksta gumba. */
-  }
+.client-actions .q-btn {
+  padding: 4px 8px;       /* Vertikalni unutarnji razmak gumba. */
+  font-size: 12px;        /* Veličina teksta gumba. */
+}
 
 </style>

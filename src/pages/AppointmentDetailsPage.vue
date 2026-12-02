@@ -157,16 +157,12 @@ const authStore = useAuthStore()
 // Uvoz servisa za rad s terminima
 import appointmentService from '@/services/appointment.service.js'
 
-// Spremanje ID-a prijavljenog trenera
-const trainerId = computed(() => authStore.trainerId)
-// Spremanje podataka o odabranom terminu
-const appointment = ref(null)
-// Praćenje učitavanja podataka
-const loading = ref(false)
-// Kontrola prikaza dijaloga za brisanje
-const showDeleteDialog = ref(false)
-// Praćenje postupka brisanja
-const deleting = ref(false)
+//REAKTIVNE VARIJABLE I FUNKCIJE
+const trainerId = computed(() => authStore.trainerId) // Spremanje ID-a prijavljenog trenera
+const appointment = ref(null) // Spremanje podataka o odabranom terminu
+const loading = ref(false) // Praćenje učitavanja podataka
+const showDeleteDialog = ref(false) // Kontrola prikaza dijaloga za brisanje
+const deleting = ref(false) // Praćenje postupka brisanja
 
 // Prikaz datuma u formatu DD.MM.GGGG.
 const formattedAppointmentDate = computed(() => {
@@ -211,14 +207,7 @@ async function loadAppointment() {
 // FUNKCIJA ZA POVRATAK NA PRETHODNI EKRAN
 function closePage() {
   // Povratak u kalendar na datum obrisanog termina
-  /*  router.push({
-      path: '/dashboard/calendar',
-      query: {
-        date: appointment.value.date
-      }
-    }) */
-
-    router.replace({
+  router.replace({
     path: '/dashboard/calendar',
     query: {
       date: appointment.value?.date || route.query.date,
@@ -229,21 +218,13 @@ function closePage() {
 
 // FUNKCIJA ZA OTVARANJE EKRANA UREĐIVANJA TERMINA
 function editAppointment() {
- /* router.push({
-    path: `/dashboard/calendar/appointment/${appointment.value.id}/edit`,
-    query: {
-      date: appointment.value.date
-    }
-  })*/
-
     router.push({
-        path: `/dashboard/calendar/appointment/${appointment.value.id}/edit`,
-        query: {
+      path: `/dashboard/calendar/appointment/${appointment.value.id}/edit`,
+      query: {
         date: appointment.value.date,
         view: 'day'
-        }
+      }
     })
-
 } // editAppointment zagrada
 
 // FUNKCIJA ZA POTVRDU I BRISANJE TERMINA
@@ -274,7 +255,6 @@ async function confirmDelete() {
         view: 'day'
       }
     })
-
   } catch (error) {
     console.error('Greška kod brisanja termina:', error)
 
@@ -282,7 +262,6 @@ async function confirmDelete() {
       type: 'negative',
       message: error.message || 'Greška kod brisanja termina'
     })
-
   } finally {
     deleting.value = false
   } //finally zagrada

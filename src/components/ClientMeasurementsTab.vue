@@ -272,20 +272,13 @@ const props = defineProps({
     }
 }) // defineProps
 
-// Popis vrsta mjerenja
-const measurementTypes = ref([])
-// Svi zapisi mjerenja klijenta
-const allMeasurements = ref([])
-// Početna težina spremljena na profilu klijenta
-const startingWeight = ref(null)
-// ID odabrane vrste mjerenja
-const selectedMeasurementTypeId = ref(null)
-// Trenutačni filter grafikona
-const selectedMeasurementPeriod = ref('1m')
-// Broj zapisa prikazanih u povijesti
-const visibleMeasurementCount = ref(5)
-// Oznaka početnog čitanja podataka
-const loading = ref(false)
+const measurementTypes = ref([]) // Popis vrsta mjerenja
+const allMeasurements = ref([]) // Svi zapisi mjerenja klijenta
+const startingWeight = ref(null) // Početna težina spremljena na profilu klijenta
+const selectedMeasurementTypeId = ref(null) // ID odabrane vrste mjerenja
+const selectedMeasurementPeriod = ref('1m') // Trenutačni filter grafikona
+const visibleMeasurementCount = ref(5) // Broj zapisa prikazanih u povijesti
+const loading = ref(false) // Oznaka početnog čitanja podataka
 // Filteri dostupnih vremenskih razdoblja
 const measurementPeriods = [
     { id: '1m', label: '1 MJ' },
@@ -355,12 +348,12 @@ const chronologicalMeasurements = computed(() => {
         // Ako su datumi jednaki, uspoređuju se ID-evi zapisa
         if (dateDifference === 0) {
             return Number(a.id) - Number(b.id)
-        } // if
+        } // if zagrada
 
         // Vraća kronološki poredak
         return dateDifference
-    }) // sort
-}) // chronologicalMeasurements
+    }) // return zagrada
+}) // chronologicalMeasurements zagrada
 
 // Početni rezultat za trenutačno odabranu vrstu
 const initialValue = computed(() => {
@@ -370,14 +363,14 @@ const initialValue = computed(() => {
     // Težina koristi početnu težinu spremljenu na profilu klijenta
     if (selectedMeasurementType.value.name.toLowerCase() === 'težina') {
         return startingWeight.value
-    } // if
+    } // if zagrada
 
     // Ostale vrste koriste najstariji kronološki zapis
     const firstMeasurement = chronologicalMeasurements.value[0]
 
     // Bez zapisa početna vrijednost nije dostupna
     return firstMeasurement ? firstMeasurement.value : null
-}) // initialValue
+}) // initialValue zagrada
 
 // Najnoviji rezultat za trenutačno odabranu vrstu
 const latestValue = computed(() => {
@@ -387,7 +380,7 @@ const latestValue = computed(() => {
 
     // Bez zapisa najnovija vrijednost nije dostupna
     return lastMeasurement ? lastMeasurement.value : null
-}) // latestValue
+}) // latestValue zagrada
 
 // Postotna promjena između početne i najnovije vrijednosti
 const progressPercent = computed(() => {
@@ -399,14 +392,14 @@ const progressPercent = computed(() => {
     if (
         initial === null || initial === undefined 
         || latest === null || latest === undefined
-    ) { return null } // if
+    ) { return null } // if zagrada
 
     // Nulta početna vrijednost ne dopušta dijeljenje
     if (Number(initial) === 0) { return null } // if
 
     // Promjena se računa u odnosu na početnu vrijednost
     return ((Number(latest) - Number(initial)) / Number(initial)) * 100
-}) // progressPercent
+}) // progressPercent zagrada
 
 // Tekst napretka sa strelicom i predznakom
 const progressText = computed(() => {
@@ -433,19 +426,19 @@ const progressBarValue = computed(() => {
 
     // Prikaz trake ograničen je na raspon od nula do jedan
     return Math.min(Math.abs(progressPercent.value) / 100, 1)
-}) // progressBarValue
+}) // progressBarValue zagrada
 
 // Zapisi sortirani od najnovijeg prema najstarijem
 const newestFirstMeasurements = computed(() => {
     // Kopiranje kronološkog niza i obrtanje redoslijeda
     return [...chronologicalMeasurements.value].reverse()
-}) // newestFirstMeasurements
+}) // newestFirstMeasurements zagrada
 
 // Trenutno vidljiv dio povijesti mjerenja
 const visibleMeasurements = computed(() => {
     // Prikazuje se prvih pet zapisa ili sljedećih pet nakon klika
     return newestFirstMeasurements.value.slice(0, visibleMeasurementCount.value)
-}) // visibleMeasurements
+}) // visibleMeasurements zagrada
 
 // Povijest za grafikon unutar odabranog razdoblja
 const filteredMeasurementHistory = computed(() => {
@@ -458,7 +451,7 @@ const filteredMeasurementHistory = computed(() => {
             date: measurement.date,
             value: measurement.value
         }))
-    } // if
+    } // if zagrada
 
     // Određivanje početka vremenskog razdoblja
     const startDate = getPeriodStartDate(selectedMeasurementPeriod.value)
@@ -502,20 +495,20 @@ function getPeriodStartDate(period) {
         const startDate = new Date(today)
         startDate.setMonth(startDate.getMonth() - 1)
         return startDate
-    } // if
+    } // if zagrada
 
     // Početak razdoblja od šest mjeseci
     if (period === '6m') {
         const startDate = new Date(today)
         startDate.setMonth(startDate.getMonth() - 6)
         return startDate
-    } // if
+    } // if zagrada
 
     // Početak razdoblja od jedne godine
     const startDate = new Date(today)
     startDate.setFullYear(startDate.getFullYear() - 1)
     return startDate
-} // getPeriodStartDate
+} // getPeriodStartDate zagrada
 
 // FUNKCIJA - DATUM IZ BAZE FORMATIRA SE ZA PRIKAZ U ZAPISIMA MJERENJA
 function formatDate(value) {
@@ -530,20 +523,20 @@ function formatDate(value) {
 
     // Datum se prikazuje u hrvatskom formatu
     return `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}.`
-} // formatValue
+} // formatDate zagrada
 
 // Formatiranje brojčane vrijednosti za prikaz
 function formatValue(value) {
     // Ako vrijednost nije dostupna, prikazuje se crtica
     if (value === null || value === undefined || !Number.isFinite(Number(value))) {
         return '—'
-    } // if
+    } // if zagrada
 
     // Broj prikazuje se s najviše dvije decimale
     return Number(value).toLocaleString('hr-HR', {
         maximumFractionDigits: 2
     })
-} // formatValue
+} // formatValue zagrada
 
 // Otvaranje obrasca za unos novog mjerenja
 function addMeasurement() {
@@ -552,9 +545,9 @@ function addMeasurement() {
 
     // Navigacija na zaseban ekran za unos
     router.push(`/dashboard/clients/${props.client.id}/measurement/new`)
-} // addMeasurement
+} // addMeasurement zagrada
 
-// Čitanje vrsta i zapisa mjerenja
+// FUNKCIJA ZA ČITANJE VRSTA I ZAPISA MJERENJA
 async function loadMeasurements() {
     // Uključivanje oznake učitavanja
     loading.value = true
@@ -607,10 +600,10 @@ async function loadMeasurements() {
     } finally {
         // Isključivanje oznake učitavanja
         loading.value = false
-    } // try/catch/finally
-} // loadMeasurements
+    } // finally zagrada
+} // loadMeasurements zagrada
 
-// Prikaz dodatnih zapisa povijesti
+// FUNKCIJA ZA PRIKAZ DODATNIH ZAPISA POVIJESTI
 function showMoreMeasurements() {
     // Povećanje broja vidljivih zapisa za pet
     visibleMeasurementCount.value += 5
@@ -618,62 +611,12 @@ function showMoreMeasurements() {
     // Broj vidljivih zapisa ne prelazi ukupan broj zapisa
     if (visibleMeasurementCount.value > filteredMeasurements.value.length) {
         visibleMeasurementCount.value = filteredMeasurements.value.length
-    } // if
-} // showMoreMeasurements
+    } // if zagrada
+} // showMoreMeasurements zagrada
 
 // Brisanje pojedinačnog zapisa mjerenja
 async function deleteMeasurement(measurement) {
-    /*
-    // Provjera postoji li zapis
-    if (!measurement) { return } // if
-
-    // Potvrda prije trajnog brisanja
-    const confirmed = window.confirm(
-        'Jeste li sigurni da želite obrisati ovo mjerenje klijenta?'
-    )
-    // Prekid ako brisanje nije potvrđeno
-    if (!confirmed) { return } // if
-
-    // Pokušaj brisanja zapisa
-    try {
-        // Poziv servisne metode
-        const result = await measurementService.deleteMeasurement(measurement.id)
-
-        // Provjera rezultata prema formatu povratne vrijednosti adaptera
-        if (result === 0 || result?.changes === 0) {
-            // Poruka ako zapis nije obrisan
-            Notify.create({
-                message: 'Mjerenje nije pronađeno ili nije obrisano',
-                type: 'negative',
-                position: 'top'
-            })
-            // Prekid daljnjeg postupka
-            return
-        } // if
-
-        // Ponovno čitanje podataka nakon brisanja
-        await loadMeasurements()
-
-        // Poruka o uspješnom brisanju
-        Notify.create({
-            message: 'Uspješno brisanje mjerenja klijenta',
-            type: 'positive',
-            position: 'top'
-        })
-    } catch (error) {
-        // Zapis greške za razvoj
-        console.error('Greška pri brisanju mjerenja klijenta', error)
-
-        // Obavijest o neuspješnom brisanju
-        Notify.create({
-            message: 'Greška pri brisanju mjerenja klijenta',
-            type: 'negative',
-            position: 'top'
-        })
-    } // try/catch
-     */
-
-     // Provjera postoji li zapis mjerenja
+    // Provjera postoji li zapis mjerenja
     if (!measurement) { return } // if
 
     // Spremanje odabranog mjerenja
@@ -681,7 +624,7 @@ async function deleteMeasurement(measurement) {
 
     // Otvaranje popup prozora
     showDeleteDialog.value = true
-} // deleteMeasurement
+} // deleteMeasurement zagrada
 // FUNKCIJA ZA POTVRDU I BRISANJE MJERENJA
 async function confirmDeleteMeasurement() {
     // Provjera postoji li odabrano mjerenje i traje li već brisanje
@@ -705,7 +648,7 @@ async function confirmDeleteMeasurement() {
             })
 
             return
-        } // if
+        } // if zagrada
 
         // Zatvaranje popup prozora
         showDeleteDialog.value = false
@@ -735,8 +678,8 @@ async function confirmDeleteMeasurement() {
     } finally {
         // Isključivanje oznake učitavanja
         deleting.value = false
-    } // try/catch/finally
-} // confirmDeleteMeasurement
+    } // finally zagrada 
+} // confirmDeleteMeasurement zagrada
 
 // Ponovno postavljanje broja kartica nakon promjene vrste
 watch(selectedMeasurementTypeId, () => {
@@ -745,13 +688,13 @@ watch(selectedMeasurementTypeId, () => {
 
     // Nakon promjene vrste grafikon se vraća na jedan mjesec
     selectedMeasurementPeriod.value = '1m'
-}) // watch
+}) // watch zagrada
 
 // Početno čitanje mjerenja pri prikazu kartice
 onMounted(async () => {
     // Čitanje podataka mjerenja klijenta
     await loadMeasurements()
-}) // onMounted
+}) // onMounted zagrada
 
 </script>
 
@@ -1104,4 +1047,5 @@ onMounted(async () => {
   font-weight: 700;
   padding: 0 18px;
 }
+
 </style>

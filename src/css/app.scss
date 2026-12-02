@@ -11,20 +11,14 @@ body {
 .auth-card {
     width: 420px;
     max-width: 90vw;
-
     background: rgba(255,255,255,0.04);
-
     border-radius: 18px;
-
     backdrop-filter: blur(10px); //glass efekt
-
     border: 1px solid rgba(255,255,255,0.08);
-
     padding: 32px;
 }
 
 .page-background {
-   // min-height: 100vh;
    height: 100dvh;
     min-height: 0 !important;
     max-height: 100dvh;

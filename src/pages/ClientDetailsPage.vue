@@ -398,9 +398,9 @@
           <q-card class="delete-dialog">
 
             <q-card-section class="dialog-message">
-              Brisanjem klijenta trajno se brišu i svi njegovi podaci treninga,
-              mjerenja, testova, prehrane, zdravstvenog stanja, krvne slike i termina.
-
+              Brisanjem klijenta trajno se brišu svi njegovi podaci o treninzima,
+              mjerenjima, testovima, prehrani, zdravstvenom stanju, krvnoj slici i terminima.
+              <br> <br>
               Jeste li sigurni da želite nastaviti?
             </q-card-section>
 
@@ -502,7 +502,6 @@ import ClientNutritionTab from '@/components/ClientNutritionTab.vue'
 import RatingLineChart from '@/components/RatingLineChart.vue'
 
 //OSNOVNE REAKTIVNE VARIJABLE:
-
 //trenutno otvoren tab
 const allowedTabs = ['treninzi', 'mjerenja', 'testovi', 'zdravstveno', 'krvnaSlika', 'prehrana']
 const activeTab = ref(allowedTabs.includes(route.query.tab) ? route.query.tab : 'treninzi')      ///otvara se trenutno odabrani tab iz URL-a, ako ga nema ili je neispravan otvara se defaultni treninzi
@@ -552,9 +551,9 @@ function formatDate(value) {
 
     // Datum se prikazuje u hrvatskom formatu
     return `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}.`
-} // formatValue
+} // formatValue zagrada
 
-//IZGLED ZVJEZDICA PREMA OCJENI -->PR. AKO JE OCJENA 4.5 ČETIRI ZVJEZDICE SU ISPUNJENE I PETAK JE POLUISPUNJENA, UMJESTO DA BUDU SAMO 4 PUNE I 5. PRAZNA
+//FUNKCIJA ZA IZGLED ZVJEZDICA PREMA OCJENI -->PR. AKO JE OCJENA 4.5 ČETIRI ZVJEZDICE SU ISPUNJENE I PETAK JE POLUISPUNJENA, UMJESTO DA BUDU SAMO 4 PUNE I 5. PRAZNA
 function getStarClass(rating, star) {
   const numericRating = Number(rating) || 0
   //puna zvjezdica
@@ -606,15 +605,13 @@ const visibleTrainings = computed(() => {
   return filteredTrainings.value.slice(0, visibleTrainingCount.value)
 }) //const visibleTrainings zagrada
 
-//ZATVARANJE EKRANA:
-//funkcija za povrat na prethodni ekran
+//ZATVARANJE EKRANA: funkcija za povrat na prethodni ekran
 function closePage() {
     //vraća trenera na prethodnu rutu
     router.back()
 } //function closePage zagrada
 
-//DOHVAT KLIJENTA:
-//funkcija koja dohvaća podatke o klijentu iz sqlite baze
+//FUNKCIJA ZA DOHVAT KLIJENTA: dohvaća podatke o klijentu iz sqlite baze
 async function loadClient() {
     //provjera postoji li ID trenutno prijavljenog trenera
     if(!authStore.trainerId) {
@@ -659,7 +656,6 @@ async function loadClient() {
             //prekid funkcije
             return
         } //if zagrada
-
     } //try zagrada
     catch(error) {
         console.error('Greška pri dohvaćanju detalja klijenta', error)
@@ -691,8 +687,7 @@ async function loadClient() {
             type: 'negative',
             position:'top'
         }) //notify zagrada
-    } //catch zagrada    
-
+    } //catch zagrada   
 } //function loadClient
 
 //FUNKCIJA ZA DOHVAT VRSTE TRENINGA
@@ -707,9 +702,6 @@ async function loadTrainingTypes() {
 
         //provjera postoji li barem jedna vrsta treninga
         if(trainingTypes.value.length > 0) {
-            //sprema se ID prve vrste treninga -->nema dijela automatskog mijenjanja na vrstu treninga koju je trener unio kod spremanja treninga - to je dodano ispod, ovo je dodano u else
-            //selectedTrainingType.value=trainingTypes.value[0].id
-
             //uzimanje trainingTypeId koji je poslan iz AddTrainingPage.vue -->vrijednost iz URL-a dolazi kao tekst pa se pretvara kao broj
             const returnedTrainingTypeId = Number(route.query.trainingTypeId)
             //provjera postoji li u dohvaćenim vrstama treninga ta vrsta treninga koja je poslana nakon spremanja treninga
@@ -723,7 +715,6 @@ async function loadTrainingTypes() {
               //ako nema ID iz ADDTRAININGPAGE.VUE ili taj ID ne postoji, automatski se odabire prva vrsta treninga 
               selectedTrainingType.value = trainingTypes.value[0].id
             } //else zagrada
-
         } //if zagrada
     } //try zagrada
     catch(error){
@@ -738,7 +729,6 @@ async function loadTrainingTypes() {
         //isključivanje loading stanja bez obzira na ishod
         loadingTrainingTypes.value = false
     } //finally zagrada
-
 } //function loadTrainingTypes zagrada
 
 //dohvat naziva trenutno odabrane vrste treninga u dropdown meniju
@@ -749,12 +739,9 @@ const selectedTrainingTypeName = computed(() => {
     ) //const selected zagrada
 
     //ako nema odabrane vrste treninga, prikazuje se prazan tekst
-    if(!selected) {
-        return ''
-    } //if zagrada
-    //naziv prikazujemo velikim slovima
+    if(!selected) { return '' } //if zagrada
+    //naziv se prikazuje velikim slovima
     return selected.name.toUpperCase()
-
 }) //const selectedTrainingTypeName zagrada
 
 //DOHVAT PROSJEČNE OCJENE ZA TRENUTNO ODABRANU VRSTU TRENINGA
@@ -780,9 +767,7 @@ async function loadAverageRating() {
             type: 'negative',
             position: 'top'
         }) //notify zagrada
-
     }//catch zagrada
-
 }//loadAverageRating zagrada
 //FUNKCIJA ZA DOHVAT OCJENA TRENINGA KROZ VRIJEME (ZA GRAFIKON)
 async function loadRatingHistory() {
@@ -820,7 +805,6 @@ watch(selectedTrainingType, async () => {
   await loadAverageRating()
   //ponovni dohvat povijesti ocjene treninga za novo odabranu vrstu treninga
   await loadRatingHistory()
-
 }) //watch zagrada
 
 //FUNKCIJA ZA ODREĐIVANJE POČETNOG DATUMA PREMA ODABRANOM VREMENSKOM RAZDOBLJU (GRAFIKON)
@@ -885,7 +869,6 @@ const filteredRatingHistory = computed(() => {
     //trening mora biti unutar odabranog vremenskog razdoblja
     return trainingDate >= startDate && trainingDate <= endDate
   }) //return ratingHistory zagrada
-
 }) //filteredRatingHistory zagrada
 
 //FUNKCIJA DODAVANJE TRENINGA --> ODLAZAK NA EKRAN ADDTRAININGPAGE.VUE KAD SE KLIKNE NA GUMB DODAJ TRENING
@@ -924,7 +907,6 @@ async function loadClientTrainings() {
 
 //FUNKCIJA PRIKAZA VIŠE TRENINGA
 function showMoreTrainings() {
-
   // Dodaje se još pet vidljivih treninga.
   visibleTrainingCount.value += 5
 
@@ -936,8 +918,7 @@ function showMoreTrainings() {
 } //Function showMoreTrainings zagrada
 
 //FUNKCIJA ZA BRISANJE POJEDINOG/JEDNOG ZAPISA TRENINGA
-async function deleteTraining() {
-  
+async function deleteTraining() {  
   const training = selectedTrainingToDelete.value
 
   if (!training || deletingTraining.value) { return }
@@ -954,7 +935,6 @@ async function deleteTraining() {
         type: 'negative',
         position: 'top'
       })
-
       return
     } //if zagrada
 
@@ -964,10 +944,8 @@ async function deleteTraining() {
 
     // PONOVNI DOHVAT TRENINGA
     await loadClientTrainings()
-
     // PONOVNI DOHVAT PROSJEČNE OCJENE
     await loadAverageRating()
-
     // PONOVNI DOHVAT POVIJESTI OCJENA
     await loadRatingHistory()
 
@@ -976,7 +954,6 @@ async function deleteTraining() {
       type: 'positive',
       position: 'top'
     })
-
   } catch (error) {
     console.error('Greška pri brisanju treninga:', error)
 
@@ -985,25 +962,22 @@ async function deleteTraining() {
       type: 'negative',
       position: 'top'
     })
-
   } finally {
     deletingTraining.value = false
-  }
+  } //finally zagrada
 } //deleteTraining zagrada
 
 //UREĐIVANJE KLIJENTA
 function editClient() {
     //provjera postoji li učitani klijent, ako ne prekid funkcije
-    if(!client.value) {
-      return
-    }//if zagrada
+    if(!client.value) { return }//if zagrada
+
     //otvaranje ekrana za uređivanje podataka -->ID klijenta šalje se kroz URL
     router.push(`/dashboard/clients/${client.value.id}/edit`)
   } //function editClient zagrada
 
-//FUNKCIJA KOJA BRIŠE KLIJENTA IZ BAZE
-async function deleteClient() {
- 
+//FUNKCIJA ZA BRISANJE KLIJENTA IZ BAZE
+async function deleteClient() { 
   if (!client.value || deletingClient.value) { return }
 
   deletingClient.value = true
@@ -1031,18 +1005,14 @@ async function deleteClient() {
       type: 'positive',
       position: 'top'
     })
-
     // POVRATAK NA DASHBOARD
     await router.push('/dashboard')
-
   } catch (error) {
-
     Notify.create({
       message: error.message || 'Greška pri brisanju klijenta',
       type: 'negative',
       position: 'top'
     })
-
   } finally {
     deletingClient.value = false
   } //finally zagrada
@@ -1335,7 +1305,7 @@ onMounted(async () => {
   min-height: 580px; /*minimalna visina --> da grafikon bude pregledniji */
 }
 .training-history-container{
-     /* Glavni vidljivi obrub povijesti treninga. */
+  /* Glavni vidljivi obrub povijesti treninga. */
   border: 1px solid rgba(189, 196, 212, 0.45);
   /* Zaobljeni rubovi kao na ostalim glavnim kontejnerima. */
   border-radius: 16px;

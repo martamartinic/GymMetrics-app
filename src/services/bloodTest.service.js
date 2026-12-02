@@ -44,7 +44,6 @@ class BloodTestService {
         refMin: red.Ref_min == null ? null : Number(red.Ref_min),
         refMax: red.Ref_max == null ? null : Number(red.Ref_max)
     }))
-
   } //async getBloodTestParametars
 
   //FUNKCIJA ZA DOHVAT VRIJEDNOSTI KRVNE SLIKE KLIJENTA
@@ -98,7 +97,6 @@ class BloodTestService {
       date: red.Datum_nalaza_ks,
       value: red.Vrijednost_krvne_slike == null ? null : Number(red.Vrijednost_krvne_slike)
     }))
-
   } //getClientBloodTests zagrada
 
   ///FUNKCIJA ZA SPREMANJE VRIJEDNOSTI NALAZA KRVNE SLIKE U BAZU
@@ -188,7 +186,6 @@ class BloodTestService {
         [ numericClientId, numericParametarId, bloodTestDate, numericValue ],
         false
     )
-
   } //async SaveClientBloodTest zagrada
 
 } //class BloodTestService zagrada

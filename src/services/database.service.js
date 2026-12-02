@@ -20,8 +20,6 @@ class DatabaseService {
   async initializeDatabase() {   ///glavna metoda koju poziva src/boot/database.js
 
     console.log('A. Pokretanje SQLite inicijalizacije...');
-
-
     // Provjera stanja postojećih sql konekcija
     //Provjera jesu li postojeće sqlite konekcije i dalje konzistentne, znači da javascript/quasar dio app uspješno komunicira s native capacitor sqlite pluginom
     const consistency = await this.sqlite.checkConnectionsConsistency();    //await radi čekanja da se prvo ovo izvrši prije nastavljanja na druge operacije
@@ -37,20 +35,15 @@ class DatabaseService {
 
     console.log('C. Postoji li već konekcija:', connectionExists);
 
-
      //ako konekcija već postoji, ne stvara se nova konkecija umjesto toga dohvaća se postojeća
     if (connectionExists.result) {
-
-      console.log(
-        'D. Dohvaćanje postojeće konekcije...'
-      );
+      console.log( 'D. Dohvaćanje postojeće konekcije...' );
 
       this.db =                                //tu se sprema stvarna/postojeća konekcija 
         await this.sqlite.retrieveConnection(   //retrieve connection služi za dohvat postojeće konekcije za gymMetrics
           'gymMetrics',
           false
         );
-
     } //if zagrada
     else {  //ako konekcija uopće ne postoji onda se stvara nova konekcija
 
@@ -68,15 +61,12 @@ class DatabaseService {
         );
     } //else zagrada
 
-
     console.log('E. Konekcija kreirana/dohvaćena.');
 
      //otvara se baza
     await this.db.open();   //sad tek se stvarno otvara baza kako bi se nad njom izvršale sql naredbe --> prethodno je samo izrada/dohvat konekcije
 
-    console.log(
-      'F. Baza gymMetrics otvorena.'
-    );
+    console.log( 'F. Baza gymMetrics otvorena.' );
 
     await this.db.execute('PRAGMA foreign_keys = ON'); //uključuje provjeru FK ograničenja
     console.log('F.1 FK provjera uključena');
@@ -122,11 +112,9 @@ class DatabaseService {
 
   } //async initializeDatabase zagrada
   
-
    /*         KREIRANJE TABLICA BAZE       */
   
   async createTables() {
-
     //TRENERI
     await this.db.execute(` 
 
@@ -139,7 +127,6 @@ class DatabaseService {
         
         ); 
     `);  //trener tablica zagrada
-
 
     await this.db.execute( `
             CREATE TABLE IF NOT EXISTS Klijenti (

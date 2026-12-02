@@ -154,42 +154,25 @@ import { computed, onMounted, ref } from 'vue'
 
 // Router omogućuje čitanje ID-a klijenta i navigaciju
 import { useRoute, useRouter } from 'vue-router'
+const router = useRouter() // Inicijalizacija routera
+const route = useRoute() // Inicijalizacija aktivne rute
 
-// Inicijalizacija routera
-const router = useRouter()
-
-// Inicijalizacija aktivne rute
-const route = useRoute()
-
-// Servis za prikaz obavijesti
 import { Notify } from 'quasar'
 
 // Servis za dohvat i spremanje nalaza krvne slike
 import bloodTestService from '@/services/bloodTest.service'
 
-// Popis svih parametara krvne slike dohvaćenih iz baze
-const parameters = ref([])
+// REAKTIVNE VARIJABLE:
+const parameters = ref([]) // Popis svih parametara krvne slike dohvaćenih iz baze
+const bloodTestDate = ref('') // Datum nalaza
+const parameterValues = ref({}) // Objekt koji čuva unesene vrijednosti prema ID-u parametra
+const openedCategories = ref([]) // Popis trenutno otvorenih kategorija
+const loadingParameters = ref(false) // Oznaka učitavanja parametara
+const saving = ref(false) // Oznaka spremanja nalaza
 
-// Datum nalaza
-const bloodTestDate = ref('')
+const clientId = computed(() => Number(route.params.id)) // ID klijenta dohvaćen iz parametra rute
 
-// Objekt koji čuva unesene vrijednosti prema ID-u parametra
-const parameterValues = ref({})
-
-// Popis trenutno otvorenih kategorija
-const openedCategories = ref([])
-
-// Oznaka učitavanja parametara
-const loadingParameters = ref(false)
-
-// Oznaka spremanja nalaza
-const saving = ref(false)
-
-// ID klijenta dohvaćen iz parametra rute
-const clientId = computed(() => Number(route.params.id))
-
-// Statički popis kategorija i pripadajućih naziva parametara
-// Nazivi parametara moraju odgovarati nazivima u seed podacima baze
+// Statički popis kategorija i pripadajućih naziva parametara // Nazivi parametara odgovaraju nazivima u seed podacima baze
 const categoryDefinitions = [
   {
     // Kategorija opće krvne slike
@@ -332,7 +315,7 @@ const categoriesWithParameters = computed(() => {
       parameters: categoryParameters
     }
   }).filter(category => category.parameters.length > 0)
-})
+}) // Kategorije koje imaju barem jedan parametar dohvaćen iz baze
 
 // Povratak na detalje klijenta i karticu krvne slike
 function closePage() {
@@ -341,11 +324,9 @@ function closePage() {
     path: `/dashboard/clients/${clientId.value}`,
 
     // Odabir kartice krvne slike
-    query: {
-      tab: 'krvnaSlika'
-    }
-  })
-}
+    query: { tab: 'krvnaSlika' }
+  }) // router.replace zagrada
+} // closePage zagrada
 
 // Otvaranje ili zatvaranje odabrane kategorije
 function toggleCategory(categoryName) {
@@ -360,14 +341,14 @@ function toggleCategory(categoryName) {
 
     // Prekid funkcije nakon zatvaranja kategorije
     return
-  }
+  } // if zagrada
 
   // Dodavanje kategorije u popis otvorenih kategorija
   openedCategories.value = [
     ...openedCategories.value,
     categoryName
   ]
-}
+} // toggleCategory zagrada
 
 // FUNKCIJA ZA VALIDACIJU DATUMA NALAZA
 function validacijaDatumaNalaza(value) {
@@ -409,7 +390,7 @@ function validacijaDatumaNalaza(value) {
       today.getMonth(),
       today.getDate()
     )
-  )
+  ) //const todayUtc zagrada
 
   // Prekid unosa ako je datum nalaza u budućnosti
   if (parsedDate > todayUtc) {
@@ -418,7 +399,7 @@ function validacijaDatumaNalaza(value) {
 
   // Potvrda valjanog datuma
   return true
-}
+} // validacijaDatumaNalaza zagrada
 
 // Učitavanje parametara krvne slike iz baze
 async function loadParameters() {
@@ -443,8 +424,8 @@ async function loadParameters() {
   } finally {
     // Isključivanje oznake učitavanja
     loadingParameters.value = false
-  }
-}
+  } //finally zagrada
+} // loadParameters zagrada
 
 // Provjera unesenih vrijednosti i spremanje nalaza
 async function saveBloodTest() {
@@ -459,7 +440,7 @@ async function saveBloodTest() {
 
     // Prekid spremanja
     return
-  }
+  } // if zagrada
 
     // Provjera datuma nalaza
   const dateValidation = validacijaDatumaNalaza(bloodTestDate.value)
@@ -475,7 +456,7 @@ async function saveBloodTest() {
 
     // Prekid spremanja
     return
-  }
+  } // if zagrada
 
   // Priprema popisa parametara koji imaju unesenu vrijednost
   const enteredParameters = parameters.value
@@ -490,7 +471,7 @@ async function saveBloodTest() {
         parameter,
         enteredValue
       }
-    })
+    }) //.map zagrada
     // Preskakanje praznih polja
     .filter(item => item.enteredValue !== '')
 
@@ -505,7 +486,7 @@ async function saveBloodTest() {
 
     // Prekid spremanja
     return
-  }
+  } //if zagrada
 
   // Provjera svih unesenih vrijednosti prije spremanja
   for (const item of enteredParameters) {
@@ -523,7 +504,7 @@ async function saveBloodTest() {
 
       // Prekid spremanja
       return
-    }
+    } //if zagrada
 
     // Provjera oblika cijelog ili decimalnog broja
     if (!/^\d+(?:\.\d+)?$/.test(valueText)) {
@@ -536,7 +517,7 @@ async function saveBloodTest() {
 
       // Prekid spremanja
       return
-    }
+    } //if zagrada
 
     // Pretvaranje tekstualnog unosa u broj
     const numericValue = Number(valueText)
@@ -552,8 +533,8 @@ async function saveBloodTest() {
 
       // Prekid spremanja
       return
-    }
-  }
+    } //if zagrada
+  } //for zagrada
 
   // Uključivanje oznake spremanja nakon provjera
   saving.value = true
@@ -575,8 +556,8 @@ async function saveBloodTest() {
 
         // Datum zajednički svim parametrima nalaza
         date: bloodTestDate.value.trim()
-      })
-    }
+      }) //await zagrada
+    } //for zagrada
 
     // Obavijest o uspješnom spremanju nalaza
     Notify.create({
@@ -590,9 +571,7 @@ async function saveBloodTest() {
       path: `/dashboard/clients/${clientId.value}`,
 
       // Odabir kartice krvne slike
-      query: {
-        tab: 'krvnaSlika'
-      }
+      query: { tab: 'krvnaSlika' }
     })
   } catch (error) {
     // Zapis detalja greške u razvojnu konzolu
@@ -608,8 +587,8 @@ async function saveBloodTest() {
   } finally {
     // Isključivanje oznake spremanja bez obzira na ishod
     saving.value = false
-  }
-}
+  } //finally zagrada
+} // saveBloodTest zagrada
 
 // Početno učitavanje parametara pri otvaranju stranice
 onMounted(async () => {
@@ -627,11 +606,12 @@ onMounted(async () => {
 
     // Prekid početnog postupka
     return
-  }
+  } //if zagrada
 
   // Učitavanje parametara krvne slike
   await loadParameters()
-})
+}) // onMounted zagrada
+
 </script>
 
 <style scoped>
@@ -838,4 +818,5 @@ onMounted(async () => {
   background: #BDC4D4;
   font-weight: 700;
 }
+
 </style>

@@ -55,9 +55,7 @@ class HealthService {
 
         // Vraćanje kategorija za padajući izbornik
         return healthTypes
-
     } // getHealthTypes
-
 
   //FUNKCIJA ZA DOHVAT PODATAKA O ZDRAVSTVENOM STANJU KLIJENTA IZ BAZE
   async getClientHealth(clientId) {
@@ -95,7 +93,6 @@ class HealthService {
     })) //const rows zagrada
     //vraća zapis 
     return {rows}  //vraća objekt sa svojstvom rows koje sadrži niz zapisa
-
   } //async getClientHealth zagrada
 
   //FUNKCIJA ZA SPREMANJE ZDRAVSTVENOG STANJA KLIJENTA U BAZU
@@ -161,7 +158,7 @@ class HealthService {
         (!Number.isFinite(numericDijastolickiTlak) || numericDijastolickiTlak < 0)
     ) {
         throw new Error('Dijastolički tlak mora biti broj veći ili jednak 0')
-    }
+    } //if zagrada
 
     // Provjera postoji li klijent u bazi
     const clientRows = await this.queryRows(
@@ -180,7 +177,6 @@ class HealthService {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, 
       [numericClientId, dijagnoza, lijek, ozljeda, bolovi, numericSistolickiTlak, numericDijastolickiTlak, normalizedHealthDate], false
     ) //db.run zagrada    
- 
   } //async addClientHealth zagrada
 
 } //class HealthService zagrada

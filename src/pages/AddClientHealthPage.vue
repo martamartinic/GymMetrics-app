@@ -144,7 +144,8 @@
 <script setup>
 
 // Vue funkcije za reaktivno stanje i životni ciklus
-import { computed, /*onMounted,*/ ref } from 'vue'
+import { computed, ref } from 'vue'
+
 // Router omogućuje čitanje ID-a klijenta i navigaciju
 import { useRoute, useRouter } from 'vue-router'
 const router = useRouter() // Inicijalizacija routera
@@ -170,7 +171,6 @@ const clientId = computed(() => Number(route.params.id))
 // Povratak na prethodni ekran detalja klijenta tab mjerenja
 function closePage() {
     // Navigacija natrag na detalje klijenta
-   // router.back()
    router.replace({
         path: `/dashboard/clients/${clientId.value}`,
         query: { tab: 'zdravstveno' } //query zagrada
@@ -329,7 +329,6 @@ async function saveClientHealth() {
     finally{
         saving.value = false
     } //finally zagrada
-
 } //saveClientHealth zagrada
 
 </script>

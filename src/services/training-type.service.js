@@ -4,8 +4,7 @@
 import databaseService from "./database.service";
 
 //klasa koja sadrži sve operacije povezane s vrstama treninga
-class TrainingTypeService {
-    
+class TrainingTypeService {    
     //metoda za dohvat trenutno otvorene sqlite baze
     getDatabase() {
         //vraća aktivnu vezu prema sqlite bazi iz databaseservice objekta
@@ -36,7 +35,6 @@ class TrainingTypeService {
             //naziv vrste treninga iz baze sprema pod nazivom name
             name: trainingType.Vrsta_treninga
         })) //return (rezultat.values) zagrada
-
     }//getTrainingTypes zagrada
 
     //FUNKCIJA ZA SPREMANJE NOVE VRSTE TRENIGA (SAMO NAZIV ILI SA VJEŽBAMA) (EKRAN ZA DODAVANJE NOVE VRSTE TRENINGA)
@@ -45,9 +43,7 @@ class TrainingTypeService {
         const db = this.getDatabase()
 
         // Provjerava je li baza otvorena
-        if (!db) {
-            throw new Error('SQLite baza nije otvorena')
-        }
+        if (!db) { throw new Error('SQLite baza nije otvorena') }
 
         // Uklanja nepotrebne razmake s početka i kraja naziva
         const trainingTypeName = String(name ?? '').trim()
@@ -55,7 +51,7 @@ class TrainingTypeService {
         // Provjerava je li naziv vrste treninga unesen
         if (!trainingTypeName) {
             throw new Error('Naziv vrste treninga je obavezan')
-        }
+        } //if zagrada
 
         // Provjerava jesu li ID-evi vježbi predani u obliku niza
         const exercisesToSave = Array.isArray(exerciseIds) ? exerciseIds : []
@@ -67,8 +63,8 @@ class TrainingTypeService {
         for (const exerciseId of uniqueExerciseIds) {
             if (!Number.isInteger(exerciseId) || exerciseId <= 0) {
                 throw new Error(`ID vježbe nije valjan: ${exerciseId}`)
-            }
-        }
+            } //if zagrada
+        } //for zagrada
 
         // Pokreće transakciju kako bi se svi podaci spremili zajedno
         await db.beginTransaction()
@@ -82,7 +78,7 @@ class TrainingTypeService {
                 `,
                 [trainingTypeName],
                 false
-            )
+            ) //rezultatVrste zagrada
 
             // Dohvaća ID upravo spremljene vrste treninga
             const trainingTypeId = rezultatVrste?.changes?.lastId
@@ -90,7 +86,7 @@ class TrainingTypeService {
             // Prekida spremanje ako SQLite nije vratio ID
             if (!trainingTypeId) {
                 throw new Error('SQLite nije vratio ID nove vrste treninga')
-            }
+            } //if zagrada
 
             // Prolazi kroz sve odabrane vježbe
             for (const exerciseId of uniqueExerciseIds) {
@@ -103,15 +99,14 @@ class TrainingTypeService {
                     `,
                     [trainingTypeId, exerciseId],
                     false
-                )
-            }
+                ) //db.run zagrada
+            } //for zagrada
 
             // Potvrđuje transakciju nakon uspješnog spremanja svih podataka
             await db.commitTransaction()
 
             // Vraća ID nove vrste treninga stranici
             return trainingTypeId
-
         } catch (error) {
             // Poništava sve promjene ako je došlo do greške
             try {
@@ -119,13 +114,11 @@ class TrainingTypeService {
             } catch (rollbackError) {
                 // Bilježi grešku ako nije uspjelo poništavanje transakcije
                 console.error('Greška pri rollbacku:', rollbackError)
-            }
-
+            } //catch zagrada
             // Prosljeđuje izvornu grešku stranici
             throw error
-        }
+        } //catch zagrada
     } //createTrainingType zagrada
-
 
 } //class trainingTypeService zagrada
 

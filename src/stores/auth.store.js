@@ -23,7 +23,6 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-
     /**
      * Sprema podatke trenutno prijavljenog trenera u Pinia Store i LocalStorage, lozinke se ne spremaju
      */
@@ -35,12 +34,9 @@ export const useAuthStore = defineStore('auth', {
       this.trainerEmail = trainer.email
 
       this.saveSession()
-
     }, //setTrainer zagrada
 
-    /**
-     * Prijava trenera. AuthService provjerava email i lozinku te vraća podatke o treneru.
-     */
+     //PRIJAVA TRENERA -  AuthService provjerava email i lozinku te vraća podatke o treneru
     async login(email, lozinka) {
       const rezultat = await authService.login(
         email, lozinka
@@ -53,27 +49,22 @@ export const useAuthStore = defineStore('auth', {
       return rezultat
     }, //async login zagrada
 
-    /*
-       Registracija trenera.
-     */
+    //REGISTRACIJA TRENERA - AuthService sprema podatke o treneru u bazu i vraća podatke o treneru
     async signup(ime, prezime, email, lozinka) {
       const rezultat = await authService.signup(
         ime,
         prezime,
         email,
         lozinka
-      )
+      ) //const rezultat zagrada
 
       if (rezultat.success && rezultat.trener) {
         this.setTrainer(rezultat.trener)
-      }
-
+      } //if zagrada
       return rezultat
-    },
+    }, //async signup zagrada
 
-    /*
-       sprema trenutno prijavljenog trenera u localstorage
-     */
+    /* SPREMA TRENUTNO PRIJAVLJENOG TRENERA U LOCALSTORAGE  */
     saveSession() {
       localStorage.setItem(
         STORAGE_KEY,
@@ -87,16 +78,12 @@ export const useAuthStore = defineStore('auth', {
       )
     },
 
-    /*
-       Obnavlja prijavu nakon refreshanja aplikacije.
-     */
+    /* OBNAVLJA PRIJAVU NAKON REFRESHANJA APLIKACIJE */
     restoreSession() {
       const savedSession =
         localStorage.getItem(STORAGE_KEY)
 
-      if (!savedSession) {
-        return false
-      }
+      if (!savedSession) { return false }
 
       try {
         const session = JSON.parse(savedSession)
@@ -104,7 +91,7 @@ export const useAuthStore = defineStore('auth', {
         if (!session.trainerId) {
           this.logout()
           return false
-        }
+        } //if zagrada
 
         this.isLoggedIn = true
         this.trainerId = session.trainerId
@@ -113,21 +100,15 @@ export const useAuthStore = defineStore('auth', {
         this.trainerEmail = session.trainerEmail || ''
 
         return true
-
       } catch (error) {
-        console.error(
-          'Greška pri obnavljanju prijave:',
-          error
-        )
+        console.error( 'Greška pri obnavljanju prijave:', error )
 
         this.logout()
         return false
-      }
-    },
+      } //catch zagrada
+    }, //restoreSession zagrada
 
-    /*
-       Odjava.
-     */
+    /* ODJAVA PRIJAVE - briše podatke o prijavljenom treneru iz Pinia Store i LocalStorage  */
     logout() {
       this.isLoggedIn = false
       this.trainerId = null
@@ -136,15 +117,16 @@ export const useAuthStore = defineStore('auth', {
       this.trainerEmail = ''
 
       localStorage.removeItem(STORAGE_KEY)
-    }
-  }
-})
+    } //logout zagrada
+
+  } //actions zagrada
+}) //export const useAuthStore = defineStore zagrada
 
 if (import.meta.hot) {
   import.meta.hot.accept(
     acceptHMRUpdate(
       useAuthStore,
       import.meta.hot
-    )
-  )
-}
+    ) //acceptHMRUpdate zagrada
+  ) //import.meta zagrada
+} //if zagrada

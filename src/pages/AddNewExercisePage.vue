@@ -1,8 +1,6 @@
-<!-- EKRAN ZA DODAVANJE VJEŽBI VRSTAMA TRENINGA -->
- <!-- EKRAN ZA DODAVANJE NOVE VJEŽBE VRSTAMA TRENINGA -->
+<!-- EKRAN ZA DODAVANJE VJEŽBI VRSTAMA TRENINGA --> <!-- EKRAN ZA DODAVANJE NOVE VJEŽBE VRSTAMA TRENINGA -->
 
 <template>
-
     <!-- Glavna stranica za dodavanje vježbe -->
     <q-page class="add-exercise-page">
 
@@ -153,15 +151,10 @@
                     />
 
                 </q-form>
-
             </div>
-
         </div>
-
     </q-page>
-
 </template>
-
 
 <script setup>
 
@@ -178,40 +171,20 @@ const route = useRoute() // Dohvat aktivne rute
 
 // Uvoz servisa za vježbe
 import exerciseService from '@/services/exercise.service.js'
-
 // Uvoz servisa za vrste treninga
 import trainingTypeService from '@/services/training-type.service.js'
 
-
 // SPREMANJE PODATAKA O NOVOJ VJEŽBI
-
-// Naziv nove vježbe koju unosi korisnik
-const exerciseName = ref('')
-
-// Odabrana mišićna skupina
-const selectedMuscleGroup = ref(null)
-
-// Popis svih postojećih mišićnih skupina
-const muscleGroups = ref([])
-
-// Popis svih postojećih vrsta treninga
-const trainingTypes = ref([])
-
-// ID-evi svih označenih vrsta treninga
-const selectedTrainingTypeIds = ref([])
-
+const exerciseName = ref('') // Naziv nove vježbe koju unosi korisnik
+const selectedMuscleGroup = ref(null) // Odabrana mišićna skupina
+const muscleGroups = ref([]) // Popis svih postojećih mišićnih skupina
+const trainingTypes = ref([]) // Popis svih postojećih vrsta treninga
+const selectedTrainingTypeIds = ref([]) // ID-evi svih označenih vrsta treninga
 
 // STANJA UČITAVANJA I SPREMANJA
-
-// Prati učitavanje mišićnih skupina
-const loadingMuscleGroups = ref(false)
-
-// Prati učitavanje vrsta treninga
-const loadingTrainingTypes = ref(false)
-
-// Prati spremanje nove vježbe
-const saving = ref(false)
-
+const loadingMuscleGroups = ref(false) // Prati učitavanje mišićnih skupina
+const loadingTrainingTypes = ref(false) // Prati učitavanje vrsta treninga
+const saving = ref(false) // Prati spremanje nove vježbe
 
 // FUNKCIJA ZA DOHVAT POSTOJEĆIH MIŠIĆNIH SKUPINA
 async function loadMuscleGroups() {
@@ -240,29 +213,21 @@ async function loadMuscleGroups() {
         })
 
     } finally {
-
         // Isključivanje pokazatelja učitavanja
         loadingMuscleGroups.value = false
+    } // finally zagrada
+} // loadMuscleGroups zagrada
 
-    }
-
-} // loadMuscleGroups
-
-
-// DOHVAT POSTOJEĆIH VRSTA TRENINGA
-
+// FUNKCIJA ZA DOHVAT POSTOJEĆIH VRSTA TRENINGA
 async function loadTrainingTypes() {
-
     // Uključivanje pokazatelja učitavanja
     loadingTrainingTypes.value = true
 
     try {
-
         // Dohvat svih vrsta treninga iz baze
         trainingTypes.value = await trainingTypeService.getTrainingTypes()
 
     } catch (error) {
-
         // Zapis greške u razvojnu konzolu
         console.error('Greška pri dohvaćanju vrsta treninga:', error)
 
@@ -272,31 +237,22 @@ async function loadTrainingTypes() {
             type: 'negative',
             position: 'top'
         })
-
     } finally {
-
         // Isključivanje pokazatelja učitavanja
         loadingTrainingTypes.value = false
-
-    }
-
+    } //finally zagrada
 } // loadTrainingTypes
-
 
 // FUNKCIJA ZA ZATVARANJE EKRANA BEZ SPREMANJA
 function closePage() {
-    // Povratak na popis vrsta treninga bez prosljeđivanja prethodno odabrane vrste
-    //router.push('/dashboard/vrste-treninga')
-
     // Povratak na popis i zadržavanje vrste treninga s koje je otvoren ekran
     router.push({
         path: '/dashboard/vrste-treninga',
         query: route.query.trainingTypeId
             ? { trainingTypeId: String(route.query.trainingTypeId) }
             : {}
-    })
-
-} // closePage
+    }) // router.push zagrada
+} // closePage zagrada
 
 // FUNKCIJA ZA SPREMANJE NOVE VJEŽBE
 async function saveExercise() {
@@ -389,29 +345,22 @@ async function saveExercise() {
             position: 'top',
             timeout: 5000
         })
-
     } finally {
         // Isključivanje pokazatelja spremanja
         saving.value = false
     } // finally zagrada
-
-} // saveExercise
-
+} // saveExercise zagrada
 
 // POČETNO UČITAVANJE PODATAKA PRI OTVARANJU EKRANA
-
 onMounted(async () => {
-
     // Istovremeni dohvat mišićnih skupina i vrsta treninga
     await Promise.all([
         loadMuscleGroups(),
         loadTrainingTypes()
     ])
-
-}) // onMounted
+}) // onMounted zagrada
 
 </script>
-
 
 <style scoped>
 
@@ -587,6 +536,5 @@ onMounted(async () => {
     font-weight: 700;
     margin-top: 22px;
 }
-
 
 </style>

@@ -167,8 +167,7 @@
             </button>
         </div>
 
-        <!-- Grafikon kad postoje zapisi tlaka u odabranom razdoblju -->
-        <!-- Poruka kada nema podataka za grafikon -->
+        <!-- Grafikon kad postoje zapisi tlaka u odabranom razdoblju -->  <!-- Poruka kada nema podataka za grafikon -->
         <div v-if="filteredHealthHistory.length === 0"
             class="chart-placeholder-empty-text" >
             NEMA PODATAKA ZA ODABRANO RAZDOBLJE
@@ -253,9 +252,8 @@
 // Vue funkcije za reaktivno stanje, izračunate vrijednosti i životni ciklus
 import { computed, ref, watch } from 'vue'
 // Router služi za otvaranje obrasca za unos zd stanja i čitanje query parametara
-import { /*useRoute,*/ useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 const router = useRouter()  // Inicijalizacija routera
-//const route = useRoute() // Inicijalizacija trenutačne rute
 
 import { Notify } from 'quasar'
 // Servis za čitanje i spremanje zd stanja
@@ -313,8 +311,7 @@ const healthPeriods = [
 ] //const healthPeriods zagrada
 
 //DIO ZA ZAPISE DETALJA TLAKA
-// Broj zapisa tlaka koji su trenutačno prikazani
-const visiblePressureCount = ref(5)
+const visiblePressureCount = ref(5) // Broj zapisa tlaka koji su trenutačno prikazani
 
 // Svi zapisi koji sadrže obje vrijednosti krvnog tlaka
 const allPressures = computed(() => {
@@ -333,15 +330,15 @@ const allPressures = computed(() => {
                 String(diastolic).trim() === ''
             ) {
                 return false
-            }
+            } //if zagrada
 
             // Obje vrijednosti moraju biti valjani brojevi
             return (
                 Number.isFinite(Number(systolic)) &&
                 Number.isFinite(Number(diastolic))
-            )
-        })
-        // Najnoviji zapis prikazuje se prvi
+            ) //return zagrada
+        }) //.filter zagrada
+        // Sortiranje zapisa od najnovijeg prema najstarijem  // Najnoviji zapis prikazuje se prvi
         .sort((a, b) => {
             const dateDifference = String(b.healthDate).localeCompare(String(a.healthDate))
 
@@ -349,7 +346,7 @@ const allPressures = computed(() => {
 
             // Ako su datumi jednaki, noviji ID ide prvi
             return Number(b.id) - Number(a.id)
-        })
+        }) //.sort zagrada
 }) // allPressures
 
 // Zapisi koji se trenutačno prikazuju u karticama
@@ -363,7 +360,7 @@ function showMorePressures() {
         visiblePressureCount.value + 5,
         allPressures.value.length
     )
-} // showMorePressures
+} // function showMorePressures zagrada
 
 // FUNKCIJA ZA DOHVAT KATEGORIJA ZDRAVSTVENOG STANJA
 async function loadHealthTypes() {
@@ -374,7 +371,7 @@ async function loadHealthTypes() {
         // Početno se odabire prva dostupna kategorija
         if (healthTypes.value.length > 0) {
             selectedHealthTypeId.value = healthTypes.value[0].id
-        }
+        } //if zagrada
     } catch (error) {
         // Zapis greške za razvoj
         console.error('Greška pri čitanju kategorija zdravstvenog stanja:', error)
@@ -433,11 +430,6 @@ const chronologicalHealth = computed(() => {
     // Zadržavaju se zapisi koji imaju vrijednost tlaka
     return allHealthRows.value
         .filter(health => {
-           /* return health.sistolickiTlak !== null && 
-                health.sistolickiTlak !== undefined &&
-                health.dijastolickiTlak !== null &&
-                health.dijastolickiTlak !== undefined
-                */
             //provjera postoje li obje vrijednosti
             const sistolicki = health.sistolickiTlak
             const dijastolicki = health.dijastolickiTlak
@@ -456,12 +448,6 @@ const chronologicalHealth = computed(() => {
             date: health.healthDate, // Datum ostaje spremljeni datum zdravstvenog stanja
             sistolickiTlak: Number(health.sistolickiTlak),
             dijastolickiTlak: Number(health.dijastolickiTlak)
-            
-            // Sistolički tlak pretvara se u broj ili null
-          //  sistolickiTlak: health.sistolickiTlak == null ? null : Number(health.sistolickiTlak),
-
-            // Dijastolički tlak pretvara se u broj ili null
-           // dijastolickiTlak: health.dijastolickiTlak == null ? null : Number(health.dijastolickiTlak)
         }))
         // Zapisi se sortiraju kronološki od najstarijeg prema najnovijem
         .sort((a, b) => {
@@ -472,15 +458,8 @@ const chronologicalHealth = computed(() => {
 
 //POVIJEST TLAKA ZA GRAFIKON FILTRIRA SE PREMA ODABRANOM RAZDOBLJU
 const filteredHealthHistory = computed(() => {
-    //grafu se šalju samo zapisi odabrane kategorije
-   // const history = chronologicalHealth.value
-
     //za opciju SVE vraća se cijela povijest
     if(selectedHealthPeriod.value === 'all') {
-       /* return history.map(health => ({
-            date: health.date,
-            value: health.value
-        })) */
        return chronologicalHealth.value
     } //if zagrada
 
@@ -491,21 +470,18 @@ const filteredHealthHistory = computed(() => {
     endDate.setHours(23, 59, 59, 999)
 
     //zadržavanje samo zapisa unutar odabranog razdoblja
-    return chronologicalHealth.value.filter(health => {  //history
-       // .filter(health => {
-            if(!health.date) { return false } //zapis bez datuma nije za grafikon
+    return chronologicalHealth.value.filter(health => {     
+        if(!health.date) { return false } //zapis bez datuma nije za grafikon
 
-            //pretvaranje datuma u lokalni Date objekt
-            const healthDate = new Date(`${health.date}T00:00:00`)
+        //pretvaranje datuma u lokalni Date objekt
+        const healthDate = new Date(`${health.date}T00:00:00`)
 
-            //neispravan datum isključuje se iz grafikona
-            if(Number.isNaN(healthDate.getTime())) { return false }
+        //neispravan datum isključuje se iz grafikona
+        if(Number.isNaN(healthDate.getTime())) { return false }
 
-            //provjera granica odabranog razdoblja
-            return healthDate >= startDate && healthDate <= endDate
-       // }) //filter zagrada
-    })
-
+        //provjera granica odabranog razdoblja
+        return healthDate >= startDate && healthDate <= endDate
+    }) //return zagrada
 }) //filteredHealthHistory zagrada
 // Početni datum prema filteru grafikona
 function getPeriodStartDate(period) {
@@ -519,14 +495,14 @@ function getPeriodStartDate(period) {
         const startDate = new Date(today)
         startDate.setMonth(startDate.getMonth() - 1)
         return startDate
-    } // if
+    } // if zagrada
 
     // Početak razdoblja od šest mjeseci
     if (period === '6m') {
         const startDate = new Date(today)
         startDate.setMonth(startDate.getMonth() - 6)
         return startDate
-    } // if
+    } // if zagrada
 
     // Početak razdoblja od jedne godine
     const startDate = new Date(today)
@@ -555,7 +531,7 @@ async function loadClientHealth() {
     if (!props.client?.id) {
         allHealthRows.value = []
         return
-    } // if
+    } // if zagrada
 
     // Uključivanje oznake učitavanja
     loading.value = true
@@ -590,7 +566,7 @@ async function loadClientHealth() {
     } finally {
         // Isključivanje oznake učitavanja
         loading.value = false
-    } // try/catch/finally
+    } // finally zagrada
 } // loadClientHealth
 
 // Promjena kategorije vraća tablicu na prvu stranicu
@@ -609,7 +585,6 @@ watch(
     },
     { immediate: true }
 ) //watch zagrada
-
 
 //FUNKCIJA ZA OTVARANJE EKRANA ZA UNOS NOVOG ZD STANJA KLIJENTA
 function addClientHealth() {
@@ -669,8 +644,6 @@ function addClientHealth() {
     display: flex;
     align-items: center;
     gap: 14px;
-   /* width: 100%;*/
-  /*  margin-bottom: 16px;*/
     min-width: 0;
     margin: 20px 0;
 }
@@ -688,7 +661,6 @@ function addClientHealth() {
     flex: 1;
     min-width: 0;
     min-height: 42px;
-  /*  max-width: 100%;*/
 }
 /* Pozadina izbornika */
 :deep(.health-type-popup) {
@@ -831,7 +803,6 @@ function addClientHealth() {
     border: none !important;
 }
 
-
 /* SAMO POPUP IZBORNIKA BROJA ZAPISA U OVOJ TABLICI */
 
 /* Vanjska površina otvorenog Quasar izbornika */
@@ -884,7 +855,6 @@ function addClientHealth() {
     background: transparent !important;
     box-shadow: none !important;
 }
-/* */
 
 /* RASPON ZAPISA I NAVIGACIJA */
 .health-pagination-control {

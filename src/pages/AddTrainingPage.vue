@@ -156,7 +156,6 @@
     </div>
 
   </q-page>
-
 </template>
 
 <script setup>
@@ -186,12 +185,10 @@ const ocjenaTreninga = ref('')           //definirana reaktivna varijabla za ocj
 const biljeskaTreninga = ref('')              //definirana reaktivna varijabla za biljesku treninga koju unosi korisnik/trener
 
 //VRSTE TRENINGA
-//definiranje niza svih vrsta treninga dohvaćenih iz baze
-const trainingTypes = ref([])
+const trainingTypes = ref([]) //definiranje niza svih vrsta treninga dohvaćenih iz baze
 //definiranje trenutno odabrane vrste treninga -->ID trenutno odabrane vrste treninga, zbog emit-value u q-select sprema se samo ID a ne cijeli objekt vrste treninga
 const selectedTrainingType = ref(null)
-//loading stanje za dohvat vrsta treninga
-const loadingTrainingTypes = ref(false)
+const loadingTrainingTypes = ref(false) //loading stanje za dohvat vrsta treninga
 
 //VJEŽBE
 //niz vježbi koje pripadaju trenutno odabranoj vrsti treninga
@@ -215,9 +212,7 @@ const selectedTrainingTypeName = computed(() => {
 
   //naziv prikazuje se velikim slovima
   return selected.name.toUpperCase()
-
 }) //selectedTrainingTypeName zagrada
-
 
 //funkcija za zatvaranje ekrana za dodavanje novog treninga klijenta (X GUMB)
 function closePage() {
@@ -235,9 +230,8 @@ function closePage() {
   } else {
     // Povratak na prethodni ekran ako ID nije valjan
     router.back()
-  }
- //close page zagrada
-}
+  } //else zagrada
+}  //close page zagrada
 
 //VALIDACIJA DATUMA (1. unesen, 2. format GGGG-MM-DD, 3. datum stvarno postoji u kalendaru, 4. datum nije u budućnosti)
 function validacijaDatumaTreninga(value) {
@@ -269,7 +263,6 @@ function validacijaDatumaTreninga(value) {
 
     //ako su sve provjere uspješne, pravilo je zadovoljeno
     return true
-
 } //validacijaDatumaTreninga zagrada
 
 //VALIDACIJA OCJENE (1. unesen, 2. decimalni separator je točka, 3. ocjene između 1.0 i 5.0)
@@ -300,8 +293,7 @@ function validacijaOcjeneTreninga(value) {
     return true
 } //validacijaOcjeneTreninga zagrada
 
-//DOHVAT VRSTE TRENINGA
-// funkcija za dohvat vrsta treninga iz baze i postavljanje prvog vrsta treninga kao odabranog u dropdown menu
+//FUNKCIJA ZADOHVAT VRSTE TRENINGA // funkcija za dohvat vrsta treninga iz baze i postavljanje prvog vrsta treninga kao odabranog u dropdown menu
 async function loadTrainingTypes() {
     //uključivanje loading stanja dropdown menu vrsta treninga
     loadingTrainingTypes.value = true
@@ -328,14 +320,10 @@ async function loadTrainingTypes() {
   finally {
     loadingTrainingTypes.value = false //isključivanje loading stanja dropdown menu vrsta treninga nakon učitavanja
   } //finally zagrada
-
 } //loadTrainingTypes zagrada
 
-//DOHVAT VJEŽBI ZA ODABRANU VRSTU TRENINGA
-
-// Funkcija dohvaća vježbe koje pripadaju trenutno odabranoj vrsti treninga.
+//FUNKCIJA ZADOHVAT VJEŽBI ZA ODABRANU VRSTU TRENINGA // Funkcija dohvaća vježbe koje pripadaju trenutno odabranoj vrsti treninga.
 async function loadExercises() {
-
   // Prije novog učitavanja brišemo trenutno označene vježbe.
   selectedExercises.value = []
 
@@ -345,7 +333,7 @@ async function loadExercises() {
     exercises.value = []
     // Prekid funkcije
     return
-  }
+  } //if zagrada
 
   try {
     // Dohvat ID odabrane vrste treninga
@@ -353,7 +341,6 @@ async function loadExercises() {
 
     // Preko ExerciseService dohvaćaju se sve vježbe povezane s tom vrstom treninga
     exercises.value = await exerciseService.getExercisesForTrainingType(trainingTypeId)
-
   } catch (error) {
     console.error('Greška pri učitavanju vježbi:',error)
 
@@ -365,9 +352,7 @@ async function loadExercises() {
       type: 'negative',
       position: 'top'
     }) //notify zagrada
-
   } //catch zagrada
-
 } //loadExercises zagrada
 //PRAĆENJE PROMJENE VRSTE TRENINGA // Kada korisnik promijeni vrstu treninga u dropdownu, automatski učitava nove vježbe
 watch(
@@ -377,10 +362,8 @@ watch(
   } //selectedTrainingType zagrada
 ) //watch zagrada
 
-//PROVJERA ID KLIJENTA
-// Funkcija pretvara ID klijenta iz URL-a u broj i provjerava je li valjan.
+//FUNKCIJA ZA PROVJERU ID KLIJENTA // Funkcija pretvara ID klijenta iz URL-a u broj i provjerava je li valjan.
 function getClientId() {
-
   // route.params vrijednosti dolaze iz URL-a kao tekst
   const clientId = Number(route.params.id)
 
@@ -390,7 +373,6 @@ function getClientId() {
   } //if zagrada
   // Vraća ispravan ID
   return clientId
-
 } //getClientId zagrada
 
 //FUNKCIJA ZA SPREMANJE TRENINGA
@@ -450,12 +432,10 @@ async function saveTraining() {
     String(ocjenaTreninga.value).trim()
   )
 
-  // POKRETANJE SPREMANJA.
-  // Tek sada uključuje se loading // Ovo je važno jer kod neispravnog unosa više se gumb ne ostavlja trajno u loading stanju
+  // POKRETANJE SPREMANJA // Tek sada uključuje se loading // Ovo je važno jer kod neispravnog unosa više se gumb ne ostavlja trajno u loading stanju
   loading.value = true
 
   try {
-
     // Poziva se TrainingService koji radi transakciju: 1. INSERT u Trening_klijenta 2. dohvat ID-a novog treninga 3. INSERT odabranih vježbi u Vjezbe_treninga_klijenta 4. COMMIT --> Ako nešto ne uspije, servis radi ROLLBACK
     await trainingService.createTraining({
       // ID trenutno otvorenog klijenta
@@ -479,8 +459,6 @@ async function saveTraining() {
       position: 'top'
     }) //notify zagrada
 
-    //router.back()  //-_> samo povratak na ekran detalja klijenta bez promjene vrsta treninga u dropdown meniju
-    
     // Vraćanje na ClientDetailsPage //osim povratka na taj ekran, šalje se i ID odabrane vrste treninga kod unosa treninga 
     // --> clientDetailsPage taj ID iskorištava kako bi se automatski izmijenila vrsta treninga u meniju i samim time statistika da se treneru prikaže novo stanje i utjecaj na napredak nakon dodanog treninga umjesto da bude selektiran defaultna vrsta treninga iz baze (kao kod tek dolaska na ekran detalja klijenta) pa da trener mora ručno mijenjati da bi vidio novo stanje
        router.replace({
@@ -490,7 +468,6 @@ async function saveTraining() {
           trainingTypeId: String(selectedTrainingType.value)
         }
     }) //router replace 
-
   } //try zagrada
   catch (error) {
     console.error('GREŠKA PRI SPREMANJU TRENINGA:', error)
@@ -509,11 +486,9 @@ async function saveTraining() {
     // Bez obzira na rezultat spremanja, gasi se loading stanje
     loading.value = false
   } //finally zagrada
-
 } //saveTraining zagrada
 
-//POČETNO UČITAVANJE EKRANA
-// Kada se ekran otvori, dohvaća vrste treninga
+//POČETNO UČITAVANJE EKRANA // Kada se ekran otvori, dohvaća vrste treninga
 onMounted(async () => {
     // Dohvat vrste treninga
   await loadTrainingTypes()

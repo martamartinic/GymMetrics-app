@@ -138,12 +138,9 @@ const props = defineProps({
 })
 
 // REAKTIVNE VARIJABLE
-// Zapisi prehrane dohvaćeni iz baze
-const nutritionRecords = ref([])
-// Oznaka učitavanja
-const loading = ref(false)
-// Oznaka spremanja promjene
-const saving = ref(false)
+const nutritionRecords = ref([]) // Zapisi prehrane dohvaćeni iz baze
+const loading = ref(false) // Oznaka učitavanja
+const saving = ref(false) // Oznaka spremanja promjene
 
 // DEFINICIJA STUPACA TABLICE
 const columns = [
@@ -158,9 +155,7 @@ const nutritionRecord = computed(() => {
         : null
 }) //const nutritionRecord zagrada
 
-// REDCI TABLICE
-// Svaka nutritivna vrijednost prikazuje se kao zaseban redak.
-// U tablici su uvijek dva stupca: naziv i vrijednost
+// REDCI TABLICE // Svaka nutritivna vrijednost prikazuje se kao zaseban redak // U tablici su uvijek dva stupca: naziv i vrijednost
 const nutritionRows = computed(() => {
     if (!nutritionRecord.value) { return [] }
 
@@ -238,7 +233,6 @@ async function loadClientNutrition() {
 
 // FUNKCIJA ZA SPREMANJE PROMIJENJENE VRIJEDNOSTI
 async function saveNutritionValue(row, newValue, initialValue) {
-
     // Provjera postoji li zapis prehrane
     if (!nutritionRecord.value) { return }
 
@@ -321,7 +315,7 @@ watch(
         loadClientNutrition()
     },
     { immediate: true }
-)
+) //watch zagrada
 
 </script>
 

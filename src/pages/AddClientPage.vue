@@ -249,13 +249,13 @@
 
 <script setup>
 
+//uvoz onMounted za pokretanje učitavanja ciljeva kad se ekran otvori
+import {onMounted, ref} from 'vue'
+
 //uvoz useRouter za vraćanje korisnika/trenera na prethodni ekran -za navigaciju između ekrana
 import { useRouter } from 'vue-router'
 //dohvat router instance za trenutnu vue komponentu
 const router = useRouter()
-
-//uvoz onMounted za pokretanje učitavanja ciljeva kad se ekran otvori
-import {onMounted, ref} from 'vue'
 
 //uvoz servisa za rad s ciljevima
 import goalService from '@/services/goal.service'
@@ -406,7 +406,6 @@ async function saveGoal() {
         //isključivanja loading stanja nakon uspjeha ili greške
         loading.value = false
     } //finally zagrada
-
 } //saveGoal zagrada
 
 //funkcija za resetiranje forme za dodavanje klijenta nakon spremanja klijenta
@@ -579,14 +578,13 @@ async function saveClient() {
         //isključivanje loading stanja
         loading.value = false
     } //finally zagrada
-
 } //saveClient zagrada
 
 //učitavanje ciljeva iz baze pri otvaranju ekrana 
 onMounted(() => {
     //pokretanje dohvata ciljeva
   loadGoals()
-})
+}) //onMounted zagrada
 
 </script>
 
@@ -732,13 +730,6 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
 }
-
-/* Naslov popupa. */
-/*.goal-dialog-title {
-  color: #BDC4D4;
-  font-size: 18px;
-  font-weight: 600;
-} */
 
 /* X gumb popupa. */
 .goal-dialog-close {

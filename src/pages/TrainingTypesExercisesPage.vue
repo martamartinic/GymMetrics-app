@@ -1,6 +1,4 @@
 <!-- EKRAN S PRIKAZOM PADAJUĆEG IZBORNIKA VRSTE TRENINGA I PRIPADAJUĆIH VJEŽBI + GUMBOVI ZA DOAVANJE NOVE VRSTE TRENINGA I VJEŽBE -->
-
-
 <!-- EKRAN ZA PREGLED VRSTA TRENINGA I NJIHOVIH VJEŽBI -->
 
 <template>
@@ -197,25 +195,18 @@
                       caption
                       class="default-exercise-label"
                     >
-                      Deafult vježba
+                      Default vježba
                     </q-item-label>
 
                   </q-item-section>
-
                 </q-item>
-
               </q-list>
 
             </div>
-
           </div>
-
         </div>
-
       </div>
-
     </div>
-
   </q-page>
 
 </template>
@@ -224,11 +215,11 @@
 
 // UVOZ REAKTIVNIH FUNKCIJA IZ VUE-A
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { useRoute, useRouter } from 'vue-router'
 const router = useRouter()  // Inicijalizacija routera
 const route = useRoute() // Dohvaća podatke trenutne rute
 
-// UVOZ QUASAR NOTIFY ZA OBAVIJESTI KORISNIKU
 import { Notify } from 'quasar'
 
 // UVOZ SERVISA ZA DOHVAT VRSTA TRENINGA
@@ -236,25 +227,15 @@ import trainingTypeService from '@/services/training-type.service.js'
 // UVOZ SERVISA ZA DOHVAT VJEŽBI
 import exerciseService from '@/services/exercise.service.js'
 
-// VRSTE TRENINGA
-// REAKTIVNI NIZ VRSTA TRENINGA DOHVAĆENIH IZ BAZE
-const trainingTypes = ref([])
-
-// ID TRENUTNO ODABRANE VRSTE TRENINGA
-const selectedTrainingType = ref(null)
-
-// LOADING STANJE DOHVATA VRSTA TRENINGA
-const loadingTrainingTypes = ref(false)
-
+// REAKTIVNE VARIJABLE VRSTA TRENINGA
+const trainingTypes = ref([]) // REAKTIVNI NIZ VRSTA TRENINGA DOHVAĆENIH IZ BAZE
+const selectedTrainingType = ref(null) // ID TRENUTNO ODABRANE VRSTE TRENINGA
+const loadingTrainingTypes = ref(false) // LOADING STANJE DOHVATA VRSTA TRENINGA
 // VJEŽBE
-// REAKTIVNI NIZ VJEŽBI TRENUTNO ODABRANE VRSTE TRENINGA
-const exercises = ref([])
+const exercises = ref([]) // REAKTIVNI NIZ VJEŽBI TRENUTNO ODABRANE VRSTE TRENINGA
+const expandedMuscleGroups = ref([]) //EXPAND/COLLAPS MIŠIĆNIH SKUPINA --> NIZ NAZIVA MIŠIĆNIH SKUPINA KOJE SU TRENUTNO OTVORENE
 
-//EXPAND/COLLAPS MIŠIĆNIH SKUPINA --> NIZ NAZIVA MIŠIĆNIH SKUPINA KOJE SU TRENUTNO OTVORENE
-const expandedMuscleGroups = ref([])
-
-// LOADING STANJE DOHVATA VJEŽBI
-const loadingExercises = ref(false)
+const loadingExercises = ref(false) // LOADING STANJE DOHVATA VJEŽBI
 
 // NAZIV ODABRANE VRSTE TRENINGA
 // COMPUTED PRONALAZI NAZIV VRSTE TRENINGA NA TEMELJU ODABRANOG ID-A
@@ -266,18 +247,14 @@ const selectedTrainingTypeName = computed(() => {
   )
 
   // AKO ODABRANA VRSTA TRENINGA NIJE PRONAĐENA, VRAĆA SE PRAZAN TEKST
-  if (!selected) {
-    return ''
-  }
+  if (!selected) { return '' }
 
   // NAZIV ODABRANE VRSTE TRENINGA PRETVARA SE U VELIKA SLOVA
   return selected.name.toUpperCase()
-
-})
+}) //selectedTrainingTypeName zagrada
 
 // FUNKCIJA ZA OTVARANJE I ZATVARANJE POJEDINAČNE MIŠIĆNE SKUPINE
 function toggleMuscleGroup(groupName) {
-
   // PROVJERA JE LI MIŠIĆNA SKUPINA VEĆ OTVORENA
   const categoryIsOpen = expandedMuscleGroups.value.includes(groupName)
 
@@ -289,39 +266,33 @@ function toggleMuscleGroup(groupName) {
     )
     // PREKID FUNKCIJE NAKON ZATVARANJA SKUPINE
     return
-  }
+  } //if zagrada
 
   // OTVARANJE ODABRANE SKUPINE BEZ ZATVARANJA OSTALIH
   expandedMuscleGroups.value = [
     ...expandedMuscleGroups.value,
     groupName
   ]
-
 } //toggleMuscleGroup zagrada
-
 
 // GRUPIRANJE VJEŽBI PO MIŠIĆNOJ SKUPINI
 // COMPUTED AUTOMATSKI GRUPIRA VJEŽBE KAD SE PROMIJENE DOHVAĆENE VJEŽBE
 const groupedExercises = computed(() => {
-
   // DEFINIRANJE OBJEKTA U KOJI SE SPREMAJU GRUPE VJEŽBI
   const groups = {}
-
   // PROLAZAK KROZ SVE DOHVAĆENE VJEŽBE
   exercises.value.forEach(exercise => {
-
     // DOHVAT NAZIVA MIŠIĆNE SKUPINE ILI ZAMJENSKI NAZIV AKO NIJE DEFINIRANA
     const groupName = exercise.muscleGroup || 'Ostale vježbe'
 
     // AKO MIŠIĆNA SKUPINA JOŠ NE POSTOJI, STVARA SE NOVA GRUPA
     if (!groups[groupName]) {
       groups[groupName] = []
-    }
+    } //if zagrada
 
     // DODAVANJE VJEŽBE U ODGOVARAJUĆU MIŠIĆNU SKUPINU
     groups[groupName].push(exercise)
-
-  })
+  }) //exercises.value.forEach zagrada
 
   // PRETVARANJE OBJEKTA GRUPA U NIZ RADI VUE PRIKAZA
   return Object.entries(groups)
@@ -331,11 +302,9 @@ const groupedExercises = computed(() => {
       name,
       exercises
     }))
-
     // SORTIRANJE MIŠIĆNIH SKUPINA ABECEDNO PO NAZIVU
     .sort((a, b) => a.name.localeCompare(b.name, 'hr'))
-
-})
+}) //groupedExercises zagrada
 
 // FUNKCIJA ZA DOHVAT VRSTA TRENINGA IZ BAZE
 async function loadTrainingTypes() {
@@ -346,12 +315,6 @@ async function loadTrainingTypes() {
   try {
     // DOHVAT SVIH VRSTA TRENINGA PREKO TRAINING TYPE SERVISA
     trainingTypes.value = await trainingTypeService.getTrainingTypes()
-
-    // AKO POSTOJI BAREM JEDNA VRSTA TRENINGA, ODABIRE SE PRVA
-   /* if (trainingTypes.value.length > 0) {
-      // ID PRVE VRSTE TRENINGA POSTAVLJA SE KAO TRENUTNO ODABRANI ID
-      selectedTrainingType.value = trainingTypes.value[0].id
-    }*/
 
     // Dohvaća ID vrste treninga proslijeđen preko URL-a
     const requestedTrainingTypeId = Number(route.query.trainingTypeId)
@@ -367,8 +330,7 @@ async function loadTrainingTypes() {
     } else {
         // Inače odabire prvu vrstu treninga s popisa
         selectedTrainingType.value = trainingTypes.value[0]?.id ?? null
-    }
-
+    } //else zagrada
   } catch (error) {
     // ISPIS GREŠKE U KONZOLI
     console.error('Greška pri učitavanju vrsta treninga:', error)
@@ -379,16 +341,13 @@ async function loadTrainingTypes() {
       type: 'negative',
       position: 'top'
     })
-
   } finally {
     // ISKLJUČIVANJE LOADING STANJA NAKON DOHVATA
     loadingTrainingTypes.value = false
   } //finally zagrada
-
 } //async function loadTrainingTypes zagrada
 
-// DOHVAT VJEŽBI ZA ODABRANU VRSTU TRENINGA
-// FUNKCIJA DOHVAĆA VJEŽBE PREKO ID-A ODABRANE VRSTE TRENINGA
+// FUNKCIJA ZA DOHVAT VJEŽBI ZA ODABRANU VRSTU TRENINGA // FUNKCIJA DOHVAĆA VJEŽBE PREKO ID-A ODABRANE VRSTE TRENINGA
 async function loadExercises(trainingTypeId) {
     // ZATVARANJE SVIH MIŠIĆNIH SKUPINA PRI PROMJENI VRSTE TRENINGA
   expandedMuscleGroups.value = []
@@ -408,9 +367,7 @@ async function loadExercises(trainingTypeId) {
     exercises.value = await exerciseService.getExercisesForTrainingType(
       trainingTypeId
     )
-
   } catch (error) {
-    // ISPIS GREŠKE U KONZOLI
     console.error('Greška pri učitavanju vježbi:', error)
 
     // PRAŽNJENJE POPISA AKO DOHVAT NIJE USPJEŠAN
@@ -421,7 +378,6 @@ async function loadExercises(trainingTypeId) {
       type: 'negative',
       position: 'top'
     })
-
   } finally {
     // ISKLJUČIVANJE LOADING STANJA NAKON DOHVATA
     loadingExercises.value = false

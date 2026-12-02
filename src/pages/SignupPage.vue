@@ -1,9 +1,8 @@
+<!-- EKRAN ZA REGISTRACIJU -->
+
 <template>
-
-<q-layout view="lHh Lpr lFf">
-
+    <q-layout view="lHh Lpr lFf">
 <q-page-container>
-
 <q-page class="page-background flex flex-center" >
 
     <q-card
@@ -119,11 +118,8 @@
         </div>
 
     </q-card>
-
 </q-page>
-
 </q-page-container>
-
 </q-layout>
 
 </template>
@@ -133,7 +129,7 @@
 import { ref } from 'vue'
 import logo from '@/assets/logo/LOGO_APP_finalno_WHITE_BEZ_pozadine_cropped.png'
 
-import { Notify } from 'quasar' //za obavijest (quasar notify)
+import { Notify } from 'quasar' 
 
 import { useRouter } from 'vue-router' //uvozi router
 const router = useRouter();            //stvara router objekt
@@ -141,6 +137,7 @@ const router = useRouter();            //stvara router objekt
 import {useAuthStore} from '@/stores/auth.store'
 const authStore = useAuthStore()
 
+//REAKTIVNE VARIJABLE ZA POHRANU IMENA, PREZIMENA, EMAILA, LOZINKE I POTVRDE LOZINKE
 const ime = ref('')              //pohranjuje ime
 const prezime = ref('')          //pohranjuje prezime
 const email = ref('')            //pohranjuje email
@@ -149,14 +146,10 @@ const potvrdaLozinke = ref('')   //pohranjuje potvrdu lozinke
 
 const loading = ref(false) //služi za :loading="loading  //kad je true vrti spinner i blokira višestruki klik 
 
-//metoda za registraciju
+//FUNKCIJA ZA REGISTRACIJU
 async function register() {
-
-   // loading.value = true;
    //zaštita od dvostrukog klika
-   if (loading.value) {
-        return;
-    } //if zagrada
+   if (loading.value) { return; } //if zagrada
 
     //Provjera obaveznih polja
     if (
@@ -166,7 +159,6 @@ async function register() {
         !lozinka.value.trim() ||
         !potvrdaLozinke.value.trim()
     ){
-       // alert("Sva polja su obavezna");
        Notify.create({
             type: 'warning',
             message: 'Sva polja su obavezna',
@@ -174,12 +166,10 @@ async function register() {
             timeout: 2000
         })
         return;
-    }
+    } //if zagrada
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if(!emailRegex.test(email.value)){               //provjera formata emaila
-       // alert("Format email adrese nije ispravan");
-
        Notify.create({
             type: 'warning',
             message: 'Format email adrese nije ispravan',
@@ -187,11 +177,9 @@ async function register() {
             timeout: 2000
         })
         return;
-    }
+    } //if zagrada
 
     if(lozinka.value.length < 8){
-       // alert("Lozinka mora imati najmanje 8 znakova");
-
        Notify.create({
             type: 'warning',
             message: 'Lozinka mora imati najmanje 8 znakova',
@@ -199,11 +187,9 @@ async function register() {
             timeout: 2000
         })
         return;
-    }
+    } //if zagrada
 
     if(lozinka.value !== potvrdaLozinke.value){
-        //alert("Lozinke se ne podudaraju");
-
         Notify.create({
             type: 'warning',
             message: 'Lozinke se ne podudaraju.',
@@ -211,7 +197,7 @@ async function register() {
             timeout: 2000
         })
         return;
-    }
+    } //if zagrada
 
     loading.value=true;
 
@@ -221,12 +207,9 @@ async function register() {
             prezime.value,
             email.value,
             lozinka.value
-        ) //await authService.signup zagrada
-
-        //loading.value = false;
+        ) //const rezultat zagrada
 
         if(rezultat.success) {
-            //alert(rezultat.message);
             Notify.create({
                 type: 'positive',
                 message: rezultat.message,
@@ -243,11 +226,9 @@ async function register() {
 
             setTimeout(() => {     //nakon uspješne registracije otvara se dashboard
                router.push('/dashboard')
-            },1200)
-            
+            },1200)            
         }//if zagrada
         else {
-            //alert(rezultat.message);
             Notify.create({
                 type: 'negative',
                 message: rezultat.message,
@@ -260,14 +241,13 @@ async function register() {
         console.error('Greška prilikom registracije:', error) 
         Notify.create({ 
             type: 'negative', 
-            message: 'Došlo je do greške prilikom registracije.', 
+            message: 'Greška prilikom registracije', 
             position: 'top', timeout: 2500 
         }) //notify zagrada
     } //catch error
     finally{
         loading.value = false;
-    } //finally zagrada
-    
+    } //finally zagrada    
 } //async function zagrada
 
 function openLogin() {
@@ -284,8 +264,6 @@ function openLogin() {
 }
 
 .signup-logo{
-    /*width:500px;*/
-    /*height:200px;*/
     width: 100%;
     max-width: 320px;
     height: 128px;

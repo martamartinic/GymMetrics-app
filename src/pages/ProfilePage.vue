@@ -71,29 +71,21 @@
 // Uvoz potrebnih funkcija i servisa
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
-
 // Dohvaća router i podatke prijavljenog trenera
 const router = useRouter()
 const authStore = useAuthStore()
 
-
 // FUNKCIJA ZA OTVARANJE EKRANA ZA PROMJENU LOZINKE
 function openPasswordPage() {
-
   router.push('/dashboard/profile/change-password')
-
 }
-
 
 // FUNKCIJA ZA ODJAVU TRENERA
 function logout() {
-
   // Briše podatke prijavljenog trenera iz Pinia Storea i LocalStoragea
   authStore.logout()
-
   // Vraća korisnika na početni ekran aplikacije
   router.replace('/')
-
 }
 
 </script>

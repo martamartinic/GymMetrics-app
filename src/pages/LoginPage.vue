@@ -1,5 +1,7 @@
+<!-- EKRAN ZA PRIJAVU -->
+
 <template>
-<q-layout view="lHh Lpr lFf">
+    <q-layout view="lHh Lpr lFf">
 <q-page-container>
     <q-page class="page-background flex flex-center" >
 
@@ -25,8 +27,7 @@
         </div>
 
         <!-- POLJA ZA UNOS -->
-        <div class="inputs-container">
-                
+        <div class="inputs-container">                
                 <!-- Email -->
                 <q-input
                     outlined
@@ -57,7 +58,6 @@
         <q-space class="q-my-lg"/>
 
         <div class="buttons-container">
-
             <q-btn
                 unelevated
                 rounded
@@ -76,15 +76,11 @@
                 label="Nemate račun? Registrirajte se"
                 @click="openSignup"
             />
-
         </div>
 
     </q-card>
-
 </q-page>
-
 </q-page-container>
-
 </q-layout>
 
 </template>
@@ -94,7 +90,7 @@
 import { ref } from 'vue'
 import logo from '@/assets/logo/LOGO_APP_finalno_WHITE_BEZ_pozadine_cropped.png'
 
-import { Notify } from 'quasar' //za obavijest (quasar notify)
+import { Notify } from 'quasar' 
 
 import { useRouter } from 'vue-router'  //uvozi router
 const router = useRouter();             //stvara router objekt
@@ -102,19 +98,16 @@ const router = useRouter();             //stvara router objekt
 import { useAuthStore } from '@/stores/auth.store'
 const authStore = useAuthStore();
 
+//REAKTIVNE VARIJABLE ZA POHRANU EMAILA I LOZINKE
 const email = ref('')      //pohranjuje email
 const lozinka = ref('')    //pohranjuje lozinku
 
 const loading = ref(false) //služi za :loading="loading  //kad je true vrti spinner i blokira višestruki klik 
 
-//metoda za prijavu
+//FUNKCIJA ZA PRIJAVU
 async function login() {
-
-   // loading.value = true;
    //zaštita od dvostrukog klika -- ako je prijava već krenula izlazi iz funkcije
-   if (loading.value) {
-        return;
-    } //if zagrada
+   if (loading.value) { return; } //if zagrada
 
     if(!email.value.trim()){  //provjera praznog maila 
        Notify.create({
@@ -124,7 +117,7 @@ async function login() {
             timeout: 2000
         })
         return;
-    }
+    } //if zagrada
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -136,7 +129,7 @@ async function login() {
             timeout:2000
         })
         return;
-    }
+    } //if zagrada
 
     if(!lozinka.value.trim()){    //provjera da lozinka nije prazna
         Notify.create({
@@ -146,7 +139,7 @@ async function login() {
             timeout: 2000
         })
         return;
-    }
+    } //if zagrada
 
     loading.value=true; //loading učitavanje --prikazuje se spinner
 
@@ -156,10 +149,7 @@ async function login() {
             lozinka.value
         ) //await authService.signup zagrada
 
-        //loading.value = false;
-
         if(rezultat.success) {          //ako je prijava uspješna znači da je email postoji i da je bcrypt potvrdio lozinku
-            //alert(rezultat.message);
             Notify.create({
                 type: 'positive',
                 message: rezultat.message,
@@ -196,8 +186,7 @@ async function login() {
     } //catch zagrada
     finally{
         loading.value = false;    //loading spinner se gasi
-    } //finally zagrada
-    
+    } //finally zagrada    
 } //async function zagrada
 
 function openSignup() {

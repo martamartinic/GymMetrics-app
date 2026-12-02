@@ -235,7 +235,7 @@ const selectedParameter = computed(() => {
     parameter =>
         Number(parameter.id) === Number(selectedBloodParametarId.value)
   ) || null
-})
+}) //selectedParameter zagrada
 
 // REZULTATI ODABRANOG PARAMETRA  // Sortiranje je od najstarijeg prema najnovijem rezultatu
 const selectedParameterRecords = computed(() => {
@@ -302,19 +302,19 @@ function getPeriodStartDate(period) {
     const startDate = new Date(today)
     startDate.setMonth(startDate.getMonth() - 1)
     return startDate
-  }
+  } //if zagrada
 
   if (period === '6m') {
     const startDate = new Date(today)
     startDate.setMonth(startDate.getMonth() - 6)
     return startDate
-  }
+  } //if zagrada
 
   const startDate = new Date(today)
   startDate.setFullYear(startDate.getFullYear() - 1)
 
   return startDate
-}
+} //getPeriodStartDate zagrada
 
 // Rezultati za prikaz u karticama, najnoviji prvi
 const newestFirstBloodTests = computed(() => {
@@ -326,8 +326,8 @@ const visibleBloodTests = computed(() => {
   return newestFirstBloodTests.value.slice(
     0,
     visibleBloodTestCount.value
-  )
-})
+  ) //return zagrada
+}) //visibleBloodTests zagrada
 
 // FORMATIRANJE DATUMA
 function formatDate(value) {
@@ -345,7 +345,7 @@ function formatValue(value) {
   return Number(value).toLocaleString('hr-HR', {
     maximumFractionDigits: 2
   })
-}
+} // formatValue zagrada
 
 //FUNKCIJA ZA OTVARANJE EKRANA ZA DODAVANJE KRVNE SLIKE KLIJENTA
 function addBloodTest() {
@@ -475,8 +475,7 @@ watch(
 }
 
 /* Naslov */
-.blood-test-results-title,
-.blood-test-history-title {
+.blood-test-results-title, .blood-test-history-title {
   color: #BDC4D4;
   font-size: 16px;
   font-weight: 700;

@@ -1,7 +1,5 @@
 const routes = [
-
   //EKRANI BEZ MAIN LAYOUT (LOGIN, SIGNUP I INDEXPAGE):
-
   {
       path: '/', component: () => import('@/pages/IndexPage.vue'),
       //{ path: 'second', component: () => import('@/pages/SecondPage.vue') },
@@ -16,9 +14,7 @@ const routes = [
       path: '/login', component: () => import('@/pages/LoginPage.vue'),
   },
 
-    //EKRANI NAKON PRIJAVE/SIGNUP 
-    //SVI UNUTAR MAINLAYOUT-A 
-  
+    //EKRANI NAKON PRIJAVE/SIGNUP - SVI UNUTAR MAINLAYOUT-A:   
   {
       path: '/dashboard', component: () => import('@/layouts/MainLayout.vue'),
       meta: { requiresAuth: true }, //radi zaštite rute
@@ -29,9 +25,7 @@ const routes = [
               //  meta: { requiresAuth: true }
         },
     
-         // OVE RUTE ĆE SE POPUNITI KADA SE NAPRAVE EKRANI
-
-         {
+        {
           path: 'add-client',
           component: () => import('@/pages/AddClientPage.vue'),
           //meta: {requiresAuth: true}  //radi zaštite rute

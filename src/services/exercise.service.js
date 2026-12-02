@@ -6,26 +6,19 @@ import databaseService from "./database.service";
 
 //servis koji sadrži sve operacije povezane s vježbama -->zadužen za dohvat i spremanje podataka o vježbama
 class ExerciseService {
-
     //vraća trenutno otvorenu bazu
-    getDatabase() {
-        return databaseService.db
-    } //getDatabase zagrada
+    getDatabase() { return databaseService.db } //getDatabase zagrada
 
     //dohvaća sve vježbe koje su vezane uz odabranu vrstu treninga
     async getExercisesForTrainingType(trainingTypeId) {
         //dohvat trenutno otvorene baze
         const db = this.getDatabase()
         //provjera je li baza otvorena
-        if(!db) {
-            throw new Error('SQLite baza nije otvorena')
-        }//if zagrada
+        if(!db) { throw new Error('SQLite baza nije otvorena') }//if zagrada
 
         //provjera je li prosljeđen ID vrste treninga
         if(!trainingTypeId) {
-            //  return []
             throw new Error('ID vrste treninga nije proslijeđen')
-          
         } //if zagrada
 
         //izvršavanje SELECT upita za dohvat vježbi iz tablice u bazi preko povezanih tablica vrste treninga i Vjezba_vrste_treninga
@@ -48,7 +41,6 @@ class ExerciseService {
             muscleGroup: exercise.Misicna_skupina,
             defaultExercise: Number(exercise.Default_vjezba) === 1
         })) //return (rezultat.values) zagrada
-
     }//async getExercisesForTrainingType zagrada
 
     //FUNKCIJA ZA DOHVAT SVIH VJEŽBI IZ BAZE BEZ OBZIRA NA VRSTU TRENINGA (ZA EKRAN DODAVANJE NOVIH VJEŽBI)
@@ -107,7 +99,6 @@ class ExerciseService {
 
         // Vraćanje naziva mišićnih skupina u obliku niza tekstualnih vrijednosti
         return redovi.map(red => red.Misicna_skupina)
-
     } // getMuscleGroups
 
     // Spremanje nove vježbe i njezinih poveznica s odabranim vrstama treninga
@@ -195,7 +186,6 @@ class ExerciseService {
 
             // Vraćanje ID-a nove vježbe
             return exerciseId
-
         } catch (error) {
             // Poništavanje svih promjena ako spremanje vježbe ili poveznica nije uspjelo
             try {

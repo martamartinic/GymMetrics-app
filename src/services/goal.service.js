@@ -5,7 +5,6 @@ import databaseService from './database.service'
 
 //kreirana klasa koja će sadržavati sve operacije povezane s ciljevima
 class GoalService {
-
     //vraća trenutno otvorenu sqlite bazu iz database service objekta
   getDatabase() { //metoda za dohvat baze
     return databaseService.db  //vraća aktivnu vezu prema bazi
@@ -78,8 +77,7 @@ class GoalService {
 
     // Vraća se ID novog cilja koji je SQLite generirao jer je autoincrement definiran kod create table naredbi u database.service.js
     //novi id nam treba jer je redoslijed spremanja klijent (kako bi dobili klijent ID) i onda spremanje cilja (id cilja) jer postoji agregirana tablica ciljevi klijenta koja s prema ta dva podatka (id klijenta i id cilja)
-    return rezultat.changes.lastId
-    
+    return rezultat.changes.lastId    
   } //createGoal zagrada
 
 } //class goalservice zagrada

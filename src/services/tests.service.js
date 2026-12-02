@@ -5,10 +5,10 @@ import databaseService from "./database.service";
 
 class TestsService {
 
-    //dohvat aktivne instance baze - vraća vezu prema postojećoj SQLIte bazi
-    getDatabase() {return databaseService.db }
+  //dohvat aktivne instance baze - vraća vezu prema postojećoj SQLIte bazi
+  getDatabase() {return databaseService.db }
 
-    // Ujednačavanje rezultata SQLite upita u niz zapisa
+  // Ujednačavanje rezultata SQLite upita u niz zapisa
   async queryRows(sql, params = []) {
     // Izvršavanje SQL upita kroz postojeću vezu
     const rezultat = await this.getDatabase().query(sql, params)
@@ -21,9 +21,9 @@ class TestsService {
 
     // Prazan niz ako rezultat nema očekivani oblik
     return []
-  } // queryRows
+  } // queryRows zagrada
 
-    //FUNKCIJA ZA DOHVAT VRSTE TESTOVA ZA PADAJUĆI IZBORNIK
+  //FUNKCIJA ZA DOHVAT VRSTE TESTOVA ZA PADAJUĆI IZBORNIK
     async getTestTypes() {
 
         //SQL upit za dohvat vrste testova iz baze
@@ -38,7 +38,6 @@ class TestsService {
             name: testType.Naziv_testa,
             unit: testType.Mjerna_jedinica_testa
         })) //return (rezultat.values) zagrada
-
     } // getTestTypes zagrada
 
     //FUNKCIJA ZA SPREMANJE NOVE VRSTE TESTA U BAZU
@@ -177,8 +176,7 @@ class TestsService {
             throw new Error('Datum testa ne postoji u kalendaru')
         } //if zagrada
         //prekid spremanja ako je datum u budućnosti
-         if (parsedDate > new Date()) { throw new Error('Datum testa ne može biti u budućnosti') }
-
+        if (parsedDate > new Date()) { throw new Error('Datum testa ne može biti u budućnosti') }
 
         //provjera postoji li klijent
         const clientRows = await this.queryRows(
@@ -204,7 +202,6 @@ class TestsService {
              [numericClientId, numericTestId, numericValue, testDate, note && String(note).trim() ? String(note).trim() : null],
              false
         ) //return zagrada
-
     } //addClientTest zagrada
 
     //FUNKCIJA ZA BRISANJE POJEDINAČNOG ZAPISA TESTA
@@ -219,7 +216,6 @@ class TestsService {
             `DELETE FROM Testovi_klijenta WHERE ID_testa_klijenta = ?`,
                 [Number(testId)], false
         ) //return db.run zagrada
-
     } //deleteTest zagrada
 
 } //class zagrada

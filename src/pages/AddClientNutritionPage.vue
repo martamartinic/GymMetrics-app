@@ -124,7 +124,8 @@
 <script setup >
 
 // Vue funkcije za reaktivno stanje i životni ciklus
-import { computed, /*onMounted,*/ ref } from 'vue'
+import { computed, ref } from 'vue'
+
 // Router omogućuje čitanje ID-a klijenta i navigaciju
 import { useRoute, useRouter } from 'vue-router'
 const router = useRouter() // Inicijalizacija routera
@@ -149,12 +150,11 @@ const clientId = computed(() => Number(route.params.id))
 // Povratak na prethodni ekran detalja klijenta tab mjerenja
 function closePage() {
     // Navigacija natrag na detalje klijenta
-   // router.back()
    router.replace({
         path: `/dashboard/clients/${clientId.value}`,
         query: { tab: 'prehrana' } //query zagrada
     }) //router.replace zagrada
-} // closePage
+} // closePage zagrada
 
 //FUNKCIJA ZA VALIDACIJU INPUT-A
 function validacijaInputa(vrijednost, nazivPolja, obavezno = false){
@@ -175,7 +175,6 @@ function validacijaInputa(vrijednost, nazivPolja, obavezno = false){
     if (numericValue < 0) { return `${nazivPolja} moraju biti broj veći ili jednak 0` }
 
     return true
-
 } //validacijaInputa zagrada
 
 //FUNKCIJA ZA SPREMANJE PREHRANE KLIJENTA
@@ -258,7 +257,6 @@ async function saveClientNutrition() {
     } finally{
         saving.value = false
     } //finally zagrada
-
 } //saveClientNutrition zagrada
 
 </script>

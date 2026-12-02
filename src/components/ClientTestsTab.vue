@@ -601,50 +601,6 @@ function showMoreTests() {
 
 //FUNKCIJA ZA BRISANJE POJEDINAČNOG ZAPISA TESTA KLIJENTA
 async function deleteTest(test){
-    /*
-    if(!test) {return } //provjera postoji li zapis testa klijenta
-
-    //potvrda prije trajnog brisanja
-    const confirmed = window.confirm(
-        'Jeste li sigurni da želite obrisati ovaj test klijenta?'
-    ) //confirmed zagrada
-    if(!confirmed) { return } //prekid brisanja ako nije potvrđeno
-
-    //pokušaj brisanja
-    try{
-        //poziv metode iz servisa
-        const rezultat = await testsService.deleteTest(test.id)
-
-        //provjera rezultata prema formatu povratne vrijednosti adaptera
-        if(rezultat === 0 || rezultat?.changes === 0) {
-            Notify.create({
-                message: 'Test klijenta nije pronađen ili nije obrisan',
-                type: 'negative',
-                position:'top'
-            }) //notify zagrada
-            return //prekid postupka
-        } //if zagrada
-
-        //poziv funkcije za ponovno čitanje podataka nakon brisanja
-        await loadTests()
-
-        Notify.create({
-            message: 'Uspješno brisanje testa klijenta',
-            type: 'positive',
-            position: 'top'
-        }) //notify zagrada
-
-    } catch(error){
-        console.error('Greška kod brisanje testa klijenta: ', error)
-
-        Notify.create({
-            message: 'Greška pri brisanju testa klijenta',
-            type: 'negative',
-            positon: 'top'
-        }) //notify zagrada
-    } //catch zagrada
-     */
-
     // Provjera postoji li zapis testa
     if (!test) { return } // if
 
@@ -653,7 +609,6 @@ async function deleteTest(test){
 
     // Otvaranje popup prozora
     showDeleteDialog.value = true
-
 } //deleteTest zagrada
 // FUNKCIJA ZA POTVRDU I BRISANJE TESTA
 async function confirmDeleteTest() {
@@ -678,7 +633,7 @@ async function confirmDeleteTest() {
             })
 
             return
-        } // if
+        } // if zagrada
 
         // Zatvaranje popup prozora
         showDeleteDialog.value = false
@@ -711,8 +666,8 @@ async function confirmDeleteTest() {
     } finally {
         // Isključivanje oznake učitavanja
         deleting.value = false
-    } // try/catch/finally
-} // confirmDeleteTest
+    } //finally zagrada
+} // confirmDeleteTest zagrada
 
 //PONOVNO POSTAVLJANJE BROJA KARTICA NAKON PROMJENE VRSTE
 watch(selectedTestTypeId, () => {
@@ -1092,4 +1047,5 @@ onMounted(async () => {
   font-weight: 700;
   padding: 0 18px;
 }
+
 </style>

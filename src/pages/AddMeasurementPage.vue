@@ -1,3 +1,4 @@
+<!-- EKRAN ZA DODAVANJE MJERENJA KLIJENTA -->
 
 <template>
     <!-- Glavna stranica za unos mjerenja -->
@@ -205,6 +206,7 @@
 
 // Vue funkcije za reaktivno stanje i životni ciklus
 import { computed, onMounted, ref } from 'vue'
+
 // Router omogućuje čitanje ID-a klijenta i navigaciju
 import { useRoute, useRouter } from 'vue-router'
 const router = useRouter() // Inicijalizacija routera
@@ -214,18 +216,13 @@ import { Notify } from 'quasar'
 // Servis za rad s mjerenjima
 import measurementService from '@/services/measurement.service'
 
-// Popis dostupnih vrsta mjerenja
-const measurementTypes = ref([])
-// Odabrana vrsta mjerenja
-const selectedMeasurementTypeId = ref(null)
-// Unesena vrijednost mjerenja
-const measurementValue = ref('')
-// Datum mjerenja
-const measurementDate = ref()
-// Oznaka učitavanja vrsta mjerenja
-const loadingTypes = ref(false)
-// Oznaka spremanja mjerenja klijenta
-const saving = ref(false)
+//REAKTIVNE VARIJABLE:
+const measurementTypes = ref([]) // Popis dostupnih vrsta mjerenja
+const selectedMeasurementTypeId = ref(null) // Odabrana vrsta mjerenja
+const measurementValue = ref('') // Unesena vrijednost mjerenja
+const measurementDate = ref() // Datum mjerenja
+const loadingTypes = ref(false) // Oznaka učitavanja vrsta mjerenja
+const saving = ref(false) // Oznaka spremanja mjerenja klijenta
 // ID klijenta iz parametra rute
 const clientId = computed(() => Number(route.params.id))
 
@@ -237,7 +234,7 @@ const selectedUnit = computed(() => {
     )
     // Ako nema odabrane vrste, jedinica ostaje prazna
     return odabranaVrsta?.unit ?? ''
-}) // selectedUnit
+}) // selectedUnit zagrada
 
 //IZRAČUN NAZIVA ODABRANE VRSTE MJERENJA DROPDOWN MENI
 const selectedMeasurementTypeName = computed(() => {
@@ -247,7 +244,7 @@ const selectedMeasurementTypeName = computed(() => {
     )
     // Prikaz naziva velikim slovima
     return odabranaVrsta ? odabranaVrsta.name.toUpperCase() : ''
-}) // selectedMeasurementTypeName
+}) // selectedMeasurementTypeName zagrada
 
 //prikaz popup prozora za novu vrstu mjerenja
 const typeDialog = ref(false)
@@ -266,7 +263,7 @@ function closePage() {
             measurementTypeId: String(selectedMeasurementTypeId.value)
         } //query zagrada
     }) //router.replace zagrada
-} // closePage
+} // closePage zagrada
 
 //VALIDACIJA VRIJEDNOSTI MJERENJA KLIJENTA
 function validacijaVrijednostiMjerenja(value) {
@@ -280,23 +277,23 @@ function validacijaVrijednostiMjerenja(value) {
     // Decimalni separator mora biti točka
     if (tekstVrijednosti.includes(',')) {
         return 'Decimalni broj vrijednosti mjerenja odvaja se točkom (.)'
-    } // if
+    } // if zagrada
 
     // Prihvaćaju se cijeli i decimalni brojevi
     if (!/^\d+(?:\.\d+)?$/.test(tekstVrijednosti)) {
         return 'Vrijednost mjerenja mora biti broj veći od nule'
-    } // if
+    } // if zagrada
 
     // Vrijednost mora biti konačan broj veći od nule
     const brojVrijednosti = Number(tekstVrijednosti)
 
     if (!Number.isFinite(brojVrijednosti) || brojVrijednosti <= 0) {
         return 'Vrijednost mjerenja mora biti broj veći od nule'
-    } // if
+    } // if zagrada
 
     // Unos je valjan
     return true
-} // validacijaVrijednostiMjerenja
+} // validacijaVrijednostiMjerenja zagrada
 
 //VALIDACIJA DATUMA (1. unesen, 2. format GGGG-MM-DD, 3. datum stvarno postoji u kalendaru, 4. datum nije u budućnosti)
 function validacijaDatumaMjerenja(value) {
@@ -339,7 +336,7 @@ async function saveMeasurementType() {
             position: 'top'
         })
         return
-    }
+    } // if zagrada
 
     // Provjera obvezne mjerne jedinice
     if (!newTypeUnit.value.trim()) {
@@ -349,7 +346,7 @@ async function saveMeasurementType() {
             position: 'top'
         })
         return
-    }
+    } // if zagrada
 
     // Uključivanje pokazatelja spremanja
     savingType.value = true
@@ -393,14 +390,13 @@ async function saveMeasurementType() {
     } finally {
         // Isključivanje pokazatelja spremanja
         savingType.value = false
-    }
+    } //finally zagrada
 } // saveMeasurementType
 //funkcija koja zatvara popup dodavanja nove vrste mjerenja bez spremanja podataka
 function closeDialog() {
     //popup se zatvara
     typeDialog.value = false
 } //closeGoalDialog zagrada
-
 
 //FUNKCIJA ZA UČITAVANJE VRSTA MJERENJA
 async function loadMeasurementTypes() {
@@ -416,7 +412,7 @@ async function loadMeasurementTypes() {
         if (measurementTypes.value.length > 0) {
             // Prva vrsta postaje početni odabir
             selectedMeasurementTypeId.value = measurementTypes.value[0].id
-        } // if
+        } // if zagrada
     } catch (error) {
         // Zapis greške u razvojnu konzolu
         console.error('Greška pri čitanju vrsta mjerenja', error)
@@ -430,8 +426,8 @@ async function loadMeasurementTypes() {
     } finally {
         // Isključivanje pokazatelja učitavanja
         loadingTypes.value = false
-    } // try/catch/finally
-} // loadMeasurementTypes
+    } // finally zagrada
+} // loadMeasurementTypes zagrada
 
 // Provjera unosa i spremanje mjerenja klijenta
 async function saveMeasurement() {
@@ -455,7 +451,7 @@ async function saveMeasurement() {
             position: 'top'
         })        
         return  // Prekid spremanja
-    } // if
+    } // if zagrada
 
     //čišćenje vanjskih razmaka bez mijenjanja decimalnog separatora
     const unesenaVrijednost = String(measurementValue.value ?? '').trim()
@@ -526,7 +522,7 @@ async function saveMeasurement() {
         // Isključivanje pokazatelja spremanja bez obzira na ishod
         saving.value = false
     } //finally zagrada
-} // saveMeasurement
+} // saveMeasurement zagrada
 
 // Početno čitanje vrsta mjerenja pri otvaranju ekrana
 onMounted(async () => {
@@ -544,11 +540,11 @@ onMounted(async () => {
 
         // Prekid početnog postupka
         return
-    } // if
+    } // if zagrada
 
     // Čitanje vrsta mjerenja
     await loadMeasurementTypes()
-}) // onMounted
+}) // onMounted zagrada
 
 </script>
 

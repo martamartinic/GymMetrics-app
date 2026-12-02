@@ -1,6 +1,5 @@
 //servis služi kao centralno mjesto preko kojeg će aplikacija komunicirati sa svime vezano uz termine (klijenta) // Servis je zadužen za pristup podacima termina (klijenta) u SQLite bazi -- komponente pozivaju metode u ovom servisu umjesto pisanja SQL upita
 
-
 // Uvoz databaseService objekta radi pristupa već otvorenoj SQLite bazi
 import databaseService from './database.service'
 
@@ -96,19 +95,14 @@ class AppointmentService {
         time: termin.Vrijeme_termina,
         clients: klijenti
       } // return termin zagrada
-
     }) // map termini zagrada
-
   } // getAppointmentsForMonth zagrada
-
 
   // FUNKCIJA ZA DOHVAT KLIJENATA PRIJAVLJENOG TRENERA
   async getClientsForTrainer(trainerId) {
     const db = this.getDatabase() // Dohvat otvorene SQLite baze
 
-    if (!db) {
-      throw new Error('SQLite baza nije otvorena.')
-    } // if zagrada
+    if (!db) { throw new Error('SQLite baza nije otvorena.') } // if zagrada
 
     if (!trainerId) {
       throw new Error('ID prijavljenog trenera nije dostupan.')
@@ -136,7 +130,6 @@ class AppointmentService {
       name: `${klijent.Ime_klijenta} ${klijent.Prezime_klijenta}`
     })) // map zagrada
   } // getClientsForTrainer zagrada
-
 
   // FUNKCIJA ZA SPREMANJE NOVOG TERMINA I POVEZIVANJE ODABRANIH KLIJENATA
   async createAppointment({ trainerId, date, time, clientIds }) {
@@ -239,7 +232,7 @@ class AppointmentService {
 
         // Dohvat ID-a upravo kreiranog termina
         appointmentId = rezultat.changes.lastId
-      } // if zagrada
+      } // else zagrada
 
       // Povezivanje svakog odabranog klijenta s terminom
       for (const clientId of selectedClientIds) {
@@ -288,9 +281,7 @@ class AppointmentService {
   async getAppointmentById(appointmentId, trainerId) {
     const db = this.getDatabase() // Dohvat otvorene SQLite baze
 
-    if (!db) {
-      throw new Error('SQLite baza nije otvorena.')
-    } // if zagrada
+    if (!db) { throw new Error('SQLite baza nije otvorena.') } // if zagrada
 
     if (!appointmentId || !trainerId) {
       throw new Error('Podaci za dohvat termina nisu potpuni.')
@@ -356,9 +347,7 @@ class AppointmentService {
   async updateAppointment({ appointmentId, trainerId, date, time, clientIds }) {
     const db = this.getDatabase() // Dohvat otvorene SQLite baze
 
-    if (!db) {
-      throw new Error('SQLite baza nije otvorena.')
-    } // if zagrada
+    if (!db) { throw new Error('SQLite baza nije otvorena.') } // if zagrada
 
     if (!appointmentId || !trainerId) {
       throw new Error('Podaci za uređivanje termina nisu potpuni.')
@@ -504,9 +493,7 @@ class AppointmentService {
   async deleteAppointment(appointmentId, trainerId) {
     const db = this.getDatabase() // Dohvat otvorene SQLite baze
 
-    if (!db) {
-      throw new Error('SQLite baza nije otvorena.')
-    } // if zagrada
+    if (!db) { throw new Error('SQLite baza nije otvorena.') } // if zagrada
 
     if (!appointmentId || !trainerId) {
       throw new Error('Podaci za brisanje termina nisu potpuni.')
@@ -552,7 +539,7 @@ class AppointmentService {
     } // try-catch zagrada
   } // deleteAppointment zagrada
 
-} // AppointmentService zagrada
+} // KLASA AppointmentService zagrada
 
 // Kreiranje jedne instance servisa za korištenje u Vue komponentama
 const appointmentService = new AppointmentService()

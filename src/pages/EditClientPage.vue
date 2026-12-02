@@ -255,23 +255,20 @@
             </q-card-actions>
 
         </q-card>
-
    </q-dialog>
 
 </template>
 
 <script setup>
 
-// Uvoz funkcija za rad s Vue Routerom
-import { useRouter, useRoute } from 'vue-router'
-// Dohvat router instance za navigaciju između ekrana
-const router = useRouter()
-// Dohvat trenutne rute radi čitanja ID-a klijenta iz URL-a
-const route = useRoute()
-
 // Uvoz osnovnih Vue funkcija
 import { onMounted, ref } from 'vue'
-// Uvoz Quasar Notify funkcije
+
+// Uvoz funkcija za rad s Vue Routerom
+import { useRouter, useRoute } from 'vue-router'
+const router = useRouter() // Dohvat router instance za navigaciju između ekrana
+const route = useRoute() // Dohvat trenutne rute radi čitanja ID-a klijenta iz URL-a
+
 import { Notify } from 'quasar'
 
 // Uvoz servisa za rad s klijentima
@@ -280,10 +277,9 @@ import clientService from '@/services/client.service'
 import goalService from '@/services/goal.service'
 // Uvoz Pinia store-a za prijavljenog trenera
 import { useAuthStore } from '@/stores/auth.store'
-// Dohvat instance auth store-a
-const authStore = useAuthStore()
+const authStore = useAuthStore() // Dohvat instance auth store-a
 
-// PODACI FORME:
+// REAKTIVNE VARIJEBLE - PODACI FORME:
 const ime = ref('')
 const prezime = ref('')
 const spol = ref('')  
@@ -293,24 +289,18 @@ const tezina = ref('')
 const fitnessIskustvo = ref('')
 const napomena = ref('')
 
-// Označava učitavaju li se podaci klijenta
-const loadingClient = ref(false)
-// Označava spremaju li se izmjene
-const loading = ref(false)
+const loadingClient = ref(false) // Označava učitavaju li se podaci klijenta
+const loading = ref(false) // Označava spremaju li se izmjene
 
 //CILJEVI:
-//niz ciljeva koji postoji u bazi
-const goals = ref([])
-//trenutno odabrani cilj klijenta
-const selectedGoal = ref(null)
-//kontrola prikazuje li se popup za dodavanje novog cilj
-const showGoalDialog = ref(false)
-//naziv novog cilja kojeg korisnik/trener unese na popup ekranu dodavanja cilja
-const newGoalName = ref('')
-//opis novog cilja kojeg korisnik/trener unese na popup ekranu dodavanja cilja
-const newGoalDescription = ref('')
 
-// Funkcija dohvaća ID klijenta iz URL-a.
+const goals = ref([]) //niz ciljeva koji postoji u bazi
+const selectedGoal = ref(null) //trenutno odabrani cilj klijenta
+const showGoalDialog = ref(false) //kontrola prikazuje li se popup za dodavanje novog cilj
+const newGoalName = ref('') //naziv novog cilja kojeg korisnik/trener unese na popup ekranu dodavanja cilja
+const newGoalDescription = ref('') //opis novog cilja kojeg korisnik/trener unese na popup ekranu dodavanja cilja
+
+// FUNKCIJA DOHVAĆA ID klijenta IZ URL-a.
 function getClientId() {
   // route.params vrijednosti dolaze kao tekst, zato ih se pretvara u broj
   const clientId = Number(route.params.id)
@@ -320,15 +310,14 @@ function getClientId() {
   }//if zagrada
   // Vraća se ispravan ID klijenta
   return clientId
-
 } //getClient zagrada
 
-// Funkcija zatvaranja ekrana za uređivanje
+// FUNKCIJA ZATVARA EKRAN ZA UREĐIVANJE
 function closePage() { 
-  router.back()   // Vraćamo se na prethodni ekran.
+  router.back()   // Vraća se na prethodni ekran
 } //closePage zagrada
 
-// Funkcija za dohvat postojećih podataka klijenta
+// FUNKCIJA ZA DOHVAT POSTOJEĆIH PODATAKA KLIJENTA
 async function loadClient() {
   // Provjerava postoji li prijavljeni trener
   if (!authStore.trainerId) {
@@ -395,7 +384,7 @@ async function loadClient() {
   finally {
     // Bez obzira na rezultat, isključuje se loading
     loadingClient.value = false
-  } //finally 
+  } //finally zagrada
 } //loadClient zagrada
 
 //FUNKCIJA ZA UČITAVANJE CILJEVA IZ BAZE NA EKRANU (NE POPUP)
@@ -413,7 +402,6 @@ async function loadGoals() {
       position: 'top'
     }) //notify zagrada
   } //catch zagrada
-
 } //loadGoals zagrada
 //FUNKCIJA ZA UČITAVANJE TRENUTNOG/POSTOJEĆEG CILJA KLIJENTA (SELEKTIRAN NA DROPDOWN MENU) PRIJE SPREMANJA AŽURIRANJA
 async function loadClientGoal() {
@@ -437,8 +425,8 @@ async function loadClientGoal() {
       position: 'top'
     }) //notify zagrada
   } //catch zagrada
-
 } //loadClientGoal zagrada
+
 //FUNKCIJA ZA ODABIR CILJA IZ DROPDOWN MENUA
 function selectGoal(goal) {
     //cijeli objekt odabranog cilja sprema se u selectedGoal
@@ -500,7 +488,6 @@ async function saveGoal() {
   finally{
     loading.value = false; //bez obzira na ishod, isključuje se učitavanje
   }//finally zagrada
-
 } //saveGoal zagrada
 
 // Funkcija SPREMANJE IZMJENA
@@ -660,7 +647,6 @@ async function saveClient() {
     // Isključuje loading bez obzira na rezultat
     loading.value = false
   } //finally zagrada
-
 } //saveClient zagrada
 
 // POČETNO UČITAVANJE KAD SE OTVORI EKRAN PODATKA O KLIJENTU

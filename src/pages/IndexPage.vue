@@ -1,3 +1,5 @@
+<!-- EKRAN PRI OTVARANJU APP -->
+
 <template>
 
  <q-layout view="lHh Lpr lFf">
@@ -26,7 +28,7 @@
           rounded
           color="primary"
           class="welcome-button"
-          label="REGISTRIRACIJA"
+          label="REGISTRACIJA"
           @click="openSignup"
       />
       <q-btn
@@ -38,24 +40,21 @@
           label="PRIJAVA"
           @click="openLogin"
       />
-    </div>
-    
+    </div>    
     </div>
 
   </q-page>
-
 </q-page-container>
 </q-layout>
 
 </template>
 
-
 <script setup>
 
 import { useRouter } from 'vue-router'
-import logo from '@/assets/logo/LOGO_APP_finalno_WHITE_BEZ_pozadine.png'
-
 const router = useRouter()
+
+import logo from '@/assets/logo/LOGO_APP_finalno_WHITE_BEZ_pozadine.png'
 
 function openSignup() {
     router.push('/signup')
