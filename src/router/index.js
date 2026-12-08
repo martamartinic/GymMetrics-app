@@ -39,30 +39,20 @@ export default defineRouter((/* { store, ssrContext } */) => {
 
   //dodano novo
   Router.beforeEach((to) => {
-
     const authStore = useAuthStore()
 
     // Ako stranica zahtijeva prijavu, a trener nije prijavljen -> login
-    if (
-      to.meta.requiresAuth &&
-      !authStore.isLoggedIn
-    ) {
+    if (to.meta.requiresAuth && !authStore.isLoggedIn) {
       return '/login'
     }
 
     // Ako je trener već prijavljen, ne otvara se login nego dashboard
-    if (
-      to.path === '/login' &&
-      authStore.isLoggedIn
-    ) {
+    if (to.path === '/login' && authStore.isLoggedIn) {
       return '/dashboard'
     }
 
     // Ako je trener već prijavljen, ne otvara se signup
-    if (
-      to.path === '/signup' &&
-      authStore.isLoggedIn
-    ) {
+    if (to.path === '/signup' && authStore.isLoggedIn) {
       return '/dashboard'
     }
 
@@ -70,5 +60,4 @@ export default defineRouter((/* { store, ssrContext } */) => {
   })
 
   return Router //ovaj return je tu originalno
-
 }) //export default defineRouter zagrada

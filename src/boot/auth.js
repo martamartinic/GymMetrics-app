@@ -7,5 +7,4 @@ export default async () => {
   const authStore = useAuthStore()
 
   authStore.restoreSession()
-  
 } //export default async zagrada

@@ -2,96 +2,83 @@
 
 <template>
   <q-page class="edit-password-page">
-
     <!-- Naslov i gumb za povratak -->
-      <div class="page-header">
+    <div class="page-header">
+      <div class="page-title">IZMJENA LOZINKE</div>
 
-        <div class="page-title">
-          IZMJENA LOZINKE
-        </div>
-
-        <q-btn
-          flat
-          round
-          dense
-          icon="close"
-          aria-label="Zatvori"
-          class="close-button"
-          @click="closePage"
-        />
-
-      </div>
+      <q-btn
+        flat
+        round
+        dense
+        icon="close"
+        aria-label="Zatvori"
+        class="close-button"
+        @click="closePage"
+      />
+    </div>
 
     <!-- Okvir za izmjenu lozinke -->
     <div class="password-card">
-
       <!-- Obrazac za promjenu lozinke -->
-      <q-form
-        @submit.prevent="savePassword"
-        class="password-form"
-      >
-
-            <!-- Stara lozinka -->
-            <q-input
-            v-model="oldPassword"
-            outlined
-            rounded
-            dark
-            type="password"
-            label="Stara lozinka"
-            class="password-input"
-            :rules="[val => !!val || 'Unesite staru lozinku']"
-            />
-
-            <!-- Nova lozinka -->
-            <q-input
-            v-model="newPassword"
-            outlined
-            rounded
-            dark
-            type="password"
-            label="Nova lozinka"
-            class="password-input"
-            :rules="[val => !!val || 'Unesite novu lozinku']"
-            />
-
-            <!-- Potvrda nove lozinke -->
-            <q-input
-            v-model="confirmPassword"
-            outlined
-            rounded
-            dark
-            type="password"
-            label="Potvrda nove lozinke"
-            class="password-input"
-            :rules="[
-                val => !!val || 'Potvrdite novu lozinku',
-                val => val === newPassword || 'Lozinke se ne podudaraju'
-            ]"
-            />
-      </q-form>
-
-    </div>
-    
-    <!-- Gumb za spremanje nove lozinke -->
-     <div class="buttons-container">
-        <q-btn
-            unelevated
-            rounded
-            color="primary"
-            class="save-button"
-            label="SPREMI"
-            :loading="saving"
-            :disable="saving"
-            @click="savePassword"
+      <q-form @submit.prevent="savePassword" class="password-form">
+        <!-- Stara lozinka -->
+        <q-input
+          v-model="oldPassword"
+          outlined
+          rounded
+          dark
+          type="password"
+          label="Stara lozinka"
+          class="password-input"
+          :rules="[(val) => !!val || 'Unesite staru lozinku']"
         />
+
+        <!-- Nova lozinka -->
+        <q-input
+          v-model="newPassword"
+          outlined
+          rounded
+          dark
+          type="password"
+          label="Nova lozinka"
+          class="password-input"
+          :rules="[(val) => !!val || 'Unesite novu lozinku']"
+        />
+
+        <!-- Potvrda nove lozinke -->
+        <q-input
+          v-model="confirmPassword"
+          outlined
+          rounded
+          dark
+          type="password"
+          label="Potvrda nove lozinke"
+          class="password-input"
+          :rules="[
+            (val) => !!val || 'Potvrdite novu lozinku',
+            (val) => val === newPassword || 'Lozinke se ne podudaraju',
+          ]"
+        />
+      </q-form>
     </div>
 
+    <!-- Gumb za spremanje nove lozinke -->
+    <div class="buttons-container">
+      <q-btn
+        unelevated
+        rounded
+        color="primary"
+        class="save-button"
+        label="SPREMI"
+        :loading="saving"
+        :disable="saving"
+        @click="savePassword"
+      />
+    </div>
   </q-page>
 </template>
 
 <script setup>
-
 // Uvoz potrebnih funkcija i servisa
 import { ref } from 'vue'
 
@@ -120,26 +107,21 @@ function closePage() {
 // FUNKCIJA ZA SPREMANJE NOVE LOZINKE
 async function savePassword() {
   // Dodatna provjera obaveznih polja
-  if (
-    !oldPassword.value ||
-    !newPassword.value ||
-    !confirmPassword.value
-  ) {
+  if (!oldPassword.value || !newPassword.value || !confirmPassword.value) {
     Notify.create({
       type: 'negative',
       message: 'Sva polja su obavezna',
-      position: 'top'
+      position: 'top',
     })
     return
   } //if zagrada
 
   // Provjera podudaraju li se nova lozinka i potvrda
   if (newPassword.value !== confirmPassword.value) {
-
     Notify.create({
       type: 'negative',
       message: 'Nova lozinka i potvrda lozinke se ne podudaraju',
-      position: 'top'
+      position: 'top',
     })
     return
   } //if zagrada
@@ -149,7 +131,7 @@ async function savePassword() {
     Notify.create({
       type: 'negative',
       message: 'Nova lozinka mora biti različita od stare',
-      position: 'top'
+      position: 'top',
     })
     return
   } //if zagrada
@@ -161,7 +143,7 @@ async function savePassword() {
     const rezultat = await authService.changePassword(
       authStore.trainerId,
       oldPassword.value,
-      newPassword.value
+      newPassword.value,
     )
 
     // Ako promjena nije uspjela, prikazuje poruku o pogrešci
@@ -169,7 +151,7 @@ async function savePassword() {
       Notify.create({
         type: 'negative',
         message: rezultat.message,
-        position: 'top'
+        position: 'top',
       })
       return
     } //if zagrada
@@ -178,7 +160,7 @@ async function savePassword() {
     Notify.create({
       type: 'positive',
       message: 'Lozinka je uspješno promijenjena',
-      position: 'top'
+      position: 'top',
     })
 
     // Vraća korisnika na ekran profila
@@ -189,22 +171,20 @@ async function savePassword() {
     Notify.create({
       type: 'negative',
       message: 'Greška kod promjene lozinke',
-      position: 'top'
+      position: 'top',
     })
   } finally {
     saving.value = false
   } //finally zagrada
 } //savePassword zagrada
-
 </script>
 
 <style scoped>
-
 /* Glavni kontejner ekrana */
 .edit-password-page {
   background: var(--q-dark-page);
   padding: 24px 20px;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 /* Zaglavlje ekrana */
@@ -219,7 +199,7 @@ async function savePassword() {
 }
 /* Naslov ekrana */
 .page-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 20px;
   font-weight: 600;
   margin-bottom: 20px;
@@ -229,7 +209,7 @@ async function savePassword() {
 .close-button {
   position: absolute;
   right: 10px;
-  color: #BDC4D4;
+  color: #bdc4d4;
   padding-bottom: 20px;
 }
 
@@ -253,16 +233,15 @@ async function savePassword() {
 }
 
 /*GUMB SPREMI KOMPLETAN TRENING */
-.buttons-container{
+.buttons-container {
   flex-shrink: 0;
   padding: 12px 16px 20px;
 }
-.save-button{
+.save-button {
   width: 100%;
   min-height: 46px;
-  background: #BDC4D4;
+  background: #bdc4d4;
   font-weight: 700;
   margin-top: 24px;
 }
-
 </style>

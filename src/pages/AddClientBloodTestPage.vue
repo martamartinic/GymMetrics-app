@@ -28,7 +28,6 @@
       <div class="page-scroll-area">
         <!-- Glavni kontejner datuma i parametara -->
         <div class="blood-test-form-container">
-          
           <!-- Polje za datum nalaza -->
           <q-input
             outlined
@@ -37,20 +36,18 @@
             v-model="bloodTestDate"
             type="text"
             inputmode="numeric"
-            autocomplete="off"            
+            autocomplete="off"
             class="measurement-input"
             label="Datum nalaza (GGGG-MM-DD)"
             placeholder="pr. 2026-01-31"
-            aria-label="Datum nalaza"            
+            aria-label="Datum nalaza"
             :rules="[validacijaDatumaNalaza]"
             color="primary"
             lazy-rules
           />
 
           <!-- Naslov sekcije parametara -->
-          <div class="parameters-title">
-            PARAMETRI NALAZA
-          </div>
+          <div class="parameters-title">PARAMETRI NALAZA</div>
 
           <!-- Prikaz svih kategorija parametara -->
           <div class="categories-container">
@@ -61,10 +58,7 @@
               class="parameter-category"
             >
               <!-- Zaglavlje kategorije koje otvara ili zatvara sadržaj -->
-              <div
-                class="category-header"
-                @click="toggleCategory(category.name)"
-              >
+              <div class="category-header" @click="toggleCategory(category.name)">
                 <!-- Naziv kategorije -->
                 <span class="category-name">
                   {{ category.name }}
@@ -74,14 +68,11 @@
                 <q-icon
                   :name="openedCategories.includes(category.name) ? 'remove' : 'add'"
                   class="category-icon"
-            />
+                />
               </div>
 
               <!-- Sadržaj kategorije prikazuje se samo kada je otvorena -->
-              <div
-                v-if="openedCategories.includes(category.name)"
-                class="category-content"
-              >
+              <div v-if="openedCategories.includes(category.name)" class="category-content">
                 <!-- Ponavljanje parametara koji pripadaju kategoriji -->
                 <div
                   v-for="parameter in category.parameters"
@@ -121,10 +112,7 @@
           </div>
 
           <!-- Poruka kada parametri nisu učitani -->
-          <div
-            v-if="!loadingParameters && parameters.length === 0"
-            class="form-empty-text"
-          >
+          <div v-if="!loadingParameters && parameters.length === 0" class="form-empty-text">
             NEMA DOSTUPNIH PARAMETARA
           </div>
         </div>
@@ -199,8 +187,8 @@ const categoryDefinitions = [
       'K prosječna koncentracija hemoglobina u eritrocitima MCHC',
       'K raspodjela eritrocita po volumenu RDW',
       'K Trombociti Trc',
-      'K prosječni volumen trombocita MPV'
-    ]
+      'K prosječni volumen trombocita MPV',
+    ],
   },
   {
     // Kategorija željeza i statusa željeza
@@ -212,8 +200,8 @@ const categoryDefinitions = [
       'S Željezo ukupni kapacitet vezanja željeza',
       'S Željezo nezasićeni kapacitet vezanja željeza',
       'S zalihe željeza feritin muško',
-      'S zalihe željeza feritin žensko'
-    ]
+      'S zalihe željeza feritin žensko',
+    ],
   },
   {
     // Kategorija bubrežne funkcije i glukoze
@@ -223,8 +211,8 @@ const categoryDefinitions = [
     parameterNames: [
       'S glukoza serum', // Parametar koji pripada glukozi
       'S Kreatinin',
-      'Urea'
-    ]
+      'Urea',
+    ],
   },
   {
     // Kategorija elektrolita
@@ -235,8 +223,8 @@ const categoryDefinitions = [
       'Elektroliti S natrij serum plazma',
       'Elektroliti S kalij',
       'Elektroliti S kalcij',
-      'Elektroliti S magnezij'
-    ]
+      'Elektroliti S magnezij',
+    ],
   },
   {
     // Kategorija jetrenih enzima
@@ -246,17 +234,15 @@ const categoryDefinitions = [
     parameterNames: [
       'Jetreni enzim S Aspartat aminotransfereza AST',
       'Jetreni enzim S Alanin aminotransfereza ALT',
-      'Jetreni enzim S Gama glutamiltransfereza GGT'
-    ]
+      'Jetreni enzim S Gama glutamiltransfereza GGT',
+    ],
   },
   {
     // Kategorija upalnih parametara
     name: 'Upalni parametri',
 
     // Parametri koji pripadaju upalnim pokazateljima
-    parameterNames: [
-      'Upale CRP'
-    ]
+    parameterNames: ['Upale CRP'],
   },
   {
     // Kategorija lipidnog profila
@@ -267,8 +253,8 @@ const categoryDefinitions = [
       'S Kolesterol ukupni',
       'S Kolesterol HDL',
       'S LDL Kolesterol',
-      'S trigliceridi'
-    ]
+      'S trigliceridi',
+    ],
   },
   {
     // Zajednička kategorija svih hormona
@@ -285,36 +271,35 @@ const categoryDefinitions = [
       'Hormoni ukupni testosteron žensko',
       'DHEAS muško',
       'DHEAS žensko',
-      'DHEAS žensko menopauza'
-    ]
+      'DHEAS žensko menopauza',
+    ],
   },
   {
     // Kategorija vitamina
     name: 'Vitamini',
 
     // Parametri koji pripadaju vitaminima
-    parameterNames: [
-      'Vitamin D3',
-      'Vitamin B12'
-    ]
-  }
+    parameterNames: ['Vitamin D3', 'Vitamin B12'],
+  },
 ]
 
 // Kategorije povezane s parametrima koji su stvarno dohvaćeni iz baze
 const categoriesWithParameters = computed(() => {
   // Obrada svake statički definirane kategorije
-  return categoryDefinitions.map(category => {
-    // Dohvaćanje parametara prema njihovim nazivima
-    const categoryParameters = parameters.value.filter(parameter =>
-      category.parameterNames.includes(parameter.name)
-    )
+  return categoryDefinitions
+    .map((category) => {
+      // Dohvaćanje parametara prema njihovim nazivima
+      const categoryParameters = parameters.value.filter((parameter) =>
+        category.parameterNames.includes(parameter.name),
+      )
 
-    // Vraćanje kategorije s pripadajućim parametrima
-    return {
-      name: category.name,
-      parameters: categoryParameters
-    }
-  }).filter(category => category.parameters.length > 0)
+      // Vraćanje kategorije s pripadajućim parametrima
+      return {
+        name: category.name,
+        parameters: categoryParameters,
+      }
+    })
+    .filter((category) => category.parameters.length > 0)
 }) // Kategorije koje imaju barem jedan parametar dohvaćen iz baze
 
 // Povratak na detalje klijenta i karticu krvne slike
@@ -324,7 +309,7 @@ function closePage() {
     path: `/dashboard/clients/${clientId.value}`,
 
     // Odabir kartice krvne slike
-    query: { tab: 'krvnaSlika' }
+    query: { tab: 'krvnaSlika' },
   }) // router.replace zagrada
 } // closePage zagrada
 
@@ -335,19 +320,14 @@ function toggleCategory(categoryName) {
 
   // Uklanjanje kategorije iz otvorenih ako je već otvorena
   if (categoryIsOpen) {
-    openedCategories.value = openedCategories.value.filter(
-      name => name !== categoryName
-    )
+    openedCategories.value = openedCategories.value.filter((name) => name !== categoryName)
 
     // Prekid funkcije nakon zatvaranja kategorije
     return
   } // if zagrada
 
   // Dodavanje kategorije u popis otvorenih kategorija
-  openedCategories.value = [
-    ...openedCategories.value,
-    categoryName
-  ]
+  openedCategories.value = [...openedCategories.value, categoryName]
 } // toggleCategory zagrada
 
 // FUNKCIJA ZA VALIDACIJU DATUMA NALAZA
@@ -384,13 +364,7 @@ function validacijaDatumaNalaza(value) {
 
   // Pretvaranje današnjeg datuma u UTC oblik bez vremena
   const today = new Date()
-  const todayUtc = new Date(
-    Date.UTC(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate()
-    )
-  ) //const todayUtc zagrada
+  const todayUtc = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) //const todayUtc zagrada
 
   // Prekid unosa ako je datum nalaza u budućnosti
   if (parsedDate > todayUtc) {
@@ -419,7 +393,7 @@ async function loadParameters() {
       message: error?.message || 'Greška pri dohvaćanju parametara krvne slike',
       type: 'negative',
       position: 'top',
-      timeout: 5000
+      timeout: 5000,
     })
   } finally {
     // Isključivanje oznake učitavanja
@@ -435,14 +409,14 @@ async function saveBloodTest() {
     Notify.create({
       message: 'ID klijenta nije valjan',
       type: 'negative',
-      position: 'top'
+      position: 'top',
     })
 
     // Prekid spremanja
     return
   } // if zagrada
 
-    // Provjera datuma nalaza
+  // Provjera datuma nalaza
   const dateValidation = validacijaDatumaNalaza(bloodTestDate.value)
 
   // Prekid spremanja ako datum nije valjan
@@ -451,7 +425,7 @@ async function saveBloodTest() {
     Notify.create({
       message: dateValidation,
       type: 'warning',
-      position: 'top'
+      position: 'top',
     })
 
     // Prekid spremanja
@@ -460,20 +434,18 @@ async function saveBloodTest() {
 
   // Priprema popisa parametara koji imaju unesenu vrijednost
   const enteredParameters = parameters.value
-    .map(parameter => {
+    .map((parameter) => {
       // Dohvaćanje vrijednosti unesenog parametra
-      const enteredValue = String(
-        parameterValues.value[parameter.id] ?? ''
-      ).trim()
+      const enteredValue = String(parameterValues.value[parameter.id] ?? '').trim()
 
       // Vraćanje parametra i unesene vrijednosti
       return {
         parameter,
-        enteredValue
+        enteredValue,
       }
     }) //.map zagrada
     // Preskakanje praznih polja
-    .filter(item => item.enteredValue !== '')
+    .filter((item) => item.enteredValue !== '')
 
   // Provjera postoji li barem jedna unesena vrijednost
   if (enteredParameters.length === 0) {
@@ -481,7 +453,7 @@ async function saveBloodTest() {
     Notify.create({
       message: 'Unesite barem jednu vrijednost krvne slike',
       type: 'warning',
-      position: 'top'
+      position: 'top',
     })
 
     // Prekid spremanja
@@ -499,7 +471,7 @@ async function saveBloodTest() {
       Notify.create({
         message: `Decimalni broj vrijednosti parametra ${item.parameter.name} odvaja se točkom (.)`,
         type: 'warning',
-        position: 'top'
+        position: 'top',
       })
 
       // Prekid spremanja
@@ -512,7 +484,7 @@ async function saveBloodTest() {
       Notify.create({
         message: `Vrijednost parametra ${item.parameter.name} mora biti broj veći ili jednak nuli`,
         type: 'warning',
-        position: 'top'
+        position: 'top',
       })
 
       // Prekid spremanja
@@ -528,7 +500,7 @@ async function saveBloodTest() {
       Notify.create({
         message: `Vrijednost parametra ${item.parameter.name} mora biti veća ili jednaka nuli`,
         type: 'warning',
-        position: 'top'
+        position: 'top',
       })
 
       // Prekid spremanja
@@ -555,7 +527,7 @@ async function saveBloodTest() {
         value: Number(item.enteredValue),
 
         // Datum zajednički svim parametrima nalaza
-        date: bloodTestDate.value.trim()
+        date: bloodTestDate.value.trim(),
       }) //await zagrada
     } //for zagrada
 
@@ -563,7 +535,7 @@ async function saveBloodTest() {
     Notify.create({
       message: 'Nalaz krvne slike uspješno je spremljen',
       type: 'positive',
-      position: 'top'
+      position: 'top',
     })
 
     // Povratak na detalje klijenta
@@ -571,7 +543,7 @@ async function saveBloodTest() {
       path: `/dashboard/clients/${clientId.value}`,
 
       // Odabir kartice krvne slike
-      query: { tab: 'krvnaSlika' }
+      query: { tab: 'krvnaSlika' },
     })
   } catch (error) {
     // Zapis detalja greške u razvojnu konzolu
@@ -582,7 +554,7 @@ async function saveBloodTest() {
       message: error?.message || 'Greška pri spremanju nalaza krvne slike',
       type: 'negative',
       position: 'top',
-      timeout: 5000
+      timeout: 5000,
     })
   } finally {
     // Isključivanje oznake spremanja bez obzira na ishod
@@ -598,7 +570,7 @@ onMounted(async () => {
     Notify.create({
       message: 'ID klijenta nije valjan',
       type: 'negative',
-      position: 'top'
+      position: 'top',
     })
 
     // Povratak na prethodnu stranicu
@@ -611,7 +583,6 @@ onMounted(async () => {
   // Učitavanje parametara krvne slike
   await loadParameters()
 }) // onMounted zagrada
-
 </script>
 
 <style scoped>
@@ -643,21 +614,20 @@ onMounted(async () => {
 
 /* Naslov ekrana */
 .page-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 21px;
   font-weight: 600;
   text-align: center;
   display: flex;
   flex-direction: column;
   justify-content: center;
-
 }
 
 /* Gumb za zatvaranje ekrana */
 .close-button {
   position: absolute;
   right: 12px;
-  color: #BDC4D4;
+  color: #bdc4d4;
   padding: 0;
   min-width: 0;
 }
@@ -694,7 +664,7 @@ onMounted(async () => {
 
 /* Naslov parametara nalaza */
 .parameters-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   font-weight: 800;
   margin: 12px 0;
@@ -727,14 +697,14 @@ onMounted(async () => {
 
 /* Naziv kategorije */
 .category-name {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   font-weight: 700;
 }
 
 /* Ikona otvaranja i zatvaranja kategorije */
 .category-icon {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 22px;
 }
 
@@ -755,7 +725,7 @@ onMounted(async () => {
 
 /* Naziv parametra */
 .parameter-name {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
@@ -782,13 +752,13 @@ onMounted(async () => {
 }
 /* Tekst unesene vrijednosti */
 :deep(.parameter-input .q-field__native) {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-weight: 600;
 }
 
 /* Mjerna jedinica parametra */
 .parameter-unit {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 12px;
   font-weight: 700;
   min-width: 65px;
@@ -815,8 +785,7 @@ onMounted(async () => {
 .save-button {
   width: 100%;
   min-height: 46px;
-  background: #BDC4D4;
+  background: #bdc4d4;
   font-weight: 700;
 }
-
 </style>

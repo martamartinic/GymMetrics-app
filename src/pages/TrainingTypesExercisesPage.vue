@@ -4,48 +4,36 @@
 <template>
   <!-- CIJELI MOBILNI EKRAN -->
   <q-page class="training-types-page">
-
     <!-- EKRAN KOJI DIJELI APP NA HEADER I SCROLL-ABILNU SREDINU -->
     <div class="training-types-content">
-
       <!-- FIXAN HEADER EKRANA -->
       <div class="page-header">
-
         <!-- NASLOV EKRANA -->
-        <div class="page-title">
-          VRSTE TRENINGA I VJEŽBE
-        </div>
-
+        <div class="page-title">VRSTE TRENINGA I VJEŽBE</div>
       </div>
 
       <!-- SREDINA EKRANA KOJA SE SCROLL-A -->
       <div class="page-scroll-area">
-         
         <!-- KONTEJNER ZA ODABIR VRSTE TRENINGA -->
         <div class="training-types-container">
-
-            <!-- RED ZA GUMB DODAJ VRSTU TRENINGA -->
-            <div class="add-training-type-row">
-                <!-- GUMB ZA OTVARANJE EKRANA DODAVANJA VRSTE TRENINGA -->
-                <q-btn
-                unelevated
-                rounded
-                label="DODAJ VRSTU TRENINGA"
-                icon="add"
-                aria-label="Dodaj vrstu treninga"
-                class="add-tType-button"
-                @click="addTrainingType"
-                />
-            </div>
+          <!-- RED ZA GUMB DODAJ VRSTU TRENINGA -->
+          <div class="add-training-type-row">
+            <!-- GUMB ZA OTVARANJE EKRANA DODAVANJA VRSTE TRENINGA -->
+            <q-btn
+              unelevated
+              rounded
+              label="DODAJ VRSTU TRENINGA"
+              icon="add"
+              aria-label="Dodaj vrstu treninga"
+              class="add-tType-button"
+              @click="addTrainingType"
+            />
+          </div>
 
           <!-- RED ZA LABELU I GUMB DODAJ VRSTU TRENINGA -->
           <div class="section-header">
-
             <!-- LABELA VRSTE TRENINGA -->
-            <div class="section-label">
-              VRSTA TRENINGA:
-            </div>
-
+            <div class="section-label">VRSTA TRENINGA:</div>
           </div>
 
           <!-- DROPDOWN ZA ODABIR VRSTE TRENINGA -->
@@ -69,19 +57,14 @@
             aria-label="Odabir vrste treninga"
             class="training-types-menu"
           />
-
         </div>
 
         <!-- KONTEJNER ZA POPIS VJEŽBI -->
         <div class="exercises-container">
-
           <!-- RED ZA LABELU I GUMB DODAJ VJEŽBU -->
           <div class="section-header exercises-header">
-
             <!-- LABELA VJEŽBI -->
-            <div class="section-label">
-              VJEŽBE:
-            </div>
+            <div class="section-label">VJEŽBE:</div>
 
             <!-- GUMB ZA OTVARANJE EKRANA DODAVANJA VJEŽBE -->
             <q-btn
@@ -93,70 +76,45 @@
               class="add-button"
               @click="addExercise"
             />
-
           </div>
 
           <!-- LOADING PRIKAZ TIJEKOM DOHVATA VJEŽBI -->
-          <div
-            v-if="loadingExercises"
-            class="loading-container"
-          >
-            <q-spinner
-              color="primary"
-              size="32px"
-            />
+          <div v-if="loadingExercises" class="loading-container">
+            <q-spinner color="primary" size="32px" />
           </div>
 
           <!-- PORUKA AKO NIJE ODABRANA VRSTA TRENINGA -->
-          <div
-            v-else-if="!selectedTrainingType"
-            class="exercises-empty"
-          >
+          <div v-else-if="!selectedTrainingType" class="exercises-empty">
             Odaberite vrstu treninga za prikaz pripadajućih vježbi
           </div>
 
           <!-- PORUKA AKO ODABRANA VRSTA TRENINGA NEMA VJEŽBI -->
-          <div
-            v-else-if="exercises.length === 0"
-            class="exercises-empty"
-          >
+          <div v-else-if="exercises.length === 0" class="exercises-empty">
             Za odabranu vrstu treninga nema dostupnih vježbi
           </div>
 
           <!-- GRUPIRANI POPIS VJEŽBI -->
-          <div
-            v-else
-            class="exercise-groups"
-          >
-
+          <div v-else class="exercise-groups">
             <!-- PRIKAZ POJEDINAČNE MIŠIĆNE SKUPINE -->
-            <div
-              v-for="group in groupedExercises"
-              :key="group.name"
-              class="muscle-group"
-            >
+            <div v-for="group in groupedExercises" :key="group.name" class="muscle-group">
+              <!-- NASLOV MIŠIĆNE SKUPINE S GUMBOM ZA EXPAND/COLLAPSE -->
+              <div class="muscle-group-header" @click="toggleMuscleGroup(group.name)">
+                <!-- NASLOV MIŠIĆNE SKUPINE -->
+                <span class="muscle-group-title">
+                  {{ group.name }}
+                </span>
 
-               <!-- NASLOV MIŠIĆNE SKUPINE S GUMBOM ZA EXPAND/COLLAPSE -->
-              <div
-                class="muscle-group-header"
-                @click="toggleMuscleGroup(group.name)"
-              >
-
-              <!-- NASLOV MIŠIĆNE SKUPINE -->
-              <span class="muscle-group-title">
-                {{ group.name }}
-              </span>
-              
-              <!-- IKONA KOJA PRIKAZUJE STANJE MIŠIĆNE SKUPINE -->
-              <q-icon
-                :name="expandedMuscleGroups.includes(group.name)
-                ? 'keyboard_arrow_up'
-                : 'keyboard_arrow_down'"
-                size="24px"
-                class="muscle-group-toggle-icon"
-               />
-
-            </div>
+                <!-- IKONA KOJA PRIKAZUJE STANJE MIŠIĆNE SKUPINE -->
+                <q-icon
+                  :name="
+                    expandedMuscleGroups.includes(group.name)
+                      ? 'keyboard_arrow_up'
+                      : 'keyboard_arrow_down'
+                  "
+                  size="24px"
+                  class="muscle-group-toggle-icon"
+                />
+              </div>
 
               <!-- POPIS VJEŽBI ZA TRENUTNU MIŠIĆNU SKUPINU -->
               <q-list
@@ -164,26 +122,19 @@
                 separator
                 class="muscle-group-list"
               >
-
                 <!-- POJEDINAČNA VJEŽBA -->
                 <q-item
                   v-for="exercise in group.exercises"
                   :key="exercise.id"
                   class="exercise-item"
                 >
-
                   <!-- IKONA VJEŽBE -->
                   <q-item-section avatar>
-                    <q-icon
-                      name="fitness_center"
-                      color="primary"
-                      size="sm"
-                    />
+                    <q-icon name="fitness_center" color="primary" size="sm" />
                   </q-item-section>
 
                   <!-- NAZIV VJEŽBE I INFORMACIJE -->
                   <q-item-section>
-
                     <!-- NAZIV VJEŽBE -->
                     <q-item-label class="exercise-name">
                       {{ exercise.name }}
@@ -197,27 +148,23 @@
                     >
                       Default vježba
                     </q-item-label>
-
                   </q-item-section>
                 </q-item>
               </q-list>
-
             </div>
           </div>
         </div>
       </div>
     </div>
   </q-page>
-
 </template>
 
 <script setup>
-
 // UVOZ REAKTIVNIH FUNKCIJA IZ VUE-A
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
-const router = useRouter()  // Inicijalizacija routera
+const router = useRouter() // Inicijalizacija routera
 const route = useRoute() // Dohvaća podatke trenutne rute
 
 import { Notify } from 'quasar'
@@ -240,14 +187,13 @@ const loadingExercises = ref(false) // LOADING STANJE DOHVATA VJEŽBI
 // NAZIV ODABRANE VRSTE TRENINGA
 // COMPUTED PRONALAZI NAZIV VRSTE TRENINGA NA TEMELJU ODABRANOG ID-A
 const selectedTrainingTypeName = computed(() => {
-
   // PRONALAZAK VRSTE TRENINGA S ID-EM KOJI JE TRENUTNO ODABRAN
-  const selected = trainingTypes.value.find(
-    type => type.id === selectedTrainingType.value
-  )
+  const selected = trainingTypes.value.find((type) => type.id === selectedTrainingType.value)
 
   // AKO ODABRANA VRSTA TRENINGA NIJE PRONAĐENA, VRAĆA SE PRAZAN TEKST
-  if (!selected) { return '' }
+  if (!selected) {
+    return ''
+  }
 
   // NAZIV ODABRANE VRSTE TRENINGA PRETVARA SE U VELIKA SLOVA
   return selected.name.toUpperCase()
@@ -261,18 +207,13 @@ function toggleMuscleGroup(groupName) {
   // AKO JE SKUPINA OTVORENA, UKLANJA SE IZ POPISA OTVORENIH
   if (categoryIsOpen) {
     // ZATVARANJE SAMO ODABRANE MIŠIĆNE SKUPINE
-    expandedMuscleGroups.value = expandedMuscleGroups.value.filter(
-      name => name !== groupName
-    )
+    expandedMuscleGroups.value = expandedMuscleGroups.value.filter((name) => name !== groupName)
     // PREKID FUNKCIJE NAKON ZATVARANJA SKUPINE
     return
   } //if zagrada
 
   // OTVARANJE ODABRANE SKUPINE BEZ ZATVARANJA OSTALIH
-  expandedMuscleGroups.value = [
-    ...expandedMuscleGroups.value,
-    groupName
-  ]
+  expandedMuscleGroups.value = [...expandedMuscleGroups.value, groupName]
 } //toggleMuscleGroup zagrada
 
 // GRUPIRANJE VJEŽBI PO MIŠIĆNOJ SKUPINI
@@ -281,7 +222,7 @@ const groupedExercises = computed(() => {
   // DEFINIRANJE OBJEKTA U KOJI SE SPREMAJU GRUPE VJEŽBI
   const groups = {}
   // PROLAZAK KROZ SVE DOHVAĆENE VJEŽBE
-  exercises.value.forEach(exercise => {
+  exercises.value.forEach((exercise) => {
     // DOHVAT NAZIVA MIŠIĆNE SKUPINE ILI ZAMJENSKI NAZIV AKO NIJE DEFINIRANA
     const groupName = exercise.muscleGroup || 'Ostale vježbe'
 
@@ -295,15 +236,17 @@ const groupedExercises = computed(() => {
   }) //exercises.value.forEach zagrada
 
   // PRETVARANJE OBJEKTA GRUPA U NIZ RADI VUE PRIKAZA
-  return Object.entries(groups)
+  return (
+    Object.entries(groups)
 
-    // SVAKA GRUPA DOBIVA NAZIV I NIZ PRIPADAJUĆIH VJEŽBI
-    .map(([name, exercises]) => ({
-      name,
-      exercises
-    }))
-    // SORTIRANJE MIŠIĆNIH SKUPINA ABECEDNO PO NAZIVU
-    .sort((a, b) => a.name.localeCompare(b.name, 'hr'))
+      // SVAKA GRUPA DOBIVA NAZIV I NIZ PRIPADAJUĆIH VJEŽBI
+      .map(([name, exercises]) => ({
+        name,
+        exercises,
+      }))
+      // SORTIRANJE MIŠIĆNIH SKUPINA ABECEDNO PO NAZIVU
+      .sort((a, b) => a.name.localeCompare(b.name, 'hr'))
+  )
 }) //groupedExercises zagrada
 
 // FUNKCIJA ZA DOHVAT VRSTA TRENINGA IZ BAZE
@@ -321,15 +264,15 @@ async function loadTrainingTypes() {
 
     // Provjerava postoji li proslijeđeni ID među dohvaćenim vrstama
     const requestedTrainingType = trainingTypes.value.find(
-        trainingType => trainingType.id === requestedTrainingTypeId
+      (trainingType) => trainingType.id === requestedTrainingTypeId,
     )
 
     // Odabire upravo dodanu vrstu ako postoji
     if (requestedTrainingType) {
-        selectedTrainingType.value = requestedTrainingType.id
+      selectedTrainingType.value = requestedTrainingType.id
     } else {
-        // Inače odabire prvu vrstu treninga s popisa
-        selectedTrainingType.value = trainingTypes.value[0]?.id ?? null
+      // Inače odabire prvu vrstu treninga s popisa
+      selectedTrainingType.value = trainingTypes.value[0]?.id ?? null
     } //else zagrada
   } catch (error) {
     // ISPIS GREŠKE U KONZOLI
@@ -339,7 +282,7 @@ async function loadTrainingTypes() {
     Notify.create({
       message: 'Greška pri dohvaćanju vrsta treninga',
       type: 'negative',
-      position: 'top'
+      position: 'top',
     })
   } finally {
     // ISKLJUČIVANJE LOADING STANJA NAKON DOHVATA
@@ -349,14 +292,16 @@ async function loadTrainingTypes() {
 
 // FUNKCIJA ZA DOHVAT VJEŽBI ZA ODABRANU VRSTU TRENINGA // FUNKCIJA DOHVAĆA VJEŽBE PREKO ID-A ODABRANE VRSTE TRENINGA
 async function loadExercises(trainingTypeId) {
-    // ZATVARANJE SVIH MIŠIĆNIH SKUPINA PRI PROMJENI VRSTE TRENINGA
+  // ZATVARANJE SVIH MIŠIĆNIH SKUPINA PRI PROMJENI VRSTE TRENINGA
   expandedMuscleGroups.value = []
 
   // PRAŽNJENJE TRENUTNOG POPISA PRIJE DOHVATA NOVIH VJEŽBI
   exercises.value = []
 
   // AKO ID VRSTE TRENINGA NIJE ODABRAN, PREKIDA SE DOHVAT
-  if (!trainingTypeId) { return }
+  if (!trainingTypeId) {
+    return
+  }
 
   // UKLJUČIVANJE LOADING STANJA POPISA VJEŽBI
   loadingExercises.value = true
@@ -364,9 +309,7 @@ async function loadExercises(trainingTypeId) {
   // TRY ZA HVATANJE MOGUĆIH GREŠAKA
   try {
     // DOHVAT VJEŽBI ZA ODABRANU VRSTU TRENINGA PREKO EXERCISE SERVISA
-    exercises.value = await exerciseService.getExercisesForTrainingType(
-      trainingTypeId
-    )
+    exercises.value = await exerciseService.getExercisesForTrainingType(trainingTypeId)
   } catch (error) {
     console.error('Greška pri učitavanju vježbi:', error)
 
@@ -376,7 +319,7 @@ async function loadExercises(trainingTypeId) {
     Notify.create({
       message: 'Greška pri učitavanju vježbi',
       type: 'negative',
-      position: 'top'
+      position: 'top',
     })
   } finally {
     // ISKLJUČIVANJE LOADING STANJA NAKON DOHVATA
@@ -392,14 +335,14 @@ watch(selectedTrainingType, async (newTrainingTypeId) => {
 
 // FUNKCIJA ZA OTVORANJE EKRANA DODAVANJA VRSTE TRENINGA
 function addTrainingType() {
-// Navigacija na zaseban ekran za unos
-    router.push('/dashboard/vrste-treninga/newTrainingType')
+  // Navigacija na zaseban ekran za unos
+  router.push('/dashboard/vrste-treninga/newTrainingType')
 }
 
 // FUNKCIJA ZA  OTVORANJE EKRANA DODAVANJA VJEŽBE
 function addExercise() {
-    // Otvaranje ekrana za dodavanje nove vježbe
-    router.push('/dashboard/vrste-treninga/newExercise')
+  // Otvaranje ekrana za dodavanje nove vježbe
+  router.push('/dashboard/vrste-treninga/newExercise')
 }
 
 // POČETNO UČITAVANJE EKRANA // NAKON OTVARANJA EKRANA DOHVAĆAJU SE VRSTE TRENINGA
@@ -407,11 +350,9 @@ onMounted(async () => {
   // DOHVAT VRSTA TRENINGA
   await loadTrainingTypes()
 })
-
 </script>
 
 <style scoped>
-
 /* CIJELI EKRAN */
 .training-types-page {
   height: 100%;
@@ -440,7 +381,7 @@ onMounted(async () => {
 
 /* NASLOV EKRANA */
 .page-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 18px;
   font-weight: 600;
   text-align: center;
@@ -475,7 +416,7 @@ onMounted(async () => {
 
 /* LABELA VRSTE TRENINGA I VJEŽBI */
 .section-label {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   font-weight: 800;
   flex-shrink: 0;
@@ -487,30 +428,30 @@ onMounted(async () => {
   margin-top: 4px;
   margin-bottom: 12px;
 }
-.add-tType-button {        /* GUMB ZA DODAVANJE VRSTE TRENINGA */
-  background: #BDC4D4;
-  color: #0F1A2B;
+.add-tType-button {
+  /* GUMB ZA DODAVANJE VRSTE TRENINGA */
+  background: #bdc4d4;
+  color: #0f1a2b;
   font-weight: 600;
-
 }
 /* GUMB ZA DODAVANJE VJEŽBE */
 .add-button {
-  background: #BDC4D4;
-  color: #0F1A2B;
+  background: #bdc4d4;
+  color: #0f1a2b;
   font-size: 12px;
   font-weight: 600;
 }
 
 /* DROPDOWN VRSTE TRENINGA */
 .training-types-menu {
-  background: #1C2E4A;
-  color: #BDC4D4;
+  background: #1c2e4a;
+  color: #bdc4d4;
   width: 100%;
 }
 
 /* VIZUAL DROPDOWN GUMBA */
 :deep(.training-types-menu .q-field__control) {
-  background: #A8B9CC;
+  background: #a8b9cc;
   border-radius: 12px;
   border: none;
   min-height: 42px;
@@ -518,26 +459,26 @@ onMounted(async () => {
 
 /* TEKST ODABRANE VRSTE TRENINGA */
 :deep(.training-types-menu .q-field__native) {
-  color: #1C2E4A;
+  color: #1c2e4a;
   font-weight: 600;
   justify-content: center;
 }
 
 /* STRELICA DROPDOWN MENIJA */
 :deep(.training-types-menu .q-field__append) {
-  color: #1C2E4A;
+  color: #1c2e4a;
   margin-right: 6px;
 }
 
 /* OPCIJE OTVORENOG DROPDOWN MENIJA */
 :deep(.training-types-popup .q-item) {
-  color: #BDC4D4;
+  color: #bdc4d4;
 }
 
 /* HOVER I OZNAČENA OPCIJA DROPDOWN MENIJA */
 :deep(.training-types-popup .q-item:hover) {
-  background: #52677D;
-  color: #FFFFFF;
+  background: #52677d;
+  color: #ffffff;
 }
 
 /* KONTEJNER VJEŽBI */
@@ -563,7 +504,7 @@ onMounted(async () => {
 
 /* PORUKA PRAZNOG POPISA */
 .exercises-empty {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   line-height: 1.5;
   padding: 12px 4px;
@@ -585,8 +526,8 @@ onMounted(async () => {
 
 /* NASLOV MIŠIĆNE SKUPINE */
 .muscle-group-header {
-  color: #A8B9CC;
-  background: #263B59;
+  color: #a8b9cc;
+  background: #263b59;
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 14px;
@@ -597,8 +538,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  cursor: pointer;   /* POKAZUJE DA JE NASLOV MOGUĆE KLIKNUTI */
-  user-select: none;  /* SPRJEČAVA OZNAČAVANJE TEKSTA PRI UČESTALOM KLIKANJU */
+  cursor: pointer; /* POKAZUJE DA JE NASLOV MOGUĆE KLIKNUTI */
+  user-select: none; /* SPRJEČAVA OZNAČAVANJE TEKSTA PRI UČESTALOM KLIKANJU */
 }
 /* NAZIV MIŠIĆNE SKUPINE */
 .muscle-group-title {
@@ -606,7 +547,7 @@ onMounted(async () => {
 }
 /* IKONA ZA OTVARANJE I ZATVARANJE MIŠIĆNE SKUPINE */
 .muscle-group-toggle-icon {
-  color: #BDC4D4;
+  color: #bdc4d4;
   flex-shrink: 0;
 }
 
@@ -623,7 +564,7 @@ onMounted(async () => {
 
 /* NAZIV VJEŽBE */
 .exercise-name {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   white-space: normal;
   line-height: 1.4;
@@ -631,13 +572,12 @@ onMounted(async () => {
 
 /* OZNAKA DEFAULT VJEŽBE */
 .default-exercise-label {
-  color: #8198B3;
+  color: #8198b3;
   font-size: 11px;
 }
 
 /* PRILAGODBA ZA USKE MOBILNE EKRANE */
 @media (max-width: 360px) {
-
   /* SMANJENJE RAZMAKA UNUTAR KONTEJNERA */
   .page-scroll-area {
     padding-left: 10px;
@@ -654,7 +594,5 @@ onMounted(async () => {
   .section-label {
     font-size: 14px;
   }
-
 }
-
 </style>

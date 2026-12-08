@@ -2,8 +2,7 @@
 
 <template>
   <!-- GLAVNI KONTEJNER GRAFIKONA -->
-  <div ref="chartRoot" class="rating-chart" >
-
+  <div ref="chartRoot" class="rating-chart">
     <!-- FIKSNI LIJEVI DIO GRAFIKONA SA Y OSI -->
     <div class="rating-chart-y-axis">
       <!-- CANVAS FIKSNE Y OSI -->
@@ -11,24 +10,20 @@
     </div>
 
     <!-- HORIZONTALNO SCROLLABILNI SREDIŠNJI DIO -->
-    <div ref="chartScrollContainer" class="rating-chart-scroll" >
+    <div ref="chartScrollContainer" class="rating-chart-scroll">
       <!-- KONTEJNER KOJI ZADRŽAVA STVARNU ŠIRINU GRAFIKONA KOJA MOŽE BITI VEĆA OD EKRANA -->
-      <div class="rating-chart-scroll-content" :style="{   width: `${chartPixelWidth}px` }" >
+      <div class="rating-chart-scroll-content" :style="{ width: `${chartPixelWidth}px` }">
         <!-- GLAVNI CANVAS GRAFIKONA -->
-        <canvas ref="chartCanvas" :width="chartPixelWidth" :height="chartHeight" > </canvas>
+        <canvas ref="chartCanvas" :width="chartPixelWidth" :height="chartHeight"> </canvas>
       </div>
-
     </div>
-    <!-- FIKSNI DESNI PRAZNI PROSTOR KOJI SE NE POMIČE SA GRAFIKONOM --> 
+    <!-- FIKSNI DESNI PRAZNI PROSTOR KOJI SE NE POMIČE SA GRAFIKONOM -->
     <div class="rating-chart-right-space" aria-hidden="true"></div>
-    
-</div>
-
+  </div>
 </template>
 
 <script setup>
-
-import { nextTick, onBeforeUnmount, onMounted,  ref,  watch} from 'vue' // Uvoz Vue funkcija potrebnih za rad s canvas elementima i praćenje promjena
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue' // Uvoz Vue funkcija potrebnih za rad s canvas elementima i praćenje promjena
 import Chart from 'chart.js/auto' // Uvoz Chart.js biblioteke
 
 // Podaci koje komponenta prima od roditeljskog ekrana
@@ -36,7 +31,7 @@ const props = defineProps({
   // Popis ocjena treninga
   data: { type: Array, default: () => [] },
   // Trenutno odabrano vremensko razdoblje
-  period: {type: String, default: '1m' }
+  period: { type: String, default: '1m' },
 }) //defineProps zagrada
 
 // REFERENCA NA GLAVNI KONTEJNER GRAFIKONA
@@ -61,19 +56,19 @@ const pendingVisibleUpdate = ref(false) // Oznaka čeka li promjena podataka da 
 let pendingChartData = null // Podaci koji čekaju prikaz nakon što graf ponovno postane vidljiv
 
 // POSTAVKE DIMENZIJA
-const minimumChartWidth = 320  // Minimalna širina grafikona kada nema dovoljno podataka za horizontalni scroll
-const pointSpacing = 20   // Prostor koji jedna točka dobiva na horizontalnoj osi (pr. 30  * 4 točkr = 120px prostora)
-const chartHeight = 270   // ukupna visina grafikona
-const chartTopSpace = 20  //visina gornjeg prostora iznad grafa
+const minimumChartWidth = 320 // Minimalna širina grafikona kada nema dovoljno podataka za horizontalni scroll
+const pointSpacing = 20 // Prostor koji jedna točka dobiva na horizontalnoj osi (pr. 30  * 4 točkr = 120px prostora)
+const chartHeight = 270 // ukupna visina grafikona
+const chartTopSpace = 20 //visina gornjeg prostora iznad grafa
 const chartBottomSpace = 38 //visina donjeg prostora ispod x osi
 const edgeSpace = 18
 const monthPointGap = 17
 const monthGroupSpacing = 76
 
 // TRAJANJE ANIMACIJA
-const initialLineAnimationDuration = 500   // Trajanje početnog crtanja linije i točaka
-const initialFillAnimationDuration = 450  // Trajanje druge faze početne animacije ispune
-const updateAnimationDuration = 400    // Trajanje animacije promjene podataka
+const initialLineAnimationDuration = 500 // Trajanje početnog crtanja linije i točaka
+const initialFillAnimationDuration = 450 // Trajanje druge faze početne animacije ispune
+const updateAnimationDuration = 400 // Trajanje animacije promjene podataka
 
 // TRENUTNA ŠIRINA GRAFIKONA
 // Širina grafikona kao broj potreban canvas elementu
@@ -81,40 +76,41 @@ const chartPixelWidth = ref(minimumChartWidth)
 
 // FUNKCIJA ZA PRETVARANJE PODATAKA IZ PROPSA U CHART.JS FORMAT
 function getChartData() {
-// priprema podataka i pretvaranje ocjene u brojeve
-    const trainings = props.data
-    .map(training => ({
+  // priprema podataka i pretvaranje ocjene u brojeve
+  const trainings = props.data
+    .map((training) => ({
       date: training.date,
-      y: Number(training.rating)
+      y: Number(training.rating),
     }))
-    .filter(training =>
-      training.date &&
-      Number.isFinite(training.y) &&
-      !Number.isNaN(
-        new Date(`${training.date}T00:00:00`).getTime()
-      )
+    .filter(
+      (training) =>
+        training.date &&
+        Number.isFinite(training.y) &&
+        !Number.isNaN(new Date(`${training.date}T00:00:00`).getTime()),
     )
     .sort((a, b) => a.date.localeCompare(b.date)) //kronološki redoslijed treninga
 
-  if (!trainings.length) return []  //ako nema treninga ne prikazuju se ni točke
+  if (!trainings.length) return [] //ako nema treninga ne prikazuju se ni točke
 
-  // Filter 1 MJ 
+  // Filter 1 MJ
   if (props.period === '1m') {
     const oneMonthPointSpacing = 48 //veći razmak između datuma da se oznake ne preklapaju
     return trainings.map((training, index) => ({
       ...training,
-      plotX: edgeSpace + index * oneMonthPointSpacing
+      plotX: edgeSpace + index * oneMonthPointSpacing,
     })) //return zagrada
   } //if zagrada
 
   // Ostali filteri grupiraju treninge prema mjesecu i godini
   const groups = new Map()
 
-  trainings.forEach(training => {
+  trainings.forEach((training) => {
     const date = new Date(`${training.date}T00:00:00`)
     const key = `${date.getFullYear()}-${date.getMonth()}`
 
-    if (!groups.has(key)) { groups.set(key, []) }
+    if (!groups.has(key)) {
+      groups.set(key, [])
+    }
 
     groups.get(key).push(training)
   }) //trainings.forEach zagrada
@@ -122,22 +118,21 @@ function getChartData() {
   let cursor = edgeSpace
   const result = []
 
-  groups.forEach(group => {
-    const groupWidth = Math.max(0, group.length - 1 ) * monthPointGap
+  groups.forEach((group) => {
+    const groupWidth = Math.max(0, group.length - 1) * monthPointGap
 
     group.forEach((training, index) => {
       result.push({
         ...training,
-        plotX: cursor + index * monthPointGap
+        plotX: cursor + index * monthPointGap,
       }) //result.push zagrada
     }) //group.forEach zagrada
 
-    // razmak između grupa mjeseci 
-    cursor += Math.max( monthGroupSpacing, groupWidth + monthPointGap + 24 )
+    // razmak između grupa mjeseci
+    cursor += Math.max(monthGroupSpacing, groupWidth + monthPointGap + 24)
   }) //groups.forEach zagrada
 
   return result
-  
 } //getChartData zagrada
 
 // FUNKCIJA ZA FORMATIRANJE DATUMA ZA TOOLTIP
@@ -146,7 +141,7 @@ function formatTooltipDate(dateValue) {
   const date = new Date(`${dateValue}T00:00:00`)
 
   // Provjera je li datum valjan
-  if(Number.isNaN(date.getTime())) {
+  if (Number.isNaN(date.getTime())) {
     return ''
   } //if zagrada
 
@@ -154,57 +149,74 @@ function formatTooltipDate(dateValue) {
   return new Intl.DateTimeFormat('hr-HR', {
     day: '2-digit',
     month: '2-digit',
-    year: 'numeric'
+    year: 'numeric',
   }).format(date)
-
 } //formatTooltipDate zagrada
 
 // FUNKCIJA ZA FORMATIRANJE KRATKOG DATUMA
 function formatAxisDate(dateValue) {
-  const date = new Date(`${dateValue}T00:00:00`)   // Pretvaranje datuma iz baze u Date objekt
-  if(Number.isNaN(date.getTime())) { return '' }  // Provjera je li datum valjan
+  const date = new Date(`${dateValue}T00:00:00`) // Pretvaranje datuma iz baze u Date objekt
+  if (Number.isNaN(date.getTime())) {
+    return ''
+  } // Provjera je li datum valjan
 
-  const day = String(date.getDate()).padStart(2, '0')         // Dohvat dana
-  const month = String(date.getMonth() + 1).padStart(2, '0')  // Dohvat mjeseca
-  return `${day}.${month}`    // Vraćanje datuma u obliku DD.MM
-
+  const day = String(date.getDate()).padStart(2, '0') // Dohvat dana
+  const month = String(date.getMonth() + 1).padStart(2, '0') // Dohvat mjeseca
+  return `${day}.${month}` // Vraćanje datuma u obliku DD.MM
 } //formatAxisDate zagrada
 
 //Nazivi mjeseci za oznake x osi
-const monthLabels = ['SIJ', 'VELJ', 'OŽU', 'TRA', 'SVI', 'LIP', 'SRP', 'KOL', 'RUJ', 'LIS', 'STU', 'PRO' ]
+const monthLabels = [
+  'SIJ',
+  'VELJ',
+  'OŽU',
+  'TRA',
+  'SVI',
+  'LIP',
+  'SRP',
+  'KOL',
+  'RUJ',
+  'LIS',
+  'STU',
+  'PRO',
+]
 
 //FUNKCIJA DOHVATA OZNAKA MJESECA I GODINE IZ DATUMA
-function getMonthGroupKey(dateValue){
-  const date = new Date(`${dateValue}T00:00:00`) //pretvaranje datuma u Date objekt 
-  if(Number.isNaN(date.getTime())) { return null }   // Provjera valjanosti datuma
-  return `${date.getFullYear()}-${date.getMonth()}`   // Jedinstveni ključ mjeseca i godine
+function getMonthGroupKey(dateValue) {
+  const date = new Date(`${dateValue}T00:00:00`) //pretvaranje datuma u Date objekt
+  if (Number.isNaN(date.getTime())) {
+    return null
+  } // Provjera valjanosti datuma
+  return `${date.getFullYear()}-${date.getMonth()}` // Jedinstveni ključ mjeseca i godine
 } // getMonthGroupKey zagrada
 
 //FUNKCIJA ZA DOHVAT TEKSTUALNE OZNAKE MJESECA I GODINE
 function formatMonthGroupLabel(dateValue, showYear = true) {
-  const date = new Date(`${dateValue}T00:00:00`)   // Pretvaranje datuma u Date objekt
-  if(Number.isNaN(date.getTime())) { return '' }   // Provjera valjanosti datuma
-  const month = monthLabels[date.getMonth()]  // Dohvat naziva mjeseca
-  const year = date.getFullYear()   // Dohvat godine
-  if(!showYear) { return month }  // Povrat mjeseca bez godine kada godina nije potrebna
+  const date = new Date(`${dateValue}T00:00:00`) // Pretvaranje datuma u Date objekt
+  if (Number.isNaN(date.getTime())) {
+    return ''
+  } // Provjera valjanosti datuma
+  const month = monthLabels[date.getMonth()] // Dohvat naziva mjeseca
+  const year = date.getFullYear() // Dohvat godine
+  if (!showYear) {
+    return month
+  } // Povrat mjeseca bez godine kada godina nije potrebna
   return `${month}\n${year}` // Prikaz mjeseca i godine u dva retka
 } //formatMonthGroupLabel zagrada
 
 //FUNKCIJA ZA IZRADU JEDNE OZNAKE ZA SVAKI MJESEC
-function getGroupedAxisLabels(data){
+function getGroupedAxisLabels(data) {
   // Skup svih godina prisutnih u prikazanim podacima
   const years = new Set(
     data
-      .map(item => {
+      .map((item) => {
         // Datum se sada nalazi u polju date, a ne x
         const date = new Date(`${item.date}T00:00:00`)
 
         // Neispravni datumi ne ulaze u skup godina
-        return Number.isNaN(date.getTime())
-          ? null
-          : date.getFullYear()
+        return Number.isNaN(date.getTime()) ? null : date.getFullYear()
       }) //.map zagrada
-      .filter(year => year !== null)
+      .filter((year) => year !== null),
   ) //const years zagrada
 
   // Godina se prikazuje samo ako podaci obuhvaćaju više godina
@@ -214,51 +226,57 @@ function getGroupedAxisLabels(data){
   // Skup već obrađenih mjeseci i godina
   const displayedGroups = new Set()
   // Prolazak kroz sve točke kronološkim redom
-  data.forEach(item => {
+  data.forEach((item) => {
     // Dohvat ključa mjeseca i godine iz datuma treninga
     const groupKey = getMonthGroupKey(item.date)
     // Preskakanje neispravnog datuma
-    if (!groupKey) { return }
+    if (!groupKey) {
+      return
+    }
     // Za isti mjesec i godinu crtamo samo jednu oznaku
-    if (displayedGroups.has(groupKey)) { return }
+    if (displayedGroups.has(groupKey)) {
+      return
+    }
     // Pamćenje već obrađenog mjeseca
     displayedGroups.add(groupKey)
     // Spremanje oznake i pozicije prve točke mjeseca
     labels.push({
       label: formatMonthGroupLabel(item.date, showYear),
       plotX: item.plotX,
-      groupKey
+      groupKey,
     }) //labels.push zagrada
-
   }) // data.forEach zagrada
 
   // Povrat oznaka mjeseci
   return labels
-
 } //getGroupedAxisLabels zagrada
 
 // FUNKCIJA ZA IZRAČUN ŠIRINE GRAFIKONA
 function calculateChartWidth(data) {
-    //provjera je li ulazni parametar niz podataka
-    const chartData = Array.isArray(data) ? data : [] 
-    // Dohvat širine vidljivog prostora za grafikon 
-    const visibleWidth = Math.max( minimumChartWidth, chartScrollContainer.value?.clientWidth || minimumChartWidth ) 
-    // položaj zadnje točke //Pronalazak najveće horizontalne pozicije svih točaka 
-    const lastPoint = chartData.length > 0 ? Math.max(...chartData.map(item => item.plotX)) : edgeSpace 
-   //dodatni prostor iza zadnje točke - kod filtra 1MJ koristi se veći razmak jer su točke udaljenije, ostali filtri dodano 40px da bi zadnja točka bila cijela
-   const trailingSpace = props.period === '1m' ? 48 : 40 ///edgeSpace
-    // Dodavanje praznog prostora iza posljednje točke 
-    const calculatedWidth = lastPoint + trailingSpace //edgeSpace 
-    // Odabir širine koja odgovara vidljivom prostoru i podacima 
-    chartPixelWidth.value = Math.max( visibleWidth, calculatedWidth ) 
-    // Vraćanje izračunate širine grafikona 
-    return chartPixelWidth.value 
+  //provjera je li ulazni parametar niz podataka
+  const chartData = Array.isArray(data) ? data : []
+  // Dohvat širine vidljivog prostora za grafikon
+  const visibleWidth = Math.max(
+    minimumChartWidth,
+    chartScrollContainer.value?.clientWidth || minimumChartWidth,
+  )
+  // položaj zadnje točke //Pronalazak najveće horizontalne pozicije svih točaka
+  const lastPoint =
+    chartData.length > 0 ? Math.max(...chartData.map((item) => item.plotX)) : edgeSpace
+  //dodatni prostor iza zadnje točke - kod filtra 1MJ koristi se veći razmak jer su točke udaljenije, ostali filtri dodano 40px da bi zadnja točka bila cijela
+  const trailingSpace = props.period === '1m' ? 48 : 40 ///edgeSpace
+  // Dodavanje praznog prostora iza posljednje točke
+  const calculatedWidth = lastPoint + trailingSpace //edgeSpace
+  // Odabir širine koja odgovara vidljivom prostoru i podacima
+  chartPixelWidth.value = Math.max(visibleWidth, calculatedWidth)
+  // Vraćanje izračunate širine grafikona
+  return chartPixelWidth.value
 } //calculateChartWidth zagrada
 
 // FUNKCIJA ZA UNIŠTAVANJE GLAVNOG GRAFIKONA
 function destroyChart() {
   // Provjera postoji li glavni grafikon
-  if(chartInstance) {
+  if (chartInstance) {
     // Oslobađanje Chart.js resursa
     chartInstance.destroy()
     // Uklanjanje reference
@@ -269,7 +287,7 @@ function destroyChart() {
 // FUNKCIJA ZA UNIŠTAVANJE Y OSI
 function destroyYAxisChart() {
   // Provjera postoji li grafikon Y osi
-  if(yAxisChartInstance) {
+  if (yAxisChartInstance) {
     // Oslobađanje Chart.js resursa
     yAxisChartInstance.destroy()
     // Uklanjanje reference
@@ -287,13 +305,15 @@ function destroyCharts() {
 
 // FUNKCIJA ZA POMAK NA GRAFA NA POČETNI LIJEVI POLOŽAJ
 function scrollChartToStart() {
-  if(!chartScrollContainer.value) {return}  // Provjera postoji li scrollabilni kontejner
+  if (!chartScrollContainer.value) {
+    return
+  } // Provjera postoji li scrollabilni kontejner
   //chartScrollContainer.value.scrollLeft = chartScrollContainer.value.scrollWidth  // Pomicanje na krajnji desni dio grafikona
   chartScrollContainer.value.scrollLeft = 0
 } //scrollChartToLatest zagrada
 
 // PLUGIN ZA KOSO ISCRTAVANJE X OZNAKA
-const xAxisLabelsPlugin = {  
+const xAxisLabelsPlugin = {
   // Jedinstveni naziv plugina
   id: 'xAxisLabels',
   // Iscrtavanje oznaka nakon crtanja grafikona
@@ -301,25 +321,28 @@ const xAxisLabelsPlugin = {
     // Dohvat linearne X skale
     const xScale = chart.scales.x
     // Prekid ako X skala ne postoji
-    if (!xScale) { return }
+    if (!xScale) {
+      return
+    }
     // Dohvat konteksta canvasa
     const ctx = chart.ctx
     // Dohvat stvarnih podataka prvog skupa
     const data = chart.data.datasets?.[0]?.data || []
     // Priprema oznaka ovisno o odabranom razdoblju
-    const labels = props.period === '1m'
-      // Za 1 mjesec prikazujemo datum svakog treninga
-      ? data.map(item => ({
-          label: formatAxisDate(item.date),
-          plotX: item.x
-        })) //data.map zagrada
-      // Za dulja razdoblja prikazujemo jednu oznaku po mjesecu
-      : getGroupedAxisLabels(
-          data.map(item => ({
-            date: item.date,
-            plotX: item.x
+    const labels =
+      props.period === '1m'
+        ? // Za 1 mjesec prikazujemo datum svakog treninga
+          data.map((item) => ({
+            label: formatAxisDate(item.date),
+            plotX: item.x,
           })) //data.map zagrada
-        ) //getGroupedAxisLabels zagrada
+        : // Za dulja razdoblja prikazujemo jednu oznaku po mjesecu
+          getGroupedAxisLabels(
+            data.map((item) => ({
+              date: item.date,
+              plotX: item.x,
+            })), //data.map zagrada
+          ) //getGroupedAxisLabels zagrada
     // Postavljanje boje teksta oznaka
     ctx.fillStyle = '#BDC4D4'
     // Postavljanje fonta oznaka
@@ -330,7 +353,9 @@ const xAxisLabelsPlugin = {
     // Prolazak kroz oznake koje treba nacrtati
     labels.forEach((item) => {
       // Preskakanje praznih oznaka
-      if (!item.label) { return }
+      if (!item.label) {
+        return
+      }
       // Pretvaranje stvarne vrijednosti X u položaj na canvasu
       const x = xScale.getPixelForValue(item.plotX)
       // Oznake se crtaju ispod donje granice X osi
@@ -344,39 +369,45 @@ const xAxisLabelsPlugin = {
       ctx.textBaseline = 'top'
       // Iscrtavanje svakog retka oznake
       labelLines.forEach((line, lineIndex) => {
-        ctx.fillText( line, x, y + lineIndex * 14 )
+        ctx.fillText(line, x, y + lineIndex * 14)
       }) //labelLines.forEach zagrada
       // Vraćanje prethodnog stanja canvasa
       ctx.restore()
     }) // labels.forEach zagrada
-  } // afterDraw zagrada  
+  }, // afterDraw zagrada
 } //xAxisLabelsPlugin zagrada
 
 //PLUGIN ZA Y OS - RUČNO ISCRTAVANJE FIKSNIH Y OZNAKA (OCJENA)
 const yAxisLabelsPlugin = {
-  id: 'yAxisLabels', // Jedinstveni ID plugina 
-  afterDraw(chart) { // Iscrtavanje oznaka nakon grafikona 
-    const yScale = chart.scales.y // Dohvat Y skale 
-    if(!yScale) { return } // Prekid ako skala ne postoji 
-    
-    const ctx = chart.ctx // Dohvat canvasa 
-    ctx.save() // Spremanje stanja canvasa 
-    ctx.fillStyle = '#BDC4D4' // Boja oznaka 
-    ctx.font = '700 12px sans-serif' 
+  id: 'yAxisLabels', // Jedinstveni ID plugina
+  afterDraw(chart) {
+    // Iscrtavanje oznaka nakon grafikona
+    const yScale = chart.scales.y // Dohvat Y skale
+    if (!yScale) {
+      return
+    } // Prekid ako skala ne postoji
+
+    const ctx = chart.ctx // Dohvat canvasa
+    ctx.save() // Spremanje stanja canvasa
+    ctx.fillStyle = '#BDC4D4' // Boja oznaka
+    ctx.font = '700 12px sans-serif'
     ctx.textAlign = 'left' // Poravnanje prema desnoj strani
-    ctx.textBaseline = 'middle' // Vertikalno centriranje oznaka 
-    ;[1, 2, 3, 4, 5].forEach(value => { // Iscrtavanje ocjena 1–5 
-      const y = yScale.getPixelForValue(value) // Vertikalni položaj stvarne ocjene 
-      ctx.fillText(String(value), 0,y) // Početak oznake na lijevom rubu Y canvasa
-    }) // forEach zagrada 
-    ctx.restore() // Vraćanje stanja canvasa 
-  } //afterDraw zagrada
+    ctx.textBaseline = 'middle' // Vertikalno centriranje oznaka
+    ;[1, 2, 3, 4, 5].forEach((value) => {
+      // Iscrtavanje ocjena 1–5
+      const y = yScale.getPixelForValue(value) // Vertikalni položaj stvarne ocjene
+      ctx.fillText(String(value), 0, y) // Početak oznake na lijevom rubu Y canvasa
+    }) // forEach zagrada
+    ctx.restore() // Vraćanje stanja canvasa
+  }, //afterDraw zagrada
 } //yAxisLabelsPlugin zagrada
 
 // FUNKCIJA ZA STVARANJE FIKSNE Y OSI
 function createYAxisChart() {
   // Provjera postoji li canvas Y osi
-  if(!yAxisCanvas.value) { return } //if zagrada
+  if (!yAxisCanvas.value) {
+    return
+  } //if zagrada
   // Ako već postoji Y grafikon, uništava se prije stvaranja novog
   destroyYAxisChart()
   // Stvaranje grafikona koji služi samo za fiksnu Y os
@@ -401,7 +432,7 @@ function createYAxisChart() {
         // Sakrivanje legende
         legend: { display: false },
         // Sakrivanje tooltipsa
-        tooltip: { enabled: false }
+        tooltip: { enabled: false },
       }, //plugins zagrada
       // Prostor mora odgovarati glavnom grafikonu
       layout: {
@@ -409,33 +440,39 @@ function createYAxisChart() {
           top: chartTopSpace, //8,
           right: 0, //2,
           bottom: chartBottomSpace, //0,
-          left: 0
-        } //padding zagrada
+          left: 0,
+        }, //padding zagrada
       }, //layout zagrada
-      scales: {         // Postavke skala
-        x: {display: false },  // X os nije potrebna
-        y: {  // Fiksna Y os
-          min: 0.7,         // Mala rezerva ispod oznake/ocjene 1 kako bi se vidjela cijela točka       
-          max: 5.2,       // Maksimalna vrijednost ostavlja prostor iznad ocjene 5   
-          position: 'left',        // Oznake su na lijevoj strani      
-          ticks: {     // Oznake Y osi           
-            color: '#BDC4D4',   // Boja oznaka        
-            font: {size: 12, weight:  '700' },      // Veličina oznaka
-            align: 'center',  //centriranje oznaka unutar lijevog prostora
+      scales: {
+        // Postavke skala
+        x: { display: false }, // X os nije potrebna
+        y: {
+          // Fiksna Y os
+          min: 0.7, // Mala rezerva ispod oznake/ocjene 1 kako bi se vidjela cijela točka
+          max: 5.2, // Maksimalna vrijednost ostavlja prostor iznad ocjene 5
+          position: 'left', // Oznake su na lijevoj strani
+          ticks: {
+            // Oznake Y osi
+            color: '#BDC4D4', // Boja oznaka
+            font: { size: 12, weight: '700' }, // Veličina oznaka
+            align: 'center', //centriranje oznaka unutar lijevog prostora
             crossAlign: 'center', //centriranje oznaka prema y osi
             //padding: 0, //uklanjanje dodatnog unutarnjeg razmaka
             display: false, //automatski tekst zamijenit će se ručno nacrtanim oznakama radi bolje preglednosti
-            stepSize: 1,  // Razmak između ocjena
-            callback: value => { // Oznaka 5.2 se ne prikazuje
-              if(value < 1 || value > 5) {return ''} //if zagrada  // Sakrivanje vrijednosti iznad 5 i ispod 1
-              return value              // Prikaz stvarne ocjene
-            } //callback zagrada
-          }, //ticks zagrada          
-          grid: {display: false }, // Na Y osi nema mreže       
-          border: {display: false }    // Lijeva os nema vlastiti Chart.js obrub
-        } //y zagrada
-      } //scales zagrada
-    } //options zagrada
+            stepSize: 1, // Razmak između ocjena
+            callback: (value) => {
+              // Oznaka 5.2 se ne prikazuje
+              if (value < 1 || value > 5) {
+                return ''
+              } //if zagrada  // Sakrivanje vrijednosti iznad 5 i ispod 1
+              return value // Prikaz stvarne ocjene
+            }, //callback zagrada
+          }, //ticks zagrada
+          grid: { display: false }, // Na Y osi nema mreže
+          border: { display: false }, // Lijeva os nema vlastiti Chart.js obrub
+        }, //y zagrada
+      }, //scales zagrada
+    }, //options zagrada
   }) //new Chart zagrada
 } //createYAxisChart zagrada
 
@@ -444,7 +481,9 @@ async function createChart(initialAnimation = true) {
   // Čekanje Vue prikaza canvas elemenata
   await nextTick()
   // Provjera postoje li canvas elementi
-  if(!chartCanvas.value || !yAxisCanvas.value) { return } //if zagrada
+  if (!chartCanvas.value || !yAxisCanvas.value) {
+    return
+  } //if zagrada
   // Dohvat podataka koji već sadrže datum, ocjenu i plotX poziciju
   const chartData = getChartData()
   // Ako nema valjanih podataka, uklanjamo postojeće grafikone
@@ -463,12 +502,14 @@ async function createChart(initialAnimation = true) {
   // Čekanje da Vue primijeni novu širinu canvasa
   await nextTick()
   // Ako grafikon već postoji, ne stvaramo novu instancu
-  if (chartInstance) { return } // if zagrada
+  if (chartInstance) {
+    return
+  } // if zagrada
   // Stvaranje fiksne Y osi
   createYAxisChart()
 
-  // Postavi stvarne dimenzije canvasa prije stvaranja Chart.js instance 
-  chartCanvas.value.width = chartPixelWidth.value 
+  // Postavi stvarne dimenzije canvasa prije stvaranja Chart.js instance
+  chartCanvas.value.width = chartPixelWidth.value
   chartCanvas.value.height = chartHeight
 
   // Stvaranje glavnog grafikona
@@ -486,28 +527,26 @@ async function createChart(initialAnimation = true) {
           // Naziv skupa podataka
           label: 'Ocjena treninga',
           // Linearna X skala koristi plotX, a tooltip koristi izvorni datum
-          data: chartData.map(item => ({
+          data: chartData.map((item) => ({
             x: item.plotX,
             y: item.y,
-            date: item.date
+            date: item.date,
           })), //data: chartData.map zagrada
           // Boja linije
           borderColor: '#52677D',
           // Početna prozirna ispuna tijekom animacije
-          backgroundColor: initialAnimation
-            ? 'rgba(82, 103, 125, 0)'
-            : 'rgba(82, 103, 125, 0.12)',
-          
-          borderWidth: 2, // Debljina linije          
-          tension: 0.18, // Blaga zakrivljenost linije          
-          fill: true, // Prikaz ispune ispod linije          
-          pointRadius: 4, // Veličina obične točke          
+          backgroundColor: initialAnimation ? 'rgba(82, 103, 125, 0)' : 'rgba(82, 103, 125, 0.12)',
+
+          borderWidth: 2, // Debljina linije
+          tension: 0.18, // Blaga zakrivljenost linije
+          fill: true, // Prikaz ispune ispod linije
+          pointRadius: 4, // Veličina obične točke
           pointBackgroundColor: '#6A85A1', // Boja unutrašnjosti točke
-          pointBorderColor: '#6A85A1', // Boja obruba točke          
-          pointBorderWidth: 1.5, // Debljina obruba točke          
+          pointBorderColor: '#6A85A1', // Boja obruba točke
+          pointBorderWidth: 1.5, // Debljina obruba točke
           pointHitRadius: 18, // Povećano područje za dodir
-        } // dataset zagrada
-      ] // datasets zagrada
+        }, // dataset zagrada
+      ], // datasets zagrada
     }, //data zagrada
 
     // POSTAVKE GRAFIKONA
@@ -521,13 +560,13 @@ async function createChart(initialAnimation = true) {
       // Pronalaženje najbliže točke
       interaction: {
         mode: 'nearest',
-        intersect: true
+        intersect: true,
       }, //interaction zagrada
       // Početna animacija
       animation: initialAnimation
         ? {
             duration: initialLineAnimationDuration,
-            easing: 'easeOutQuart'
+            easing: 'easeOutQuart',
           }
         : false,
       // Dodatni elementi
@@ -537,119 +576,127 @@ async function createChart(initialAnimation = true) {
         // Postavke tooltipsa
         tooltip: {
           // Tooltip je uključen
-          enabled: true,          
-          backgroundColor: '#1C2E4A', // Pozadina tooltipsa          
-          titleColor: '#BDC4D4', // Boja naslova          
-          bodyColor: '#BDC4D4', // Boja vrijednosti          
-          padding: 10, // Unutarnji razmak          
+          enabled: true,
+          backgroundColor: '#1C2E4A', // Pozadina tooltipsa
+          titleColor: '#BDC4D4', // Boja naslova
+          bodyColor: '#BDC4D4', // Boja vrijednosti
+          padding: 10, // Unutarnji razmak
           cornerRadius: 8, // Zaobljeni rubovi
           // Sadržaj tooltipsa
           callbacks: {
             // Prikaz punog datuma
-            title: items => {
+            title: (items) => {
               // Dohvat podatka o datumu
-             // const dateValue = items[0]?.raw?.x
-             const dateValue = items[0]?.raw?.date
+              // const dateValue = items[0]?.raw?.x
+              const dateValue = items[0]?.raw?.date
               // Ako datum ne postoji nema naslova
-              if(!dateValue) { return '' } //if zagrada
+              if (!dateValue) {
+                return ''
+              } //if zagrada
               // Prikaz punog datuma
               return formatTooltipDate(dateValue)
             }, //title zagrada
 
             // Prikaz ocjene
-            label: context => {
+            label: (context) => {
               // Prikaz ocjene s jednom decimalom
-              return `Ocjena: ${Number( context.parsed.y ).toFixed(1)}`
-            } //label zagrada
-          } //callbacks zagrada
-        } //tooltip zagrada
+              return `Ocjena: ${Number(context.parsed.y).toFixed(1)}`
+            }, //label zagrada
+          }, //callbacks zagrada
+        }, //tooltip zagrada
       }, //plugins zagrada
 
       // Prostor grafikona - razmaci unutar grafikona
       layout: {
         padding: {
-          top: chartTopSpace, 
-          right: pointSpacing / 2, 
-          bottom: chartBottomSpace, 
-          left: 0
-        } //padding zagrada
+          top: chartTopSpace,
+          right: pointSpacing / 2,
+          bottom: chartBottomSpace,
+          left: 0,
+        }, //padding zagrada
       }, //layout zagrada
       // SKALE
       scales: {
-         x: {
+        x: {
           // Linearna os omogućuje vlastite pozicije treninga
           type: 'linear',
           // Početak osi
           min: 0,
           // Kraj osi prati širinu canvasa
-         // max: chartPixelWidth.value - edgeSpace,
-         max: Math.max(1, chartPixelWidth.value - (props.period === '1m' ? 48 : edgeSpace) ),
+          // max: chartPixelWidth.value - edgeSpace,
+          max: Math.max(1, chartPixelWidth.value - (props.period === '1m' ? 48 : edgeSpace)),
           // Uklanjanje okomitih mrežnih linija
-          grid: {display: false },
+          grid: { display: false },
           // Oznake ručno crta xAxisLabelsPlugin
-          ticks: { display: false  },
+          ticks: { display: false },
           // Vidljiva donja linija osi
           border: {
             display: true,
             color: '#52677D',
-            width: 1
-          } //border zagrada
+            width: 1,
+          }, //border zagrada
         }, //x zagrada
 
         // Y SKALA GLAVNOG GRAFIKONA
-        y: {         
-          min: 0.7,  // mala rezerva ispod ocjene 1 kako bi cijela točka bila vidljiva      
-          max: 5.2,  // Maksimalna vrijednost 
+        y: {
+          min: 0.7, // mala rezerva ispod ocjene 1 kako bi cijela točka bila vidljiva
+          max: 5.2, // Maksimalna vrijednost
           // Postavke vodoravnih mrežnih linija
           grid: {
             // Uključivanje mreže
-            display: true,            
-            drawOnChartArea: true, // Mreža se crta preko cijelog grafikona            
+            display: true,
+            drawOnChartArea: true, // Mreža se crta preko cijelog grafikona
             color: 'rgba(189, 196, 212, 0.18)', // Boja mrežnih linija
-            drawTicks: false, // Bez malih oznaka na Y osi            
-            lineWidth: 1 // Crte su tanje
+            drawTicks: false, // Bez malih oznaka na Y osi
+            lineWidth: 1, // Crte su tanje
           }, //grid zagrada
           // Glavne oznake su skrivene jer su na fiksnom canvasu
-          ticks: { 
-            display: false, // Skriven tekst Y osi 
+          ticks: {
+            display: false, // Skriven tekst Y osi
             // uklanjanje Lijevog obruba y osi
-            border: {display: false }
+            border: { display: false },
           }, //ticks zagrada
-        } //y zagrada
-      } //scales zagrada
+        }, //y zagrada
+      }, //scales zagrada
     }, //options zagrada
     // Tap na točku grafikona
     onClick: (event, elements, chart) => {
       // Ponovno traženje najbliže točke
       const activeElements = chart.getElementsAtEventForMode(
-          event, 'nearest', {intersect: true },
-          true
-        ) //const activeElements zagrada
+        event,
+        'nearest',
+        { intersect: true },
+        true,
+      ) //const activeElements zagrada
       // Ako nema točke prekida se obrada
-      if(!activeElements.length) { return } //if zagrada
+      if (!activeElements.length) {
+        return
+      } //if zagrada
       // Dohvat odabrane točke
       const element = activeElements[0]
       // Postavljanje aktivne točke
       chart.setActiveElements([
         {
           datasetIndex: element.datasetIndex,
-          index: element.index
-        } 
+          index: element.index,
+        },
       ]) //chart zagrada
       // Postavljanje tooltipsa na odabranu točku
       chart.tooltip.setActiveElements(
-        [ {
+        [
+          {
             datasetIndex: element.datasetIndex,
-            index: element.index
-          } ],
+            index: element.index,
+          },
+        ],
         {
           x: element.element.x,
-          y: element.element.y
-        }
+          y: element.element.y,
+        },
       ) //chart.tooltip zagrada
       // Osvježavanje bez dodatne animacije
       chart.update('none')
-    } //onClick zagrada
+    }, //onClick zagrada
   }) //new Chart zagrada
   // Oznaka da je graf stvoren
   chartHasBeenCreated.value = true
@@ -658,31 +705,36 @@ async function createChart(initialAnimation = true) {
   // Pomicanje na početni lijevi položaj
   scrollChartToStart()
   // Početna animacija ispune
-  if(initialAnimation) {
+  if (initialAnimation) {
     // Zaustavljanje prethodnog timera
-    if(fillAnimationTimer) { clearTimeout(fillAnimationTimer) } //if zagrada
+    if (fillAnimationTimer) {
+      clearTimeout(fillAnimationTimer)
+    } //if zagrada
     // Pokretanje druge faze nakon crtanja linije
     fillAnimationTimer = setTimeout(() => {
       // Provjera postoji li graf
-      if(!chartInstance) { return } //if zagrada
+      if (!chartInstance) {
+        return
+      } //if zagrada
       // Dohvat prvog skupa podataka
       const dataset = chartInstance.data.datasets[0]
       // Postavljanje završne prozirnosti ispune
       dataset.backgroundColor = 'rgba(82, 103, 125, 0.12)'
       // Animacija samo promjene ispune
-      chartInstance.update({ 
+      chartInstance.update({
         duration: initialFillAnimationDuration,
-        easing:'easeOutQuart'
+        easing: 'easeOutQuart',
       }) //charInstance.update zagrada
     }, initialLineAnimationDuration)
   } //if zagrada
-
 } //createChart zagrada
 
 // FUNKCIJA ZA AŽURIRANJE POSTOJEĆEG GRAFIKONA
-async function updateExistingChart( chartData, animate = true ) { 
-    // Prekid ako grafikon još nije stvoren
-  if (!chartInstance) { return }
+async function updateExistingChart(chartData, animate = true) {
+  // Prekid ako grafikon još nije stvoren
+  if (!chartInstance) {
+    return
+  }
   // Zatvaranje trenutno aktivne točke i tooltipsa
   chartInstance.setActiveElements([])
   chartInstance.tooltip?.setActiveElements([], { x: 0, y: 0 })
@@ -693,16 +745,19 @@ async function updateExistingChart( chartData, animate = true ) {
   // Čekanje da Vue primijeni širinu canvasa
   await nextTick()
   // Ažuriranje podataka s numeričkom X pozicijom i izvornim datumom
-  chartInstance.data.datasets[0].data = chartData.map(item => ({
+  chartInstance.data.datasets[0].data = chartData.map((item) => ({
     x: item.plotX,
     y: item.y,
-    date: item.date
+    date: item.date,
   })) //chartInstance.data.datasets zagrada
   // Oznake osi iscrtava vlastiti plugin
   chartInstance.data.labels = []
   // Ažuriranje granice X skale nakon promjene širine
   chartInstance.options.scales.x.min = 0
-  chartInstance.options.scales.x.max = Math.max (1, chartPixelWidth.value - (props.period === '1m' ? 48 : edgeSpace)) //chartPixelWidth.value - edgeSpace
+  chartInstance.options.scales.x.max = Math.max(
+    1,
+    chartPixelWidth.value - (props.period === '1m' ? 48 : edgeSpace),
+  ) //chartPixelWidth.value - edgeSpace
   // Ponovno određivanje veličine grafikona
   chartInstance.resize(chartPixelWidth.value, chartHeight)
   // Animirano ažuriranje kada je grafikon vidljiv
@@ -710,7 +765,7 @@ async function updateExistingChart( chartData, animate = true ) {
     // Animacija promjene linije i točaka
     chartInstance.update({
       duration: updateAnimationDuration,
-      easing: 'easeOutQuart'
+      easing: 'easeOutQuart',
     }) // chartInstance.update zagrada
   } else {
     // Ažuriranje bez animacije kada animacija nije potrebna
@@ -719,7 +774,7 @@ async function updateExistingChart( chartData, animate = true ) {
   // Čekanje završetka ažuriranja
   await nextTick()
   // Vraćanje horizontalnog pomaka na početak
-  scrollChartToStart() 
+  scrollChartToStart()
 } //updateExistingChart zagrada
 
 // FUNKCIJA ZA POSTAVLJANJE PROMJENE KOJA ČEKA VIDLJIVOST
@@ -729,29 +784,30 @@ function queueDataUpdate() {
   // Spremanje najnovijih podataka za kasniji prikaz
   pendingChartData = latestData
   // Ako graf nije stvoren još, početni prikaz će ga napraviti
-  if(!chartInstance) { 
+  if (!chartInstance) {
     pendingVisibleUpdate.value = true
     return
   } //if zagrada
   // Ako graf trenutno nije vidljiv, promjena se odgađa
-  if(!chartIsVisible.value) {
+  if (!chartIsVisible.value) {
     pendingVisibleUpdate.value = true
-    return  } //if zagrada
+    return
+  } //if zagrada
 
   // Ako je graf vidljiv, promjena se odmah animira
-  updateExistingChart( latestData, true )
+  updateExistingChart(latestData, true)
 } //queueDataUpdate zagrada
 
 // FUNKCIJA ZA POSTAVLJANJE INTERSECTION OBSERVERA
 function setupIntersectionObserver() {
   // Provjera podržava li uređaj IntersectionObserver
-  if(!('IntersectionObserver' in window)) {
+  if (!('IntersectionObserver' in window)) {
     // Graf se stvara odmah ako uređaj nema observer
     chartIsVisible.value = true
     // Dohvat podataka
     const data = getChartData()
     // Ako postoje podaci, stvara se početni graf
-    if(data.length > 0) {
+    if (data.length > 0) {
       pendingChartData = data
       createChart(true)
     } //if zagrada
@@ -760,43 +816,46 @@ function setupIntersectionObserver() {
   } //if zagrada
 
   // Stvaranje IntersectionObservera
-  intersectionObserver = new IntersectionObserver( entries => {
-        // Dohvat prvog rezultata
-        const entry = entries[0]
-        // Ažuriranje informacije o vidljivosti
-        chartIsVisible.value = entry.isIntersecting
-        // Ako graf ulazi u vidljivo područje
-        if(entry.isIntersecting) {
-          // Dohvat najnovijih podataka
-          const latestData = pendingChartData || getChartData()
-          // Ako graf još nije stvoren
-          if(!chartInstance) {
-            // Spremanje najnovijih podataka
-            pendingChartData = latestData
-            // Stvaranje grafikona s početnom animacijom
-            createChart(true)
-            // Promjena više ne čeka
-            pendingVisibleUpdate.value = false
-            // Prekid trenutne grane
-            return
-          } //if zagrada
-
-          // Ako postoji odgođena promjena
-          if( pendingVisibleUpdate.value && latestData ) {
-            // Primjena promjene s animacijom
-            updateExistingChart( latestData, true ) 
-            // Uklanjanje čekanja
-            pendingVisibleUpdate.value = false
-          } //if zagrada
+  intersectionObserver = new IntersectionObserver(
+    (entries) => {
+      // Dohvat prvog rezultata
+      const entry = entries[0]
+      // Ažuriranje informacije o vidljivosti
+      chartIsVisible.value = entry.isIntersecting
+      // Ako graf ulazi u vidljivo područje
+      if (entry.isIntersecting) {
+        // Dohvat najnovijih podataka
+        const latestData = pendingChartData || getChartData()
+        // Ako graf još nije stvoren
+        if (!chartInstance) {
+          // Spremanje najnovijih podataka
+          pendingChartData = latestData
+          // Stvaranje grafikona s početnom animacijom
+          createChart(true)
+          // Promjena više ne čeka
+          pendingVisibleUpdate.value = false
+          // Prekid trenutne grane
+          return
         } //if zagrada
-      },
-      {      
-        threshold: 0.15 // Pokretanje kada je vidljiv manji dio grafikona
-      }
-    ) //intersectionObserver zagrada
+
+        // Ako postoji odgođena promjena
+        if (pendingVisibleUpdate.value && latestData) {
+          // Primjena promjene s animacijom
+          updateExistingChart(latestData, true)
+          // Uklanjanje čekanja
+          pendingVisibleUpdate.value = false
+        } //if zagrada
+      } //if zagrada
+    },
+    {
+      threshold: 0.15, // Pokretanje kada je vidljiv manji dio grafikona
+    },
+  ) //intersectionObserver zagrada
 
   // Promatranje glavnog kontejnera
-  if(chartRoot.value) {intersectionObserver.observe( chartRoot.value ) } //if zagrada
+  if (chartRoot.value) {
+    intersectionObserver.observe(chartRoot.value)
+  } //if zagrada
 } //setupIntersectionObserver zagrada
 
 // POČETNO UČITAVANJE GRAFIKONA
@@ -808,11 +867,13 @@ onMounted(async () => {
 }) //onMounted zagrada
 
 // PRAĆENJE PROMJENE PODATAKA I FILTERA
-watch( [ () => props.data, () => props.period ],
+watch(
+  [() => props.data, () => props.period],
   () => {
     // Promjena se sprema dok se ne odredi trenutna vidljivost
     queueDataUpdate()
-  }, { deep: true }
+  },
+  { deep: true },
 ) //watch zagrada
 
 // OSLobađanje RESURSA PRI NAPUŠTANJU EKRANA
@@ -820,99 +881,96 @@ onBeforeUnmount(() => {
   // Zaustavljanje IntersectionObservera
   intersectionObserver?.disconnect()
   // Zaustavljanje timera animacije
-  if(fillAnimationTimer) {
+  if (fillAnimationTimer) {
     clearTimeout(fillAnimationTimer)
   } //if zagrada
   // Uništavanje Chart.js instanci
   destroyCharts()
 }) //onBeforeUnmount zagrada
-
 </script>
 
 <style scoped>
-
 /* GLAVNI KONTEJNER GRAFIKONA */
-.rating-chart {  
+.rating-chart {
   width: 100%; /* Grafikon zauzima cijelu širinu roditeljskog kontejnera */
   max-width: 100%; /* grafikon ne smije bit širi od roditelja */
   min-width: 0; /* omogućuje pravilno smanjivanje sadržaja */
-  height: 270px;  /* Fiksna visina grafikona */
-  display: flex;   /* Y os i središnji dio stoje vodoravno */
-  overflow: hidden;    /* Sprječavanje izlaska grafikona iz vlastitog kontejnera */
-  position: relative;   /* Pozicioniranje kontejnera */  
-  box-sizing: border-box;  /* Uključivanje obruba u dimenzije */
+  height: 270px; /* Fiksna visina grafikona */
+  display: flex; /* Y os i središnji dio stoje vodoravno */
+  overflow: hidden; /* Sprječavanje izlaska grafikona iz vlastitog kontejnera */
+  position: relative; /* Pozicioniranje kontejnera */
+  box-sizing: border-box; /* Uključivanje obruba u dimenzije */
 }
 
 /* FIKSNA Y OS */
-.rating-chart-y-axis {  
+.rating-chart-y-axis {
   flex: 0 0 28px; /* Fiksna širina prostora za oznake Y osi */
   width: 28px; /* širina ostaje na 42px */
-  height: 270px;    /* Visina prati grafikon */
-  overflow: hidden;    /* Oznake ne smiju izaći izvan vlastitog prostora */
-  background: transparent;    /* Prozirna pozadina */
-  position: relative;    /* Y os ostaje fiksna */
-  z-index: 2;    /* Y os ostaje iznad scrollabilnog dijela */
+  height: 270px; /* Visina prati grafikon */
+  overflow: hidden; /* Oznake ne smiju izaći izvan vlastitog prostora */
+  background: transparent; /* Prozirna pozadina */
+  position: relative; /* Y os ostaje fiksna */
+  z-index: 2; /* Y os ostaje iznad scrollabilnog dijela */
   /*border-right: 1px solid #52677D;    /* desni rub y osi --> Vidljiva vertikalna Y os */
-  box-sizing: border-box;    /* by model --> Uključivanje obruba u širinu */
+  box-sizing: border-box; /* by model --> Uključivanje obruba u širinu */
   flex-shrink: 0; /* sprječavanje smanjivanja  */
 }
 
 /* CANVAS FIKSNE Y OSI */
 .rating-chart-y-axis canvas {
-  width: 28px !important;    /* Canvas zauzima stvarnu širinu fiksne Y osi */
-  height: 270px !important;    /* Canvas zauzima cijelu visinu */
-  display: block;    /* Blok prikaz */
+  width: 28px !important; /* Canvas zauzima stvarnu širinu fiksne Y osi */
+  height: 270px !important; /* Canvas zauzima cijelu visinu */
+  display: block; /* Blok prikaz */
   max-width: 28px; /* spriječavanje povećanja canvasa */
 }
 /* VIDLJIVA VERTIKALNA LINIJA Y OSI */
 .rating-chart-y-axis::after {
-  content: '';   /*sadržaj potreban za pseudo element */
-  position: absolute;  /*pozicioniranje linije unutar y osi */
-  top: 20px;  /*razmak od gornjeg obruba do početka linije */
+  content: ''; /*sadržaj potreban za pseudo element */
+  position: absolute; /*pozicioniranje linije unutar y osi */
+  top: 20px; /*razmak od gornjeg obruba do početka linije */
   right: 0; /*poravnanje uz desni rub y osi */
   bottom: 28px; /*završetak linije na razini x osi */
   width: 1px; /*debljina linije */
-  background: #52677D; /*boja linije y osi */
+  background: #52677d; /*boja linije y osi */
 }
 
 /* SREDIŠNJI SCROLLABILNI DIO */
 .rating-chart-scroll {
-  flex: 1 1 auto;   /* Središnji dio zauzima sav prostor koji ostane nakon y osi*/
-  min-width: 0;    /* Omogućavanje smanjivanja flex elementa */
+  flex: 1 1 auto; /* Središnji dio zauzima sav prostor koji ostane nakon y osi*/
+  min-width: 0; /* Omogućavanje smanjivanja flex elementa */
   width: 0; /* ne smije biti širi od roditelja */
-  overflow-x: auto;    /* Horizontalni scroll je omogućen */
-  overflow-y: hidden;    /* vertikalni scroll nije potreban //Vertikalni scroll pripada cijeloj stranici */
-  -webkit-overflow-scrolling: touch;  /* mobilno horizontalno pomicanje */
-  scrollbar-width: none;    /* Sakrivanje scrollbara */
-  position: relative;    /* Pozicioniranje */ 
-  box-sizing: border-box;   /* Sprječavanje izlaska središnjeg dijela iz roditelja */
+  overflow-x: auto; /* Horizontalni scroll je omogućen */
+  overflow-y: hidden; /* vertikalni scroll nije potreban //Vertikalni scroll pripada cijeloj stranici */
+  -webkit-overflow-scrolling: touch; /* mobilno horizontalno pomicanje */
+  scrollbar-width: none; /* Sakrivanje scrollbara */
+  position: relative; /* Pozicioniranje */
+  box-sizing: border-box; /* Sprječavanje izlaska središnjeg dijela iz roditelja */
 }
 /* SAKRIVANJE SCROLLBARA NA WEBKIT PREGLEDNICIMA */
-.rating-chart-scroll::-webkit-scrollbar {  
+.rating-chart-scroll::-webkit-scrollbar {
   display: none; /* Scrollbar se vizualno ne prikazuje */
 }
 /* STVARNA ŠIRINA GRAFIKONA */
-.rating-chart-scroll-content { 
-  height: 270px;   /* Visina prati glavni grafikon */
-  flex: 0 0 auto;    /* Sadržaj se ne smije smanjiti */
-  position: relative;   /* Pozicioniranje */
-  box-sizing: border-box;    /* Uključivanje box modela */
- /* min-width: 100%; /* širina dolazi iz vue style atributa */
+.rating-chart-scroll-content {
+  height: 270px; /* Visina prati glavni grafikon */
+  flex: 0 0 auto; /* Sadržaj se ne smije smanjiti */
+  position: relative; /* Pozicioniranje */
+  box-sizing: border-box; /* Uključivanje box modela */
+  /* min-width: 100%; /* širina dolazi iz vue style atributa */
 }
 /* GLAVNI CANVAS */
-.rating-chart-scroll-content canvas {  
-  display: block;  /* canvas je blok elemente //Canvas zadržava stvarnu širinu */
-  width: auto !important;    /* Canvas zadržava stvarnu širinu */
+.rating-chart-scroll-content canvas {
+  display: block; /* canvas je blok elemente //Canvas zadržava stvarnu širinu */
+  width: auto !important; /* Canvas zadržava stvarnu širinu */
   max-width: none; /* canvas ne smije prijeći definiranu širinu */
-  height: 270px !important;    /* fiksna visina */
+  height: 270px !important; /* fiksna visina */
 }
-/* FIKSNI DESNI PRAZNI PROSTOR */ 
-.rating-chart-right-space { 
-    flex: 0 0 18px; /* Rezerviranje vidljivog prostora na desnom rubu */ 
-    width: 18px; /* Širina završnog razmaka */ 
-    height: 270px; /* Visina prati grafikon */ 
-    flex-shrink: 0; /* Razmak ostaje vidljiv i ne smanjuje se */ 
-    pointer-events: none; /* Razmak ne presreće interakcije s grafikonom */ 
+/* FIKSNI DESNI PRAZNI PROSTOR */
+.rating-chart-right-space {
+  flex: 0 0 18px; /* Rezerviranje vidljivog prostora na desnom rubu */
+  width: 18px; /* Širina završnog razmaka */
+  height: 270px; /* Visina prati grafikon */
+  flex-shrink: 0; /* Razmak ostaje vidljiv i ne smanjuje se */
+  pointer-events: none; /* Razmak ne presreće interakcije s grafikonom */
 }
-
 </style>

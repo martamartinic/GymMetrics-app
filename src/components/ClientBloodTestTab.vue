@@ -1,9 +1,8 @@
 <!-- EKRAN TAB-A KRVNE SLIKE NA DETALJIMA KLIJENTA -->
 
 <template>
-     <!-- GLAVNI KONTEJNER TABA KRVNE SLIKE -->
+  <!-- GLAVNI KONTEJNER TABA KRVNE SLIKE -->
   <div class="client-blood-test-tab">
-
     <!-- GUMB ZA DODAVANJE KRVNE SLIKE -->
     <div class="add-blood-test-container">
       <q-btn
@@ -18,8 +17,7 @@
 
     <!-- PRVI KONTEJNER: REZULTATI ODABRANOG PARAMETRA -->
     <div class="blood-test-results-container">
-
-      <div class="blood-test-results-title"> REZULTATI PARAMETRA KROZ VRIJEME </div>
+      <div class="blood-test-results-title">REZULTATI PARAMETRA KROZ VRIJEME</div>
 
       <!-- ODABIR PARAMETRA KRVNE SLIKE -->
       <div class="blood-test-parameter-select">
@@ -47,28 +45,28 @@
       </div>
 
       <!-- Poruka za vrijeme početnog čitanja podataka -->
-      <div v-if="loading" class="empty-blood-tests"> UČITAVANJE KRVNE SLIKE </div>
+      <div v-if="loading" class="empty-blood-tests">UČITAVANJE KRVNE SLIKE</div>
 
       <!-- PRIKAZ REFERENTNIH VRIJEDNOSTI -->
       <template v-else-if="selectedParameter">
-       <div class="blood-test-reference-values">
-        
-            <div class="blood-test-info-row">
+        <div class="blood-test-reference-values">
+          <div class="blood-test-info-row">
             <span class="blood-test-info-label"> Preporučena min referentna vrijednost: </span>
             <strong class="blood-test-info-value">
-                {{ formatValue(selectedParameter.refMin) }}
-                {{ selectedParameter.unit }}
+              {{ formatValue(selectedParameter.refMin) }}
+              {{ selectedParameter.unit }}
             </strong>
-            </div>
+          </div>
 
-            <div class="blood-test-info-row">
+          <div class="blood-test-info-row">
             <span class="blood-test-info-label"> Preporučena max referentna vrijednost: </span>
             <strong class="blood-test-info-value">
-                {{ formatValue(selectedParameter.refMax) }}
-                {{ selectedParameter.unit }}
+              {{ formatValue(selectedParameter.refMax) }}
+              {{ selectedParameter.unit }}
             </strong>
-            </div>
-        </div> <!-- <div class="blood-test-reference-values"> -->
+          </div>
+        </div>
+        <!-- <div class="blood-test-reference-values"> -->
 
         <!-- Filteri vremenskog razdoblja -->
         <div class="chart-period-filters">
@@ -78,8 +76,7 @@
             type="button"
             class="chart-period-filter"
             :class="{
-              'chart-period-filter-active':
-                selectedBloodTestPeriod === period.id
+              'chart-period-filter-active': selectedBloodTestPeriod === period.id,
             }"
             @click="selectedBloodTestPeriod = period.id"
           >
@@ -87,50 +84,35 @@
           </button>
         </div>
 
-      <!-- PROSTOR ZA GRAFIKON -->
-        <div
-          v-if="filteredBloodTestHistory.length > 0"
-          class="chart-container"
-         >
-         <BloodTestLineChart
+        <!-- PROSTOR ZA GRAFIKON -->
+        <div v-if="filteredBloodTestHistory.length > 0" class="chart-container">
+          <BloodTestLineChart
             :data="filteredBloodTestHistory"
             :period="selectedBloodTestPeriod"
             :unit="selectedParameter.unit || ''"
           />
-        
         </div>
         <!-- Prazan grafikon -->
-        <div v-else class="chart-placeholder-empty-text">
-          NEMA PODATAKA ZA ODABRANO RAZDOBLJE
-        </div>
+        <div v-else class="chart-placeholder-empty-text">NEMA PODATAKA ZA ODABRANO RAZDOBLJE</div>
       </template>
       <!-- Nema dostupnih parametara -->
-      <div v-else class="empty-blood-tests">
-        NEMA DOSTUPNIH PARAMETARA KRVNE SLIKE
-      </div>
-
-   </div>
+      <div v-else class="empty-blood-tests">NEMA DOSTUPNIH PARAMETARA KRVNE SLIKE</div>
+    </div>
 
     <!-- DRUGI KONTEJNER: POSLJEDNJI REZULTATI -->
     <div class="blood-test-history-container">
-      <div class="blood-test-history-title"> POSLJEDNJI REZULTATI </div>
+      <div class="blood-test-history-title">POSLJEDNJI REZULTATI</div>
 
       <!-- UČITAVANJE -->
-      <div v-if="loading" class="empty-blood-tests">
-         UČITAVANJE REZULTATA KRVNE SLIKE
-      </div>
+      <div v-if="loading" class="empty-blood-tests">UČITAVANJE REZULTATA KRVNE SLIKE</div>
 
       <!-- KLIJENT NEMA REZULTATA -->
-      <div
-        v-else-if="allBloodTests.length === 0"
-        class="empty-blood-tests"> 
+      <div v-else-if="allBloodTests.length === 0" class="empty-blood-tests">
         ZA KLIJENTA JOŠ NEMA SPREMLJENIH REZULTATA KRVNE SLIKE
       </div>
 
-       <!-- Odabrani parametar nema rezultata -->
-      <div
-        v-else-if="selectedParameterRecords.length === 0"
-        class="empty-blood-tests">
+      <!-- Odabrani parametar nema rezultata -->
+      <div v-else-if="selectedParameterRecords.length === 0" class="empty-blood-tests">
         ZA ODABRANI PARAMETAR NEMA SPREMLJENIH REZULTATA
       </div>
 
@@ -140,18 +122,15 @@
         :key="bloodTest.id"
         class="blood-test-history-card"
       >
-
-      <!-- Zaglavlje kartice -->
+        <!-- Zaglavlje kartice -->
         <div class="blood-test-card-header">
-            <!-- Naslov kartice -->
-            <div class="blood-test-card-title">DETALJI NALAZA</div>
+          <!-- Naslov kartice -->
+          <div class="blood-test-card-title">DETALJI NALAZA</div>
         </div>
 
         <!-- DATUM NALAZA -->
         <div class="blood-test-history-row">
-          <span class="blood-test-history-label">
-            Datum nalaza:
-          </span>
+          <span class="blood-test-history-label"> Datum nalaza: </span>
 
           <span class="blood-test-history-value">
             {{ formatDate(bloodTest.date) }}
@@ -160,16 +139,13 @@
 
         <!-- REZULTAT -->
         <div class="blood-test-history-row">
-          <span class="blood-test-history-label">
-            Rezultat:
-          </span>
+          <span class="blood-test-history-label"> Rezultat: </span>
 
           <span class="blood-test-history-value">
             {{ formatValue(bloodTest.value) }}
             {{ bloodTest.unit }}
           </span>
         </div>
-
       </div>
 
       <!-- GUMB ZA PRIKAZ DODATNIH REZULTATA -->
@@ -185,18 +161,16 @@
           @click="showMoreBloodTests"
         />
       </div>
-
     </div>
   </div>
 </template>
 
 <script setup>
-
 // Vue funkcije za reaktivno stanje, izračunate vrijednosti i životni ciklus
 import { computed, ref, watch } from 'vue'
 // Router služi za otvaranje obrasca i čitanje query parametara
 import { useRouter } from 'vue-router'
-const router = useRouter()  // Inicijalizacija routera
+const router = useRouter() // Inicijalizacija routera
 
 import { Notify } from 'quasar'
 // Servis za čitanje i spremanje k slike klijenta
@@ -208,8 +182,8 @@ import BloodTestLineChart from '@/components/BloodTestLineChart.vue'
 const props = defineProps({
   client: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 })
 
 //REAKTIVNE VARIJABLE:
@@ -218,7 +192,7 @@ const allBloodTests = ref([]) // SVI REZULTATI KRVNE SLIKE KLIJENTA
 const selectedBloodParametarId = ref(null) // ID ODABRANOG PARAMETRA
 
 const loading = ref(false) // OZNAKA UČITAVANJA
-const visibleBloodTestCount = ref(5)  // BROJ TRENUTAČNO PRIKAZANIH REZULTATA
+const visibleBloodTestCount = ref(5) // BROJ TRENUTAČNO PRIKAZANIH REZULTATA
 
 const selectedBloodTestPeriod = ref('1m') // Zadani filter grafikona
 // Dostupni filteri grafikona
@@ -226,30 +200,35 @@ const bloodTestPeriods = [
   { id: '1m', label: '1 MJ' },
   { id: '6m', label: '6 MJ' },
   { id: '1y', label: '1 GOD' },
-  { id: 'all', label: 'SVE' }
+  { id: 'all', label: 'SVE' },
 ]
 
 // DOHVAT TRENUTNO ODABRANOG PARAMETRA
 const selectedParameter = computed(() => {
-  return bloodTestParameters.value.find(
-    parameter =>
-        Number(parameter.id) === Number(selectedBloodParametarId.value)
-  ) || null
+  return (
+    bloodTestParameters.value.find(
+      (parameter) => Number(parameter.id) === Number(selectedBloodParametarId.value),
+    ) || null
+  )
 }) //selectedParameter zagrada
 
 // REZULTATI ODABRANOG PARAMETRA  // Sortiranje je od najstarijeg prema najnovijem rezultatu
 const selectedParameterRecords = computed(() => {
-  if (!selectedBloodParametarId.value) { return [] } //if zagrada
+  if (!selectedBloodParametarId.value) {
+    return []
+  } //if zagrada
 
   return allBloodTests.value
-    .filter(bloodTest =>
-      Number(bloodTest.bloodParametarId) === Number(selectedBloodParametarId.value)
+    .filter(
+      (bloodTest) => Number(bloodTest.bloodParametarId) === Number(selectedBloodParametarId.value),
     )
     .slice()
     .sort((a, b) => {
       const dateDifference = String(a.date).localeCompare(String(b.date))
 
-      if (dateDifference !== 0) { return dateDifference }
+      if (dateDifference !== 0) {
+        return dateDifference
+      }
       return Number(a.id) - Number(b.id)
     }) //.sort zagrada
 }) //const selectedParameterRecords zagrada
@@ -261,20 +240,23 @@ const filteredBloodTestHistory = computed(() => {
   // Filter SVE prikazuje cijelu povijest
   if (selectedBloodTestPeriod.value === 'all') {
     return history
-      .filter(record =>  record.date && Number.isFinite(Number(record.value)) )
-      .map(record => ({
-        date: record.date, value: Number(record.value)
+      .filter((record) => record.date && Number.isFinite(Number(record.value)))
+      .map((record) => ({
+        date: record.date,
+        value: Number(record.value),
       }))
   } //if zagrada
 
-  const startDate = getPeriodStartDate( selectedBloodTestPeriod.value )
+  const startDate = getPeriodStartDate(selectedBloodTestPeriod.value)
 
   const endDate = new Date()
   endDate.setHours(23, 59, 59, 999)
 
   return history
-    .filter(record => {
-      if (!record.date) { return false }
+    .filter((record) => {
+      if (!record.date) {
+        return false
+      }
 
       if (
         record.value === null ||
@@ -286,11 +268,13 @@ const filteredBloodTestHistory = computed(() => {
 
       const resultDate = new Date(`${record.date}T00:00:00`)
 
-      if (Number.isNaN(resultDate.getTime())) { return false }
+      if (Number.isNaN(resultDate.getTime())) {
+        return false
+      }
 
       return resultDate >= startDate && resultDate <= endDate
     })
-    .map(record => ({ date: record.date, value: Number(record.value) }))
+    .map((record) => ({ date: record.date, value: Number(record.value) }))
 }) //const filteredBloodTestHistory zagrada
 
 // Početni datum prema odabranom filteru
@@ -323,34 +307,37 @@ const newestFirstBloodTests = computed(() => {
 
 // Trenutačno vidljivi rezultati
 const visibleBloodTests = computed(() => {
-  return newestFirstBloodTests.value.slice(
-    0,
-    visibleBloodTestCount.value
-  ) //return zagrada
+  return newestFirstBloodTests.value.slice(0, visibleBloodTestCount.value) //return zagrada
 }) //visibleBloodTests zagrada
 
 // FORMATIRANJE DATUMA
 function formatDate(value) {
-  if (!value) { return '—' }
+  if (!value) {
+    return '—'
+  }
   const dateParts = String(value).split('-')
-  if (dateParts.length !== 3) { return value }
+  if (dateParts.length !== 3) {
+    return value
+  }
   return `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}.`
 }
 // FORMATIRANJE BROJČANIH VRIJEDNOSTI
 function formatValue(value) {
-  if (value === null || value === undefined || !Number.isFinite(Number(value)) ) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) {
     return '—'
   } //if zagrada
   //return String(value)
   return Number(value).toLocaleString('hr-HR', {
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 } // formatValue zagrada
 
 //FUNKCIJA ZA OTVARANJE EKRANA ZA DODAVANJE KRVNE SLIKE KLIJENTA
 function addBloodTest() {
   // Provjera postoji li klijent
-  if (!props.client?.id) { return } // if
+  if (!props.client?.id) {
+    return
+  } // if
 
   // Navigacija na zaseban ekran za unos
   router.push(`/dashboard/clients/${props.client.id}/bloodTest/new`)
@@ -360,7 +347,7 @@ function addBloodTest() {
 function showMoreBloodTests() {
   visibleBloodTestCount.value = Math.min(
     visibleBloodTestCount.value + 5,
-    selectedParameterRecords.value.length
+    selectedParameterRecords.value.length,
   )
 } //function showMoreBloodTests zagrada
 
@@ -377,32 +364,25 @@ async function loadBloodTests() {
 
   try {
     // Dohvat parametara iz baze
-    bloodTestParameters.value =
-    await bloodTestService.getBloodTestParametars()
+    bloodTestParameters.value = await bloodTestService.getBloodTestParametars()
 
     // Dohvat rezultata klijenta
-    allBloodTests.value =
-    await bloodTestService.getClientBloodTests(props.client.id)
+    allBloodTests.value = await bloodTestService.getClientBloodTests(props.client.id)
 
     // Zadržavanje trenutačnog parametra ako još postoji
-    const selectedParameterExists =
-      bloodTestParameters.value.some(
-        parameter =>
-          Number(parameter.id) ===
-          Number(selectedBloodParametarId.value)
-      )
+    const selectedParameterExists = bloodTestParameters.value.some(
+      (parameter) => Number(parameter.id) === Number(selectedBloodParametarId.value),
+    )
 
     // Ako odabrani parametar više ne postoji, bira se prvi
     if (!selectedParameterExists) {
-      selectedBloodParametarId.value =
-        bloodTestParameters.value[0]?.id ?? null
+      selectedBloodParametarId.value = bloodTestParameters.value[0]?.id ?? null
     } //if zagrada
 
     visibleBloodTestCount.value = 5
     selectedBloodTestPeriod.value = '1m'
-
   } catch (error) {
-    console.error('Greška pri čitanju krvne slike klijenta:', error )
+    console.error('Greška pri čitanju krvne slike klijenta:', error)
 
     bloodTestParameters.value = []
     allBloodTests.value = []
@@ -412,9 +392,8 @@ async function loadBloodTests() {
     Notify.create({
       message: 'Greška pri čitanju krvne slike klijenta',
       type: 'negative',
-      position: 'top'
+      position: 'top',
     })
-
   } finally {
     loading.value = false
   } //finally zagrada
@@ -432,13 +411,11 @@ watch(
     //loadClientBloodTests()
     loadBloodTests()
   },
-  { immediate: true }
+  { immediate: true },
 ) //watch zagrada
-
 </script>
 
 <style scoped>
-
 /* Glavni kontejner */
 .client-blood-test-tab {
   width: 100%;
@@ -455,8 +432,8 @@ watch(
 
 .add-blood-test-button {
   max-width: 100%;
-  background: #BDC4D4;
-  color: #0F1A2B;
+  background: #bdc4d4;
+  color: #0f1a2b;
   font-weight: 600;
   white-space: normal;
 }
@@ -475,8 +452,9 @@ watch(
 }
 
 /* Naslov */
-.blood-test-results-title, .blood-test-history-title {
-  color: #BDC4D4;
+.blood-test-results-title,
+.blood-test-history-title {
+  color: #bdc4d4;
   font-size: 16px;
   font-weight: 700;
   margin-bottom: 16px;
@@ -495,7 +473,7 @@ watch(
 
 /* Oznaka izbornika */
 .measurement-select-label {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   font-weight: 800;
 }
@@ -509,7 +487,7 @@ watch(
 
 /* Pozadina polja */
 :deep(.blood-test-select-control .q-field__control) {
-  background: #A8B9CC;
+  background: #a8b9cc;
   border-radius: 12px;
   min-height: 42px;
 }
@@ -518,7 +496,7 @@ watch(
 :deep(.blood-test-select-control .q-field__native),
 :deep(.blood-test-select-control .q-field__input),
 :deep(.blood-test-select-control .q-field__display-value) {
-  color: #0F1A2B;
+  color: #0f1a2b;
   font-size: 12px;
   font-weight: 600;
   text-transform: none;
@@ -527,20 +505,20 @@ watch(
 
 /* Strelica izbornika */
 :deep(.blood-test-select-control .q-icon) {
-  color: #0F1A2B;
+  color: #0f1a2b;
 }
 
 /* Popup izbornika */
 :global(.blood-test-parameter-popup) {
-  background: #1C2E4A !important;
-  color: #BDC4D4 !important;
+  background: #1c2e4a !important;
+  color: #bdc4d4 !important;
   border-radius: 12px !important;
   padding: 4px 0;
 }
 
 /* Opcije izbornika */
 :global(.blood-test-parameter-popup .q-item) {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 13px;
   min-height: 38px;
 }
@@ -548,7 +526,7 @@ watch(
 /* Odabrana opcija */
 :global(.blood-test-parameter-popup .q-item--active) {
   background: rgba(168, 185, 204, 0.18);
-  color: #BDC4D4;
+  color: #bdc4d4;
 }
 
 /* Referentne vrijednosti */
@@ -565,13 +543,13 @@ watch(
 }
 
 .blood-test-info-label {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 13px;
   font-weight: 700;
 }
 
 .blood-test-info-value {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 13px;
   font-weight: 600;
 }
@@ -603,7 +581,7 @@ watch(
 
 .chart-period-filter-active {
   background: rgba(189, 196, 212, 0.12);
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-weight: 800;
 }
 
@@ -621,7 +599,7 @@ watch(
   align-items: center;
   min-height: 110px;
   padding: 18px 8px;
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -634,7 +612,7 @@ watch(
   align-items: center;
   min-height: 110px;
   padding: 18px 8px;
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -663,16 +641,16 @@ watch(
 }
 /* naslov DETALJI NALAZA */
 .blood-test-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
 }
-.blood-test-card-title{
-    color: #BDC4D4;
-    font-size: 16px;
-    font-weight: 700;
+.blood-test-card-title {
+  color: #bdc4d4;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 /* Redak kartice */
@@ -690,14 +668,14 @@ watch(
 
 /* Oznake */
 .blood-test-history-label {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   font-weight: 800;
 }
 
 /* Vrijednosti */
 .blood-test-history-value {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
@@ -711,10 +689,9 @@ watch(
 }
 
 .blood-test-show-more-button {
-  background: #263B54;
-  color: #BDC4D4;
+  background: #263b54;
+  color: #bdc4d4;
   font-weight: 700;
   padding: 4px 18px;
 }
-
 </style>

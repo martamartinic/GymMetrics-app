@@ -2,14 +2,10 @@
 
 <template>
   <q-page class="dashboard-page">
-
     <div class="dashboard-content">
-
       <!-- DOBRODOŠLICA -->
       <div class="welcome-container">
-        <div class="welcome-title">
-          Dobrodošli {{ trainerName }}!
-        </div>
+        <div class="welcome-title">Dobrodošli {{ trainerName }}!</div>
       </div>
 
       <!-- PRETRAGA -->
@@ -43,37 +39,19 @@
 
       <!-- NEAKTIVNI KLIJENTI -->
       <section class="clients-section">
-
         <div class="section-title-container">
           <span class="status-dot inactive"></span>
-          <span class="section-title">
-            Neaktivni
-          </span>
+          <span class="section-title"> Neaktivni </span>
         </div>
 
-        <div
-          v-if="filteredInactiveClients.length"
-          class="clients-list"
-        >
-
-          <div
-            v-for="client in filteredInactiveClients"
-            :key="client.id"
-            class="client-card"
-          >
-
+        <div v-if="filteredInactiveClients.length" class="clients-list">
+          <div v-for="client in filteredInactiveClients" :key="client.id" class="client-card">
             <div class="client-icon-container">
-              <q-icon
-                name="person"
-                size="32px"
-              />
+              <q-icon name="person" size="32px" />
             </div>
 
             <div class="client-info">
-
-              <div class="client-name">
-                {{ client.firstName }} {{ client.lastName }}
-              </div>
+              <div class="client-name">{{ client.firstName }} {{ client.lastName }}</div>
 
               <div class="client-detail">
                 {{ client.gender }}
@@ -82,7 +60,6 @@
               <div class="client-detail">
                 {{ client.contact }}
               </div>
-
             </div>
 
             <div class="client-actions">
@@ -94,53 +71,27 @@
                 @click="openClientDetails(client)"
               />
             </div>
-
           </div>
-
         </div>
 
-        <div
-          v-else
-          class="empty-state"
-        >
-          Nema neaktivnih klijenata
-        </div>
-
+        <div v-else class="empty-state">Nema neaktivnih klijenata</div>
       </section>
 
       <!-- AKTIVNI KLIJENTI -->
       <section class="clients-section">
-
         <div class="section-title-container">
           <span class="status-dot active"></span>
-          <span class="section-title">
-            Aktivni
-          </span>
+          <span class="section-title"> Aktivni </span>
         </div>
 
-        <div
-          v-if="filteredActiveClients.length"
-          class="clients-list"
-        >
-
-          <div
-            v-for="client in filteredActiveClients"
-            :key="client.id"
-            class="client-card"
-          >
-
+        <div v-if="filteredActiveClients.length" class="clients-list">
+          <div v-for="client in filteredActiveClients" :key="client.id" class="client-card">
             <div class="client-icon-container">
-              <q-icon
-                name="person"
-                size="32px"
-              />
+              <q-icon name="person" size="32px" />
             </div>
 
             <div class="client-info">
-
-              <div class="client-name">
-                {{ client.firstName }} {{ client.lastName }}
-              </div>
+              <div class="client-name">{{ client.firstName }} {{ client.lastName }}</div>
 
               <div class="client-detail">
                 {{ client.gender }}
@@ -149,7 +100,6 @@
               <div class="client-detail">
                 {{ client.contact }}
               </div>
-
             </div>
 
             <div class="client-actions">
@@ -161,27 +111,16 @@
                 @click="openClientDetails(client)"
               />
             </div>
-
           </div>
-
         </div>
 
-        <div
-          v-else
-          class="empty-state"
-        >
-          Nema aktivnih klijenata
-        </div>
-
+        <div v-else class="empty-state">Nema aktivnih klijenata</div>
       </section>
-
     </div>
-
   </q-page>
 </template>
 
 <script setup>
-
 // Uvoz computed funkcije za stvaranje izvedenih reaktivnih vrijednosti.
 import { computed, onMounted, ref } from 'vue'
 // Uvoz Vue Router funkcije za navigaciju između ekrana aplikacije.
@@ -193,7 +132,7 @@ import { Notify } from 'quasar'
 // Uvoz Pinia store-a koji sadrži podatke trenutno prijavljenog trenera.
 import { useAuthStore } from '@/stores/auth.store'
 // Dohvat instance auth store-a.
-const authStore = useAuthStore();
+const authStore = useAuthStore()
 
 // Uvoz servisa koji sadrži operacije vezane uz klijente.
 import clientService from '@/services/client.service'
@@ -205,7 +144,7 @@ const loading = ref(false) // Reaktivna varijabla koja označava traje li trenut
 
 // Izvedena reaktivna vrijednost koja dohvaća ime trenutno prijavljenog trenera iz auth store-a.
 const trainerName = computed(() => {
-    // Vraćamo ime trenera iz Pinia store-a.
+  // Vraćamo ime trenera iz Pinia store-a.
   return authStore.trainerName
 }) //const trainerName zagrada
 
@@ -213,9 +152,9 @@ const trainerName = computed(() => {
 const normalizedSearch = computed(() => {
   //uzima se ono što je trener upisao u tražilicu
   return searchText.value
-    .trim()                //uklanjanje razmaka s početka i kraja unosa
-    .replace(/\s+/g, ' ')  //pretvara više uzastupnih razmaka unutar teksta u jedan razmak
-    .toLowerCase()         //pretvorba teksta u mala slova radi pretraživanja neovisnog o velikim/malim slovima.
+    .trim() //uklanjanje razmaka s početka i kraja unosa
+    .replace(/\s+/g, ' ') //pretvara više uzastupnih razmaka unutar teksta u jedan razmak
+    .toLowerCase() //pretvorba teksta u mala slova radi pretraživanja neovisnog o velikim/malim slovima.
 })
 
 //funkcija da se kod brisanja pretrage (klik na x u tražilici) ponovno prikažu svi klijenti
@@ -234,33 +173,29 @@ function matchesSearch(client) {
 
   //spaja se ime i prezime u jedan tekst
   const fullName = `${client.firstName} ${client.lastName}`
-    .trim()                 //uklanjanje razmaka
-    .replace(/\s+/g, ' ')   //pretvorba više razmaka u jedan razmak
-    .toLowerCase()          //pretvorba imena i prezimena u mala slova
-  
-    //razdvajanje onog što je trener unio u pojedine riječi
-    const searchWords = normalizedSearch.value.split(' ')
-    //provjera mora li se svaka unesena riječ pronaći u imenu ili prezimenu
-    return searchWords.every(word => {
-      //provjera nalazi li se trenutna riječ unutar punog imena ili prezimena
-      return fullName.includes(word)
-    }) //searchWords zagrada
+    .trim() //uklanjanje razmaka
+    .replace(/\s+/g, ' ') //pretvorba više razmaka u jedan razmak
+    .toLowerCase() //pretvorba imena i prezimena u mala slova
+
+  //razdvajanje onog što je trener unio u pojedine riječi
+  const searchWords = normalizedSearch.value.split(' ')
+  //provjera mora li se svaka unesena riječ pronaći u imenu ili prezimenu
+  return searchWords.every((word) => {
+    //provjera nalazi li se trenutna riječ unutar punog imena ili prezimena
+    return fullName.includes(word)
+  }) //searchWords zagrada
 } //matchesSearch zagrada
 
 //izvedeni popis neaktivnih klijenata
-const filteredInactiveClients =  computed(() => {
+const filteredInactiveClients = computed(() => {
   //iz svih klijenata uzima se samo neaktivne klijente koje odgovaraju pretrazi
-    return clients.value.filter(
-      client =>!client.active && matchesSearch(client)
-    ) //return zagrada
+  return clients.value.filter((client) => !client.active && matchesSearch(client)) //return zagrada
 }) //filteredInactiveClients zagrada
 
 //izvedeni popis aktivnih klijenata
-const filteredActiveClients =  computed(() => {
+const filteredActiveClients = computed(() => {
   //iz svih klijenata vraća klijente koji su aktivni koji odgovaraju pretrazi
-    return clients.value.filter(
-        client => client.active && matchesSearch(client)
-    ) //return zagrada
+  return clients.value.filter((client) => client.active && matchesSearch(client)) //return zagrada
 }) //redActiveClients zagrada
 
 // FUNKCIJA ZA DOHVAT KLIJENATA
@@ -273,25 +208,23 @@ async function loadClients() {
     return
   } //if zagrada
 
-   // Uključivanje loading stanje prije početka dohvaćanja podataka.
+  // Uključivanje loading stanje prije početka dohvaćanja podataka.
   loading.value = true
 
   //try blok za pokušaje dohvata klijenata
   try {
     //dohvat samo klijenata trenutno prijavljenog trenera
-    clients.value = await clientService.getClientsForTrainer(
-          authStore.trainerId
-    ) //clients.value zagrada
+    clients.value = await clientService.getClientsForTrainer(authStore.trainerId) //clients.value zagrada
   } catch (error) {
     //ispis u konzolu ukoliko se dogodi greški pri dohvatu klijenta
-    console.error('Greška pri dohvaćanju klijenata:', error )
+    console.error('Greška pri dohvaćanju klijenata:', error)
 
     //prikaz poruke treneru na ekranu ukoliko se dogodi greški pri dohvatu klijenta
     Notify.create({
       type: 'negative',
       message: 'Nije moguće dohvatiti klijente.',
-      position: 'top',                              //položaj poruke na ekranu
-      timeout: 2500                                 //vrijeme prikaza poruke u milisekundama
+      position: 'top', //položaj poruke na ekranu
+      timeout: 2500, //vrijeme prikaza poruke u milisekundama
     }) //notify create zagrada
     // Blok koji se izvršava bez obzira na uspjeh ili grešku.
   } finally {
@@ -317,22 +250,20 @@ function openClientDetails(client) {
   //navigacija na ekran detalja odabranog klijenta pomoću ID-ja klijenta
   router.push(`/dashboard/clients/${client.id}`)
 } // openClientDetails zagrada
-
 </script>
 
 <style scoped>
-
 .dashboard-page {
   background: var(--q-dark-page);
 }
 
 /* SADRŽAJ DASHBOARD EKRANA */
 .dashboard-content {
-  width: 100%;                 /*zauzima cijelu širinu mobilnom ekrana */
+  width: 100%; /*zauzima cijelu širinu mobilnom ekrana */
   max-width: none;
-  margin: 0;                   /* Uklanjanje automatskog centriranja desktop sadržaja. */
-  padding: 16px 12px 28px;     /* Unutarnji razmak sadržaja od rubova mobilnog ekrana. */
- box-sizing: border-box;      /* Sprječavanje problema s box modelom kod širine i paddinga. */
+  margin: 0; /* Uklanjanje automatskog centriranja desktop sadržaja. */
+  padding: 16px 12px 28px; /* Unutarnji razmak sadržaja od rubova mobilnog ekrana. */
+  box-sizing: border-box; /* Sprječavanje problema s box modelom kod širine i paddinga. */
 }
 
 /* DOBRODOŠLICA */
@@ -340,7 +271,7 @@ function openClientDetails(client) {
   margin-bottom: 20px;
 }
 .welcome-title {
-  color: #BDC4D4; /* ivory */
+  color: #bdc4d4; /* ivory */
   font-size: 21px;
   font-weight: 600;
 }
@@ -382,7 +313,6 @@ function openClientDetails(client) {
   min-width: 78px;
   background: #fffff0;
   color: #111111;
-  
 }
 
 /* GLAVNI KONTEJNER KLIJENATA */
@@ -413,7 +343,7 @@ function openClientDetails(client) {
   background: #c10015;
 }
 .section-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 18px;
   font-weight: 600;
 }
@@ -425,14 +355,14 @@ function openClientDetails(client) {
   gap: 12px;
 }
 /* KARTICA KLIJENTA */
-.client-card { 
-  display: flex;                                   /* Kartica koristi horizontalni raspored. */
-  align-items: center;                             /* Vertikalno centriranje sadržaja kartice. */
-  gap: 10px;                                       /* Razmak između elemenata kartice. */
-  border: 1px solid rgba(189, 196, 212, 0.25);   /* Obrub kartice. */
-  border-radius: 12px;                             /* Zaobljenje rubova kartice. */
-  padding: 12px;                                   /* Unutarnji razmak kartice. */
-  min-height: 90px;                                /* Minimalna visina kartice. */
+.client-card {
+  display: flex; /* Kartica koristi horizontalni raspored. */
+  align-items: center; /* Vertikalno centriranje sadržaja kartice. */
+  gap: 10px; /* Razmak između elemenata kartice. */
+  border: 1px solid rgba(189, 196, 212, 0.25); /* Obrub kartice. */
+  border-radius: 12px; /* Zaobljenje rubova kartice. */
+  padding: 12px; /* Unutarnji razmak kartice. */
+  min-height: 90px; /* Minimalna visina kartice. */
 }
 
 /* IKONA */
@@ -450,20 +380,20 @@ function openClientDetails(client) {
   text-align: left;
 }
 .client-name {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 15px;
   font-weight: 600;
-  margin-bottom: 4px;   /* Razmak ispod imena. */
+  margin-bottom: 4px; /* Razmak ispod imena. */
 }
 .client-detail {
-  color: rgba(189, 196, 212, 0.8);   /* Boja dodatnih podataka klijenta. */
+  color: rgba(189, 196, 212, 0.8); /* Boja dodatnih podataka klijenta. */
   font-size: 13px;
-  margin-top: 2px;                     /* Mali razmak iznad podatka. */
+  margin-top: 2px; /* Mali razmak iznad podatka. */
 }
 
 /* GUMB */
 .client-actions {
-  flex: 0 0 auto;  
+  flex: 0 0 auto;
 }
 
 /* PRAZNO */
@@ -474,8 +404,7 @@ function openClientDetails(client) {
 }
 
 .client-actions .q-btn {
-  padding: 4px 8px;       /* Vertikalni unutarnji razmak gumba. */
-  font-size: 12px;        /* Veličina teksta gumba. */
+  padding: 4px 8px; /* Vertikalni unutarnji razmak gumba. */
+  font-size: 12px; /* Veličina teksta gumba. */
 }
-
 </style>

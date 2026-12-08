@@ -3,117 +3,106 @@
 
 //uvoz SQLite plugina
 import {
-  CapacitorSQLite,  //stvarni capacitor plugin koji komunicira s native sqlite dijelom androida
-  SQLiteConnection  //pomoćna klasa koja olakšava upravljanje sqlite konekcijama
-} from '@capacitor-community/sqlite';
+  CapacitorSQLite, //stvarni capacitor plugin koji komunicira s native sqlite dijelom androida
+  SQLiteConnection, //pomoćna klasa koja olakšava upravljanje sqlite konekcijama
+} from '@capacitor-community/sqlite'
 
 class DatabaseService {
-
- //spremat će se otvorena konekcija prema bazi
-  db = null;  //trenutno ovaj servis nema konekciju prema bazi
+  //spremat će se otvorena konekcija prema bazi
+  db = null //trenutno ovaj servis nema konekciju prema bazi
 
   // SQLiteConnection je pomoćni objekt koji upravlja konekcijama.
-  sqlite = new SQLiteConnection(CapacitorSQLite);  //objekt koji upravlja sql konekcijama
+  sqlite = new SQLiteConnection(CapacitorSQLite) //objekt koji upravlja sql konekcijama
 
   // INICIJALIZACIJA BAZE
 
-  async initializeDatabase() {   ///glavna metoda koju poziva src/boot/database.js
+  async initializeDatabase() {
+    ///glavna metoda koju poziva src/boot/database.js
 
-    console.log('A. Pokretanje SQLite inicijalizacije...');
+    console.log('A. Pokretanje SQLite inicijalizacije...')
     // Provjera stanja postojećih sql konekcija
     //Provjera jesu li postojeće sqlite konekcije i dalje konzistentne, znači da javascript/quasar dio app uspješno komunicira s native capacitor sqlite pluginom
-    const consistency = await this.sqlite.checkConnectionsConsistency();    //await radi čekanja da se prvo ovo izvrši prije nastavljanja na druge operacije
+    const consistency = await this.sqlite.checkConnectionsConsistency() //await radi čekanja da se prvo ovo izvrši prije nastavljanja na druge operacije
 
-    console.log('B. Provjera SQLite konekcije:', consistency);
+    console.log('B. Provjera SQLite konekcije:', consistency)
 
     //provjera postoji li već konekcija prema gymMetrics bazi //provjera postoji li gymMetrics
-    const connectionExists =
-      await this.sqlite.isConnection(
-        'gymMetrics',
-        false  //označava da se ne traži read-only konekcija
-      );
+    const connectionExists = await this.sqlite.isConnection(
+      'gymMetrics',
+      false, //označava da se ne traži read-only konekcija
+    )
 
-    console.log('C. Postoji li već konekcija:', connectionExists);
+    console.log('C. Postoji li već konekcija:', connectionExists)
 
-     //ako konekcija već postoji, ne stvara se nova konkecija umjesto toga dohvaća se postojeća
+    //ako konekcija već postoji, ne stvara se nova konkecija umjesto toga dohvaća se postojeća
     if (connectionExists.result) {
-      console.log( 'D. Dohvaćanje postojeće konekcije...' );
+      console.log('D. Dohvaćanje postojeće konekcije...')
 
-      this.db =                                //tu se sprema stvarna/postojeća konekcija 
-        await this.sqlite.retrieveConnection(   //retrieve connection služi za dohvat postojeće konekcije za gymMetrics
+      this.db = //tu se sprema stvarna/postojeća konekcija
+        await this.sqlite.retrieveConnection(
+          //retrieve connection služi za dohvat postojeće konekcije za gymMetrics
           'gymMetrics',
-          false
-        );
+          false,
+        )
     } //if zagrada
-    else {  //ako konekcija uopće ne postoji onda se stvara nova konekcija
+    else {
+      //ako konekcija uopće ne postoji onda se stvara nova konekcija
 
-      console.log(
-        'D. Kreiranje nove konekcije...'
-      );
+      console.log('D. Kreiranje nove konekcije...')
 
-      this.db =    //nova konekcija s parametrima:
-        await this.sqlite.createConnection(   //createConnection kreira novu konekciju
-          'gymMetrics',     //ime baze
-          false,            ///nije read-only
+      this.db = //nova konekcija s parametrima:
+        await this.sqlite.createConnection(
+          //createConnection kreira novu konekciju
+          'gymMetrics', //ime baze
+          false, ///nije read-only
           'no-encryption', //baza nije šifrirana
-          1,                ///verzija baze
-          false             ///nije read-only
-        );
+          1, ///verzija baze
+          false, ///nije read-only
+        )
     } //else zagrada
 
-    console.log('E. Konekcija kreirana/dohvaćena.');
+    console.log('E. Konekcija kreirana/dohvaćena.')
 
-     //otvara se baza
-    await this.db.open();   //sad tek se stvarno otvara baza kako bi se nad njom izvršale sql naredbe --> prethodno je samo izrada/dohvat konekcije
+    //otvara se baza
+    await this.db.open() //sad tek se stvarno otvara baza kako bi se nad njom izvršale sql naredbe --> prethodno je samo izrada/dohvat konekcije
 
-    console.log( 'F. Baza gymMetrics otvorena.' );
+    console.log('F. Baza gymMetrics otvorena.')
 
-    await this.db.execute('PRAGMA foreign_keys = ON'); //uključuje provjeru FK ograničenja
-    console.log('F.1 FK provjera uključena');
+    await this.db.execute('PRAGMA foreign_keys = ON') //uključuje provjeru FK ograničenja
+    console.log('F.1 FK provjera uključena')
 
-    await this.createTables(); //kreira tablice
+    await this.createTables() //kreira tablice
 
-    console.log('G. Sve SQLite tablice uspješno kreirane/provjerene.');
+    console.log('G. Sve SQLite tablice uspješno kreirane/provjerene.')
 
     //poziv metode koja provjerava postoje li seed podaci i unosi ih u bazu ako ne postoje
-    await this.insertSeedData(); //this -- insertSeedData() pripada istoj klasi kao i initializeDatabase() //poziva se metoda ove klase
+    await this.insertSeedData() //this -- insertSeedData() pripada istoj klasi kao i initializeDatabase() //poziva se metoda ove klase
 
     //privremena provjera ako su seed podaci stvarno upisani
-    const result = await this.db.query(
-        'SELECT COUNT(*) AS broj FROM Vjezbe'
-    ); //const result zagrada
-    console.log('Broj vježbi:', result.values);
-    const result1 = await this.db.query(
-        'SELECT COUNT(*) AS broj FROM Grupa_ciljeva'
-    ); //result1 zagrada
-    console.log('Broj grupa ciljeva:', result1.values);
-     const result2 = await this.db.query(
-        'SELECT COUNT(*) AS broj FROM Vrsta_treninga'
-    ); //result1 zagrada
-    console.log('Broj vrsta treninga:', result2.values);
-     const result3 = await this.db.query(
-        'SELECT COUNT(*) AS broj FROM Vrsta_mjerenja'
-    ); //result1 zagrada
-    console.log('Broj vrsta mjerenja:', result3.values);
-     const result4 = await this.db.query(
-        'SELECT COUNT(*) AS broj FROM Parametar_krvne_slike'
-    ); //result1 zagrada
-    console.log('Broj parametara krvne slike:', result4.values);
+    const result = await this.db.query('SELECT COUNT(*) AS broj FROM Vjezbe') //const result zagrada
+    console.log('Broj vježbi:', result.values)
+    const result1 = await this.db.query('SELECT COUNT(*) AS broj FROM Grupa_ciljeva') //result1 zagrada
+    console.log('Broj grupa ciljeva:', result1.values)
+    const result2 = await this.db.query('SELECT COUNT(*) AS broj FROM Vrsta_treninga') //result1 zagrada
+    console.log('Broj vrsta treninga:', result2.values)
+    const result3 = await this.db.query('SELECT COUNT(*) AS broj FROM Vrsta_mjerenja') //result1 zagrada
+    console.log('Broj vrsta mjerenja:', result3.values)
+    const result4 = await this.db.query('SELECT COUNT(*) AS broj FROM Parametar_krvne_slike') //result1 zagrada
+    console.log('Broj parametara krvne slike:', result4.values)
 
-   //console od prije dodane privremene provjere
-    console.log('H. Seed podaci uspješno provjereni/uneseni.');
+    //console od prije dodane privremene provjere
+    console.log('H. Seed podaci uspješno provjereni/uneseni.')
 
     // Dohvaćamo popis tablica koje postoje u bazi iz SQLite plugin-a
-    const tables = await this.db.getTableList();
+    const tables = await this.db.getTableList()
 
-    console.log('I. Tablice u bazi:', tables);
+    console.log('I. Tablice u bazi:', tables)
 
-    console.log('J. SQLite inicijalizacija završena.');
-
+    console.log('J. SQLite inicijalizacija završena.')
   } //async initializeDatabase zagrada
-  
-   /*         KREIRANJE TABLICA BAZE       */
-  
+
+  /*         KREIRANJE TABLICA BAZE       */
+
   async createTables() {
     //TRENERI
     await this.db.execute(` 
@@ -126,9 +115,9 @@ class DatabaseService {
             Lozinka TEXT NOT NULL
         
         ); 
-    `);  //trener tablica zagrada
+    `) //trener tablica zagrada
 
-    await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Klijenti (
                 ID_klijenta INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_trenera INTEGER NOT NULL,
@@ -148,44 +137,44 @@ class DatabaseService {
                     ON DELETE RESTRICT
             );
 
-       ` ); //zagrada await this.db.execute tablica klijenti
+       `) //zagrada await this.db.execute tablica klijenti
 
-        await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Grupa_ciljeva (
                 ID_ciljeva INTEGER PRIMARY KEY AUTOINCREMENT, 
                 Naziv_cilja TEXT NOT NULL UNIQUE,              -- Naziv cilja mora biti jedinstven u tablici Grupa_ciljeva kako bi se u seed podacima izbjeglo duplikate (pr. da se kod stvaranja ne ponovi ponovno da se kreira isti cilj) 
                 Opis_cilja TEXT
             ); 
 
-       ` ); //zagrada await this.db.execute tablica GRUPA CILJEVA
+       `) //zagrada await this.db.execute tablica GRUPA CILJEVA
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Vrsta_mjerenja (
                 ID_vrsta_mjerenja INTEGER PRIMARY KEY AUTOINCREMENT, 
                 Naziv_mjerenja TEXT NOT NULL UNIQUE,                   -- Naziv mjerenja mora biti jedinstven u tablici Vrsta_mjerenja kako bi se u seed podacima izbjeglo duplikate (pr. da se kod stvaranja ne ponovi ponovno da se kreira isti naziv mjerenja) 
                 Mjerna_jedinica TEXT NOT NULL
             ); 
 
-       ` ); //zagrada await this.db.execute tablica VRSTA MJERENJA
+       `) //zagrada await this.db.execute tablica VRSTA MJERENJA
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Vrsta_testova (
                 ID_vrsta_testa INTEGER PRIMARY KEY AUTOINCREMENT, 
                 Naziv_testa TEXT NOT NULL UNIQUE,                   -- Naziv testa mora biti jedinstven u tablici Vrsta_testova kako bi se u seed podacima izbjeglo duplikate (pr. da se kod stvaranja ne ponovi ponovno da se kreira isti naziv testa) 
                 Mjerna_jedinica_testa TEXT NOT NULL
             ); 
 
-       ` ); //zagrada await this.db.execute tablica VRSTA TESTOVA
+       `) //zagrada await this.db.execute tablica VRSTA TESTOVA
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Vrsta_treninga (
                 ID_vrsta_treninga INTEGER PRIMARY KEY AUTOINCREMENT, 
                 Vrsta_treninga TEXT NOT NULL UNIQUE                    -- Vrsta treninga mora biti jedinstvena u tablici Vrsta_treninga kako bi se u seed podacima izbjeglo duplikate (pr. da se kod stvaranja ne ponovi ponovno da se kreira ista vrsta treninga) 
             ); 
 
-       ` ); //zagrada await this.db.execute tablica VRSTA TRENINGA
+       `) //zagrada await this.db.execute tablica VRSTA TRENINGA
 
-        await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Vjezbe (
                 ID_vjezbe INTEGER PRIMARY KEY AUTOINCREMENT, 
                 Naziv_vjezbe TEXT NOT NULL UNIQUE,                   -- Naziv vježbe mora biti jedinstven u tablici Vjezbe kako bi se u seed podacima izbjeglo duplikate (pr. da se kod stvaranja ne ponovi ponovno da se kreira isti naziv vježbe) 
@@ -193,9 +182,9 @@ class DatabaseService {
                 Default_vjezba INTEGER NOT NULL DEFAULT 0
             ); 
 
-       ` ); //zagrada await this.db.execute tablica VJEŽBE
+       `) //zagrada await this.db.execute tablica VJEŽBE
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Parametar_krvne_slike (
                 ID_parametra_krvne_slike INTEGER PRIMARY KEY AUTOINCREMENT, 
                 Naziv_parametra_ks TEXT NOT NULL UNIQUE,                      -- Naziv parametra krvne slike mora biti jedinstven u tablici Parametar_krvne_slike kako bi se u seed podacima izbjeglo duplikate (pr. da se kod stvaranja ne ponovi ponovno da se kreira isti naziv parametra krvne slike) 
@@ -204,9 +193,9 @@ class DatabaseService {
                 Ref_max REAL
             ); 
 
-       ` ); //zagrada await this.db.execute tablica PARAMETAR KS
+       `) //zagrada await this.db.execute tablica PARAMETAR KS
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Prehrana (
                 ID_prehrane INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_klijenta INTEGER NOT NULL,
@@ -223,9 +212,9 @@ class DatabaseService {
                     ON DELETE CASCADE
             ); 
 
-       ` ); //zagrada await this.db.execute tablica PREHRANA
+       `) //zagrada await this.db.execute tablica PREHRANA
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Zdravstveno_stanje (
                 ID_zd_stanja INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_klijenta INTEGER NOT NULL,
@@ -243,9 +232,9 @@ class DatabaseService {
                     ON DELETE CASCADE
             ); 
 
-       ` ); //zagrada await this.db.execute tablica ZD STANJE
+       `) //zagrada await this.db.execute tablica ZD STANJE
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Ciljevi_klijenta (
                 ID_ciljeva_klijenta INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_klijenta INTEGER NOT NULL,
@@ -265,9 +254,9 @@ class DatabaseService {
                 
             ); 
 
-       ` ); //zagrada await this.db.execute tablica CILJEVI KLIJENTA
+       `) //zagrada await this.db.execute tablica CILJEVI KLIJENTA
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Mjerenja_klijenta (
                 ID_mjere_klijenta INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_klijenta INTEGER NOT NULL,
@@ -286,9 +275,9 @@ class DatabaseService {
                     ON DELETE RESTRICT
             ); 
 
-       ` ); //zagrada await this.db.execute tablica MJERENJA KLIJENTA
+       `) //zagrada await this.db.execute tablica MJERENJA KLIJENTA
 
-         await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Testovi_klijenta (
                 ID_testa_klijenta INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_klijenta INTEGER NOT NULL,
@@ -308,9 +297,9 @@ class DatabaseService {
                     ON DELETE RESTRICT
             ); 
 
-       ` ); //zagrada await this.db.execute tablica TESTOVI KLIJENTA
+       `) //zagrada await this.db.execute tablica TESTOVI KLIJENTA
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Trening_klijenta (
                 ID_treninga_klijenta INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_klijenta INTEGER NOT NULL,
@@ -330,9 +319,9 @@ class DatabaseService {
                     ON DELETE RESTRICT
             ); 
 
-       ` ); //zagrada await this.db.execute tablica TRENING KLIJENTA
+       `) //zagrada await this.db.execute tablica TRENING KLIJENTA
 
-          await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Vjezba_vrste_treninga (
                 ID_vjezba_vrsta_treninga INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_vrsta_treninga INTEGER NOT NULL,
@@ -351,9 +340,9 @@ class DatabaseService {
                 UNIQUE (ID_vrsta_treninga, ID_vjezbe)  -- Dodano ograničenje jedinstvenosti za kombinaciju ID_vrsta_treninga i ID_vjezbe kako bi se spriječilo dupliciranje vježbi za istu vrstu treninga (SEED PODACI) - da se za istu vrstu treninga ne bi unijela dvaput ista vježba (pr. bench press, gornji dio, bench press gornji dio)
             ); 
 
-       ` ); //zagrada await this.db.execute tablica VJEŽBA VRSTE TRENINGA
+       `) //zagrada await this.db.execute tablica VJEŽBA VRSTE TRENINGA
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Vjezbe_treninga_klijenta (
                 ID_vjezbe_treninga_klijenta INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_treninga_klijenta INTEGER NOT NULL,
@@ -372,9 +361,9 @@ class DatabaseService {
                 UNIQUE (ID_treninga_klijenta, ID_vjezbe)  -- Dodano ograničenje jedinstvenosti za kombinaciju ID_treninga_klijenta i ID_vjezbe kako bi se spriječilo dupliciranje vježbi za isti trening klijenta (SEED PODACI) - da se za isti trening klijenta ne bi unijela dvaput ista vježba 
             ); 
 
-       ` ); //zagrada await this.db.execute tablica VJEŽBE TRENINGA KLIJENTA
+       `) //zagrada await this.db.execute tablica VJEŽBE TRENINGA KLIJENTA
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Vrijednost_krvne_slike (
                 ID_vrijednosti_krvne_slike INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_klijenta INTEGER NOT NULL,
@@ -393,9 +382,9 @@ class DatabaseService {
                     ON DELETE RESTRICT
             ); 
 
-       ` ); //zagrada await this.db.execute tablica VRIJEDNOST KS
+       `) //zagrada await this.db.execute tablica VRIJEDNOST KS
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Termini (
                 ID_termina INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_trenera INTEGER NOT NULL,
@@ -408,9 +397,9 @@ class DatabaseService {
                     ON DELETE RESTRICT
             ); 
 
-       ` ); //zagrada await this.db.execute tablica TERMINI
+       `) //zagrada await this.db.execute tablica TERMINI
 
-       await this.db.execute( `
+    await this.db.execute(`
             CREATE TABLE IF NOT EXISTS Termini_klijenta (
                 ID_termina_klijenta INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ID_termina INTEGER NOT NULL,
@@ -429,44 +418,41 @@ class DatabaseService {
                 UNIQUE (ID_termina, ID_klijenta)  -- Dodano ograničenje jedinstvenosti za kombinaciju ID_termina i ID_klijenta kako bi se spriječilo dupliciranje termina za istog klijenta (SEED PODACI) - da se za isti termin ne bi unio dvaput isti klijent
             ); 
 
-       ` ); //zagrada await this.db.execute tablica TERMINI KLIJENTA
-
+       `) //zagrada await this.db.execute tablica TERMINI KLIJENTA
   } //async createTables zagrada
 
   //metoda za provjeru i unos početnih seed podataka
-    async insertSeedData() {
+  async insertSeedData() {
+    //ispisuje poruku da je pokrenut postupak provjere seed podataka
+    console.log('H.1 Pokretanje provjere seed podataka...')
 
-        //ispisuje poruku da je pokrenut postupak provjere seed podataka
-        console.log('H.1 Pokretanje provjere seed podataka...');
+    //metoda za unos grupe ciljeva
+    await this.insertSeedGrupaCiljeva()
 
-        //metoda za unos grupe ciljeva
-        await this.insertSeedGrupaCiljeva();
-        
-        //metoda za unos vrste mjerenja
-        await this.insertSeedVrstaMjerenja();   
+    //metoda za unos vrste mjerenja
+    await this.insertSeedVrstaMjerenja()
 
-        //metoda za unos vrste testova
-        await this.insertSeedVrstaTestova();
+    //metoda za unos vrste testova
+    await this.insertSeedVrstaTestova()
 
-        //metoda za unos vrste treninga
-        await this.insertSeedVrstaTreninga();
+    //metoda za unos vrste treninga
+    await this.insertSeedVrstaTreninga()
 
-        //metoda za unos vježbi
-        await this.insertSeedVjezbe();
+    //metoda za unos vježbi
+    await this.insertSeedVjezbe()
 
-        //metoda za unos vježbi po vrsti treninga
-        await this.insertSeedVjezbaVrsteTreninga();
+    //metoda za unos vježbi po vrsti treninga
+    await this.insertSeedVjezbaVrsteTreninga()
 
-        //metoda za unos parametara krvne slike
-        await this.insertSeedParametarKrvneSlike();
+    //metoda za unos parametara krvne slike
+    await this.insertSeedParametarKrvneSlike()
 
-        console.log('H.2 Seed podaci provjereni i uneseni ako je potrebno.');
+    console.log('H.2 Seed podaci provjereni i uneseni ako je potrebno.')
+  } //async insertSeedData zagrada
 
-    }; //async insertSeedData zagrada
-
-    async insertSeedGrupaCiljeva() {
-         //insert or ignore -- ako već postoji, neće se unositi duplikat
-        await this.db.execute(`
+  async insertSeedGrupaCiljeva() {
+    //insert or ignore -- ako već postoji, neće se unositi duplikat
+    await this.db.execute(`
             INSERT OR IGNORE INTO Grupa_ciljeva (Naziv_cilja, Opis_cilja) VALUES
             ('Gubitak masnog tkiva', 'Smanjenje postotka masti u tijelu'),
             ('Hipertrofija', 'Izgradnja mišićne mase.'),
@@ -474,11 +460,11 @@ class DatabaseService {
             ('Mobilnost i fleksibilnost', 'Proširenje aktivnog i pasivnog opsega pokreta'),
             ('Sportska rehabilitacija', 'Povratak punoj funkciji zgloba ili mišića nakon ozljede.');
     
-         `); //insert zagrada
-    } //async insertSeedGrupaCiljeva zagrada
+         `) //insert zagrada
+  } //async insertSeedGrupaCiljeva zagrada
 
-    async insertSeedVrstaMjerenja() {
-        await this.db.execute(`
+  async insertSeedVrstaMjerenja() {
+    await this.db.execute(`
             INSERT OR IGNORE INTO Vrsta_mjerenja (Naziv_mjerenja, Mjerna_jedinica) VALUES 
             ('Težina', 'kg'),
             ('Obujam bokova', 'cm'),
@@ -486,11 +472,11 @@ class DatabaseService {
             ('Obujam prsa', 'cm'),
             ('Obujam nadlaktice', 'cm');
 
-         `); //insert zagrada
-    } //async insertSeedVrstaMjerenja zagrada
+         `) //insert zagrada
+  } //async insertSeedVrstaMjerenja zagrada
 
-    async insertSeedVrstaTestova() {
-        await this.db.execute(`
+  async insertSeedVrstaTestova() {
+    await this.db.execute(`
             INSERT OR IGNORE INTO Vrsta_testova (Naziv_testa, Mjerna_jedinica_testa) VALUES 
             ('Skok u dalj', 'm'),
             ('Skok u vis', 'cm'),
@@ -498,11 +484,11 @@ class DatabaseService {
             ('Sprint 100m', 'm'),
             ('Plank', 'sec'),
             ('Izdržaj mrtvo vješanje', 'sec');
-            `); //insert zagrada
-    } //async insertSeedVrstaTestova zagrada
+            `) //insert zagrada
+  } //async insertSeedVrstaTestova zagrada
 
-    async insertSeedVrstaTreninga() {
-        await this.db.execute(`
+  async insertSeedVrstaTreninga() {
+    await this.db.execute(`
             INSERT OR IGNORE INTO Vrsta_treninga (Vrsta_treninga) VALUES 
             ('Gornji dio'),          --ID 1
             ('Donji dio'),           --ID 2
@@ -510,11 +496,11 @@ class DatabaseService {
             ('Kondicijski trening'), --ID 4
             ('Ciklički trening'),    --ID 5
             ('Trening mobilnosti');  --ID 6
-            `); //insert zagrada
-    } //async insertSeedVrstaTreninga zagrada
+            `) //insert zagrada
+  } //async insertSeedVrstaTreninga zagrada
 
-    async insertSeedVjezbe() {
-        await this.db.execute(`
+  async insertSeedVjezbe() {
+    await this.db.execute(`
             INSERT OR IGNORE INTO Vjezbe (Naziv_vjezbe, Misicna_skupina, Default_vjezba) VALUES 
             ('Bench press', 'Prsa', 1),
             ('Incline bench press', 'Prsa', 1),
@@ -628,11 +614,11 @@ class DatabaseService {
             ('Thread the needle stretch', 'Tijelo', 1),
             ('Shoulder pass-throughs štap', 'Ramena', 1);
 
-            `); //insert zagrada
-    } //async insertSeedVjezbe zagrada
+            `) //insert zagrada
+  } //async insertSeedVjezbe zagrada
 
-    async insertSeedVjezbaVrsteTreninga() {
-        await this.db.execute(`
+  async insertSeedVjezbaVrsteTreninga() {
+    await this.db.execute(`
             INSERT OR IGNORE INTO Vjezba_vrste_treninga (ID_vrsta_treninga, ID_vjezbe) VALUES 
             (1, 1), -- Bench press za Gornji dio 
             (3, 1), -- Bench press za cijelo tijelo 
@@ -870,11 +856,11 @@ class DatabaseService {
             (6, 111), -- shoulder pass-throughs štap za trening mobilnosti
             (1, 111), -- shoulder pass-throughs štap za gornji dio
             (3, 111);  -- shoulder pass-throughs štap za cijelo tijelo
-            `); //insert zagrada
-    } //async insertSeedVjezbaVrsteTreninga zagrada
+            `) //insert zagrada
+  } //async insertSeedVjezbaVrsteTreninga zagrada
 
-    async insertSeedParametarKrvneSlike() {
-        await this.db.execute(`
+  async insertSeedParametarKrvneSlike() {
+    await this.db.execute(`
             INSERT OR IGNORE INTO Parametar_krvne_slike (Naziv_parametra_ks, Jedinica_parametra_ks, Ref_min, Ref_max) VALUES 
             ('K Leukociti_Lkc', 'x 10e9/L', 3.4, 9.7),
             ('K Neutrofilni granulociti', 'x 10e9/L', 2.1, 6.5),
@@ -929,13 +915,12 @@ class DatabaseService {
             ('Vitamin D3', 'nmol/L', 75, 150),
             ('Vitamin B12', 'pmol/L', 200, 900);
 
-            `); //insert zagrada
-    } //async insertSeedParametarKrvneSlike zagrada
-    
+            `) //insert zagrada
+  } //async insertSeedParametarKrvneSlike zagrada
 } //Class DatabaseService zagrada
 
 // Jedna instanca servisa za cijelu aplikaciju.
-const databaseService = new DatabaseService();
+const databaseService = new DatabaseService()
 
 // Omogućuje drugim datotekama da koriste isti databaseService objekt.
-export default databaseService;
+export default databaseService

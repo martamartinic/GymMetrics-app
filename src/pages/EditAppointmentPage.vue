@@ -1,10 +1,9 @@
-<!-- EKRAN ZA UREĐIVANJE TERMINA --> <!-- EKRAN ZA UREĐIVANJE POSTOJEĆEG TERMINA -->
+<!-- EKRAN ZA UREĐIVANJE TERMINA -->
+<!-- EKRAN ZA UREĐIVANJE POSTOJEĆEG TERMINA -->
 
 <template>
   <q-page class="edit-appointment-page">
-
     <div class="edit-appointment-content">
-
       <!-- ZAGLAVLJE EKRANA -->
       <div class="page-header">
         <div class="page-title">UREĐIVANJE TERMINA</div>
@@ -21,20 +20,12 @@
       </div>
 
       <!-- LOADING -->
-      <div v-if="loadingAppointment" class="loading-message">
-        Učitavanje podataka termina...
-      </div>
+      <div v-if="loadingAppointment" class="loading-message">Učitavanje podataka termina...</div>
 
       <!-- FORMA ZA UREĐIVANJE -->
-      <q-form
-        v-else-if="appointment"
-        class="edit-form"
-        @submit.prevent="saveAppointment"
-      >
-
+      <q-form v-else-if="appointment" class="edit-form" @submit.prevent="saveAppointment">
         <!-- OKVIR S PODACIMA TERMINA -->
         <div class="appointment-details-box">
-
           <!-- DATUM TERMINA -->
           <div class="detail-field">
             <div class="detail-label">Datum termina:</div>
@@ -65,28 +56,19 @@
               color="primary"
               type="time"
               label="Vrijeme"
-              :rules="[value => !!value || 'Vrijeme termina je obavezno']"
+              :rules="[(value) => !!value || 'Vrijeme termina je obavezno']"
             />
           </div>
-
         </div>
 
         <!-- POPIS KLIJENATA -->
         <div class="clients-section">
-
           <div class="section-title">KLIJENTI NA TERMINU:</div>
 
           <div class="clients-list-box">
-
-            <div
-              v-if="loadingClients"
-              class="loading-message"
-            >
-              Učitavanje klijenata...
-            </div>
+            <div v-if="loadingClients" class="loading-message">Učitavanje klijenata...</div>
 
             <template v-else>
-
               <q-checkbox
                 v-for="client in clients"
                 :key="client.id"
@@ -98,17 +80,11 @@
                 class="client-checkbox"
               />
 
-              <div
-                v-if="clients.length === 0"
-                class="empty-clients-message"
-              >
+              <div v-if="clients.length === 0" class="empty-clients-message">
                 Nema dostupnih klijenata
               </div>
-
             </template>
-
           </div>
-
         </div>
 
         <!-- GUMB ZA SPREMANJE PROMJENA -->
@@ -124,24 +100,15 @@
             :disable="loadingClients"
           />
         </div>
-
       </q-form>
 
       <!-- TERMIN NIJE PRONAĐEN -->
-      <div
-        v-else
-        class="loading-message"
-      >
-        Termin nije pronađen
-      </div>
-
+      <div v-else class="loading-message">Termin nije pronađen</div>
     </div>
-
   </q-page>
 </template>
 
 <script setup>
-
 // UVOZ VUE FUNKCIJA
 import { computed, onMounted, ref } from 'vue'
 
@@ -220,8 +187,8 @@ function closePage() {
       path: '/dashboard/calendar',
       query: {
         date: route.query.date,
-        view: 'day'
-      }
+        view: 'day',
+      },
     })
     return
   } //if zagrada
@@ -230,8 +197,8 @@ function closePage() {
     path: `/dashboard/calendar/appointment/${appointmentId}`,
     query: {
       date: route.query.date,
-      view: 'day'
-    }
+      view: 'day',
+    },
   })
 } // closePage zagrada
 
@@ -243,7 +210,7 @@ async function loadAppointment() {
     Notify.create({
       type: 'negative',
       message: 'Podaci termina nisu valjani',
-      position: 'top'
+      position: 'top',
     })
     return
   } //if zagrada
@@ -252,16 +219,13 @@ async function loadAppointment() {
 
   try {
     // DOHVAT POSTOJEĆEG TERMINA
-    appointment.value = await appointmentService.getAppointmentById(
-      appointmentId,
-      trainerId.value
-    )
+    appointment.value = await appointmentService.getAppointmentById(appointmentId, trainerId.value)
 
     if (!appointment.value) {
       Notify.create({
         type: 'negative',
         message: 'Termin nije pronađen',
-        position: 'top'
+        position: 'top',
       })
       return
     } // if zagrada
@@ -271,16 +235,14 @@ async function loadAppointment() {
     appointmentTime.value = appointment.value.time || ''
 
     // OZNAČAVANJE KLIJENATA KOJI SU VEĆ NA TERMINU
-    selectedClientIds.value = appointment.value.clients.map(
-      client => Number(client.id)
-    )
+    selectedClientIds.value = appointment.value.clients.map((client) => Number(client.id))
   } catch (error) {
     console.error('Greška pri učitavanju termina:', error)
 
     Notify.create({
       type: 'negative',
       message: error.message || 'Greška pri učitavanju termina',
-      position: 'top'
+      position: 'top',
     })
   } finally {
     loadingAppointment.value = false
@@ -289,19 +251,19 @@ async function loadAppointment() {
 
 // FUNKCIJA ZA DOHVAT SVIH KLIJENATA TRENERA
 async function loadClients() {
-  if (!trainerId.value) { return }
+  if (!trainerId.value) {
+    return
+  }
 
   loadingClients.value = true
 
   try {
-    clients.value = await appointmentService.getClientsForTrainer(
-      trainerId.value
-    )
+    clients.value = await appointmentService.getClientsForTrainer(trainerId.value)
 
     // OSIGURAVANJE NUMERIČKOG FORMATA ID-EVA
-    clients.value = clients.value.map(client => ({
+    clients.value = clients.value.map((client) => ({
       ...client,
-      id: Number(client.id)
+      id: Number(client.id),
     }))
   } catch (error) {
     console.error('Greška pri učitavanju klijenata:', error)
@@ -309,7 +271,7 @@ async function loadClients() {
     Notify.create({
       type: 'negative',
       message: error.message || 'Greška pri učitavanju klijenata',
-      position: 'top'
+      position: 'top',
     })
   } finally {
     loadingClients.value = false
@@ -331,7 +293,7 @@ async function saveAppointment() {
     Notify.create({
       type: 'warning',
       message: dateValidation,
-      position: 'top'
+      position: 'top',
     })
     return
   } //if zagrada
@@ -341,7 +303,7 @@ async function saveAppointment() {
     Notify.create({
       type: 'warning',
       message: 'Vrijeme početka termina je obavezno',
-      position: 'top'
+      position: 'top',
     })
     return
   } //if zagrada
@@ -351,7 +313,7 @@ async function saveAppointment() {
     Notify.create({
       type: 'warning',
       message: 'Odaberite barem jednog klijenta',
-      position: 'top'
+      position: 'top',
     })
     return
   } //if zagrada
@@ -365,13 +327,13 @@ async function saveAppointment() {
       trainerId: trainerId.value,
       date: appointmentDate.value.trim(),
       time: appointmentTime.value,
-      clientIds: selectedClientIds.value
+      clientIds: selectedClientIds.value,
     })
 
     Notify.create({
       type: 'positive',
       message: 'Termin je uspješno ažuriran',
-      position: 'top'
+      position: 'top',
     })
 
     // POVRATAK NA DETALJE ISTOG TERMINA
@@ -379,8 +341,8 @@ async function saveAppointment() {
       path: `/dashboard/calendar/appointment/${appointmentId}`,
       query: {
         date: appointmentDate.value.trim(),
-        view: 'day'
-      }
+        view: 'day',
+      },
     }) //router.replace zagrada
   } catch (error) {
     console.error('Greška pri ažuriranju termina:', error)
@@ -389,7 +351,7 @@ async function saveAppointment() {
       type: 'negative',
       message: error.message || 'Greška pri ažuriranju termina',
       position: 'top',
-      timeout: 5000
+      timeout: 5000,
     })
   } finally {
     saving.value = false
@@ -406,11 +368,9 @@ onMounted(async () => {
     await loadClients()
   } //if zagrada
 }) //onMounted zagrada
-
 </script>
 
 <style scoped>
-
 /* CIJELI EKRAN */
 .edit-appointment-page {
   height: 100%;
@@ -436,7 +396,7 @@ onMounted(async () => {
 
 /* NASLOV */
 .page-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 20px;
   font-weight: 600;
   text-align: center;
@@ -446,7 +406,7 @@ onMounted(async () => {
 .close-button {
   position: absolute;
   right: 0;
-  color: #BDC4D4;
+  color: #bdc4d4;
   width: 38px;
   height: 38px;
 }
@@ -474,7 +434,7 @@ onMounted(async () => {
 
 /* NAZIV POLJA */
 .detail-label {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   font-weight: 800;
   margin-bottom: 8px;
@@ -487,7 +447,7 @@ onMounted(async () => {
 
 /* NASLOV KLIJENATA */
 .section-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 15px;
   font-weight: 600;
   margin-bottom: 12px;
@@ -506,7 +466,7 @@ onMounted(async () => {
 .client-checkbox {
   display: flex;
   min-height: 48px;
-  color: #FFFFFF;
+  color: #ffffff;
   border-bottom: 1px solid rgba(189, 196, 212, 0.18);
 }
 
@@ -518,7 +478,7 @@ onMounted(async () => {
 /* PORUKE UČITAVANJA I PRAZNOG POPISA */
 .loading-message,
 .empty-clients-message {
-  color: #A8B9CC;
+  color: #a8b9cc;
   font-size: 14px;
   text-align: center;
   padding: 20px 8px;
@@ -532,9 +492,8 @@ onMounted(async () => {
 /* GUMB SPREMI */
 .save-button {
   width: 100%;
-    min-height: 46px;
-    background: #BDC4D4;
-    font-weight: 700;
+  min-height: 46px;
+  background: #bdc4d4;
+  font-weight: 700;
 }
-
 </style>

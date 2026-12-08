@@ -12,9 +12,11 @@ class ClientService {
 
   //FUNKCIJA ZA AŽURIRANJE STATUS KLIJENTA ((NE)AKTIVAN) PREMA TRENINGU U ZADNJIH 30 DANA
   async updateClientActivityStatus(trainerId = null, clientId = null) {
-     const db = this.getDatabase() // Dohvat otvorene baze
+    const db = this.getDatabase() // Dohvat otvorene baze
 
-    if (!db) { throw new Error('SQLite baza nije otvorena.') } // if zagrada
+    if (!db) {
+      throw new Error('SQLite baza nije otvorena.')
+    } // if zagrada
 
     // Status je aktivan ako postoji trening/test danas ili u prethodnih 29 kalendarskih dana.
     let sql = ` UPDATE Klijenti  SET Aktivan_flag = CASE
@@ -54,12 +56,11 @@ class ClientService {
 
   // FUNKCIJA ZA DOHVAT SVIH KLIJENATA TRENERA (DASHBOARD):
   async getClientsForTrainer(trainerId) {
-
     const db = this.getDatabase() //Dohvat otvorene baze
 
     //provjera je li baza otvorena
-    if (!db) { 
-      throw new Error('SQLite baza nije otvorena.' ) //prekid funkcije ako baza nije otvorena
+    if (!db) {
+      throw new Error('SQLite baza nije otvorena.') //prekid funkcije ako baza nije otvorena
     } //if zagrada
 
     //provjera postoji li ID trenera
@@ -87,29 +88,29 @@ class ClientService {
       FROM Klijenti
       WHERE ID_trenera = ?
       ORDER BY Ime_klijenta, Prezime_klijenta;
-      `, [trainerId]
+      `,
+      [trainerId],
     ) //const rezultat zagrada
 
     //pretvaranje sql podataka u objekte koje koristi vue aplikacija
-    return (rezultat.values || []).map( client => ({
-        //mapiranje sql id-a na javascript ID
-        id: client.ID_klijenta,
-        firstName: client.Ime_klijenta, //mapiranje imena klijenta
-        lastName: client.Prezime_klijenta,
-        gender: client.Spol,
-        contact: client.Kontakt,
-        height: client.Visina_cm,
-        startingWeight: client.Pocetna_tezina_kg,
-        experience: client.Iskustvo,
-        note: client.Napomena,
-        //pretvaranje sqlite flag-a u javascriptov boolean
-        active: Number(client.Aktivan_flag) === 1 // SQLite 1/0 pretvara se u boolean
-      })) //return zagrada
-
+    return (rezultat.values || []).map((client) => ({
+      //mapiranje sql id-a na javascript ID
+      id: client.ID_klijenta,
+      firstName: client.Ime_klijenta, //mapiranje imena klijenta
+      lastName: client.Prezime_klijenta,
+      gender: client.Spol,
+      contact: client.Kontakt,
+      height: client.Visina_cm,
+      startingWeight: client.Pocetna_tezina_kg,
+      experience: client.Iskustvo,
+      note: client.Napomena,
+      //pretvaranje sqlite flag-a u javascriptov boolean
+      active: Number(client.Aktivan_flag) === 1, // SQLite 1/0 pretvara se u boolean
+    })) //return zagrada
   } //getClientsForTrainer zagrada
 
-  // FUNKCIJA ZA DOHVAT JEDNOG KLIJENTA ZA (EKRAN) DETALJE KLIJENTA  
-  async getClientById(clientId, trainerId ) {
+  // FUNKCIJA ZA DOHVAT JEDNOG KLIJENTA ZA (EKRAN) DETALJE KLIJENTA
+  async getClientById(clientId, trainerId) {
     //dohvat otvorene baze
     const db = this.getDatabase()
 
@@ -144,11 +145,12 @@ class ClientService {
         Aktivan_flag
       FROM Klijenti
       WHERE ID_klijenta = ? AND ID_trenera = ?;
-      `, [clientId, trainerId]
+      `,
+      [clientId, trainerId],
     ) //rezultat zagrada
 
     //provjera je li pronađen barem jedan zapis
-    if ( !rezultat.values || rezultat.values.length === 0 ) {
+    if (!rezultat.values || rezultat.values.length === 0) {
       //ako klijent ne postoji ili ne pripada treneru vraća se null
       return null
     } //if  zagrada
@@ -169,7 +171,7 @@ class ClientService {
       experience: client.Iskustvo,
       note: client.Napomena,
       //pretvaranje sqlite flag vrijenosti u javascript boolean
-      active: Number(client.Aktivan_flag) === 1
+      active: Number(client.Aktivan_flag) === 1,
     } //Return zagrada
   } //getClientById zagrada
 
@@ -180,19 +182,19 @@ class ClientService {
     const db = this.getDatabase()
 
     //provjera postoji li otvorena baza
-    if(!db) {
+    if (!db) {
       //ako baza nije otvorena javlja grešku i prekida se spremanje
       throw new Error('Sqlite baza nije otvorena.')
-    }//if zagrada
+    } //if zagrada
 
     //provjera postoji li id trenutno prijavljenog trenera
-    if(!trainerId) {
+    if (!trainerId) {
       //ako nema podatka o treneru ne mogu se ispravno povezati ni klijenti
       throw new Error('ID trenera nije dostupan.')
-    }//if zagrada
+    } //if zagrada
 
     //provjera postoji li ID odabran cilj
-    if(!goalId) {
+    if (!goalId) {
       //bez odabranog cilja ne može se napraviti veza u Ciljevi_Klijenta
       throw new Error('Cilj klijenta nije odabran.')
     } //if zagrada
@@ -201,7 +203,7 @@ class ClientService {
     await db.beginTransaction()
 
     //korišten try blok kako bi se napravio rollback ako bilo koji INSERT ne prođe
-    try{
+    try {
       //umetanje novog klijenta u tablicu Klijenti
       const rezultatKlijenta = await db.run(
         `INSERT INTO Klijenti (
@@ -210,40 +212,49 @@ class ClientService {
           Iskustvo, Napomena
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
-       `, [trainerId, client.firstName, client.lastName,
-          client.gender, client.contact, client.height,
-          client.startingWeight, client.experience, client.note 
-         ],
-          false
+       `,
+        [
+          trainerId,
+          client.firstName,
+          client.lastName,
+          client.gender,
+          client.contact,
+          client.height,
+          client.startingWeight,
+          client.experience,
+          client.note,
+        ],
+        false,
       ) //rezultatKlijenta zagrada
 
       //dohvat ID upravo dodanog klijenta
       const clientId = rezultatKlijenta.changes.lastId
       //provjera je li sqlite stvarno vratio ID novog klijenta
-      if(!clientId) {
+      if (!clientId) {
         //ako ID nije vraćen, prekida se transakcija
         throw new Error('Nije moguće dohvatiti ID novog klijenta.')
-      }//if zagrada
+      } //if zagrada
 
       //povezivanje novog klijenta s odabranim ciljem
       await db.run(
         ` INSERT INTO Ciljevi_klijenta (ID_klijenta, ID_ciljeva)
           VALUES (?, ?);
-        `, [clientId, goalId], false
+        `,
+        [clientId, goalId],
+        false,
       ) //db run zagrada
 
       //ako su oba INSERT-a uspješna, potvrđuje se transakcija i podaci se spremaju u tablice u bazi
       await db.commitTransaction()
       //vraćamo ID novog klijenta komponenti
       return clientId
-
-    }//try zagrada
-    catch (error) {
+    } catch (error) {
+      //try zagrada
       //ako je bilo koja operacija neuspješna, poništava se cijela transakcija
       await db.rollbackTransaction()
       //prosljeđivanje stvarne greške komponenti
       throw error
-    }//catch zagrada
+    } //catch zagrada
   } //zagrada async createClientWithGoal funkcija
 
   //METODA ZA DOHVAT CILJA KLIJENTA (EKRAN DETALJI KLIJENTA)
@@ -252,13 +263,13 @@ class ClientService {
     //dohvat trenutno otvorene sqlite baze
     const db = this.getDatabase()
     //provjera je li baza otvorena
-    if(!db) {
+    if (!db) {
       //prikaz greške ako baza nije otvorena
       throw new Error('SQLite baza nije otvorena')
     } //if zagrada
 
     //dohvat cilja odabranog klijenta //klijenta još povezujemo s trenerom kako se ne bi mogao dohvatiti cilj tuđeg klijenta
-    const rezultat = await db.query( 
+    const rezultat = await db.query(
       ` SELECT Grupa_ciljeva.ID_ciljeva, Grupa_ciljeva.Naziv_cilja, Grupa_ciljeva.Opis_cilja
       FROM Grupa_ciljeva INNER JOIN Ciljevi_klijenta
       ON Ciljevi_klijenta.ID_ciljeva = Grupa_ciljeva.ID_ciljeva
@@ -266,13 +277,13 @@ class ClientService {
       WHERE
       Klijenti.ID_klijenta = ? AND Klijenti.ID_trenera = ?
       ORDER BY Grupa_ciljeva.ID_ciljeva ASC LIMIT 1; `,
-      [clientId, trainerId]
+      [clientId, trainerId],
     ) //const rezultat zagrada
 
     //dohvat prvog pronađenog cilja
     const goal = (rezultat.values || [])[0]
     //ako cilj ne postoji, vraća se null
-    if(!goal) {
+    if (!goal) {
       return null
     } //if zagrada
 
@@ -280,8 +291,8 @@ class ClientService {
     return {
       id: goal.ID_ciljeva,
       name: goal.Naziv_cilja,
-      description: goal.Opis_cilja
-    } //return zagrada    
+      description: goal.Opis_cilja,
+    } //return zagrada
   } //async getClientGoal zagrada
 
   //METODA ZA BRISANJE KLIJENTA (EKRAN DETALJI KLIJENTA)
@@ -290,7 +301,7 @@ class ClientService {
     //dohvat trenutno otvorene baze
     const db = this.getDatabase()
     //provjera je li baza otvorena
-    if(!db) {
+    if (!db) {
       //javlja grešku ako baza nije otvorena
       throw new Error('SQLite baza nije otvorena')
     } //if zagrada
@@ -299,7 +310,7 @@ class ClientService {
     const rezultat = await db.run(
       ` DELETE FROM Klijenti
         WHERE ID_klijenta = ? AND ID_trenera = ?; `,
-        [clientId, trainerId]
+      [clientId, trainerId],
     ) //const rezultat zagrada
 
     //vraćamo broj promijenjenih redaka
@@ -307,7 +318,18 @@ class ClientService {
   } //async deleteClient
 
   //FUNKCIJA ZA UREĐIVANJE PODATAKA O KLIJENTU (PR. EKRAN EDITCLIENTPAGE.VUE)
-  async updateClient({clientId,trainerId,firstName,lastName,gender,contact,height,startingWeight,experience,note}) {
+  async updateClient({
+    clientId,
+    trainerId,
+    firstName,
+    lastName,
+    gender,
+    contact,
+    height,
+    startingWeight,
+    experience,
+    note,
+  }) {
     // Dohvaćaz otvorene SQLite baze
     const db = this.getDatabase()
     // UPDATE mijenja postojeći zapis klijenta osim ID-a klijenta provjera i ID trenera -- na taj način trener može mijenjati samo svog klijenta
@@ -315,7 +337,19 @@ class ClientService {
       `UPDATE Klijenti SET Ime_klijenta = ?, Prezime_klijenta = ?, Spol = ?, Kontakt = ?,
         Visina_cm = ?, Pocetna_tezina_kg = ?, Iskustvo = ?, Napomena = ?
       WHERE ID_klijenta = ? AND ID_trenera = ?;
-      `,[firstName,lastName,gender,contact,height,startingWeight,experience,note,clientId,trainerId ]
+      `,
+      [
+        firstName,
+        lastName,
+        gender,
+        contact,
+        height,
+        startingWeight,
+        experience,
+        note,
+        clientId,
+        trainerId,
+      ],
     ) //const rezultat zagrada
 
     // Provjerava je li UPDATE stvarno promijenio jedan zapis
@@ -325,11 +359,11 @@ class ClientService {
     } //if zagrada
 
     // Vraćam broj promijenjenih zapisa
-    return rezultat.changes.changes  
+    return rezultat.changes.changes
   } //updateClient zagrada
 
- //FUNKCIJA ZA AŽURIRANJE CILJA KLIJENTA
- async updateClientGoal(clientId, trainerId, goalId) {
+  //FUNKCIJA ZA AŽURIRANJE CILJA KLIJENTA
+  async updateClientGoal(clientId, trainerId, goalId) {
     // Dohvat trenutno otvorene SQLite baze
     const db = this.getDatabase()
     // Provjerava postoji li otvorena baza
@@ -350,14 +384,16 @@ class ClientService {
         ON Klijenti.ID_klijenta = Ciljevi_klijenta.ID_klijenta
       WHERE
         Ciljevi_klijenta.ID_klijenta = ? AND Klijenti.ID_trenera = ?;
-      `, [clientId, trainerId]
+      `,
+      [clientId, trainerId],
     ) //postojećiCilj zagrada
 
     // Provjerava postoji li već redak u tablici Ciljevi_klijenta
     if ((postojećiCilj.values || []).length > 0) {
       // Ako postoji, samo se mijenja ID cilja
       const rezultat = await db.run(
-        ` UPDATE Ciljevi_klijenta SET ID_ciljeva = ? WHERE ID_klijenta = ?; `, [goalId, clientId]
+        ` UPDATE Ciljevi_klijenta SET ID_ciljeva = ? WHERE ID_klijenta = ?; `,
+        [goalId, clientId],
       ) //rezultat zagrada
 
       // Vraća broj promijenjenih redaka
@@ -366,14 +402,14 @@ class ClientService {
     else {
       // Ako klijent još nema cilj, kreira se nova veza između klijenta i cilja
       const rezultat = await db.run(
-        `INSERT INTO Ciljevi_klijenta (ID_klijenta, ID_ciljeva) VALUES (?, ?); `, [clientId, goalId]
+        `INSERT INTO Ciljevi_klijenta (ID_klijenta, ID_ciljeva) VALUES (?, ?); `,
+        [clientId, goalId],
       ) //rezultat zagrada
 
       // Vraća broj promijenjenih/dodanih redaka
       return rezultat.changes?.changes || 0
-    }//else zagrada
+    } //else zagrada
   } //updateClientGoal zagrada
-
 } //class ClientService zagrada
 
 //nova instanca clientService klase

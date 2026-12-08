@@ -1,57 +1,42 @@
 <!-- header aplikacije -- logo, naziv app i logout gumb -->
 
 <template>
-
   <!-- GORNJA TRAKA -->
-    <q-header class="app-header">
-      <q-toolbar class="app-toolbar">
+  <q-header class="app-header">
+    <q-toolbar class="app-toolbar">
+      <!-- Logo -->
+      <div
+        class="header-left"
+        role="button"
+        tabindex="0"
+        aria-label="Otvori popis klijenata"
+        @click="goToDashboard"
+        @keydown.enter="goToDashboard"
+      >
+        <img :src="logo" alt="Gym Metrics logo" class="header-logo" />
 
-        <!-- Logo -->
-        <div 
-            class="header-left"
-            role="button"
-            tabindex="0"
-            aria-label="Otvori popis klijenata"
-            @click="goToDashboard"
-            @keydown.enter="goToDashboard"
-        
-        >
-          <img
-            :src="logo"
-            alt="Gym Metrics logo"
-            class="header-logo"
-          />
+        <div class="app-name">GYM</div>
+        <div class="app-name2">METRICS</div>
+      </div>
 
-          <div class="app-name">
-            GYM
-          </div>
-           <div class="app-name2">
-            METRICS
-          </div>
-        </div>
+      <q-space />
 
-        <q-space />
-
-        <!-- Odjava -->
-        <q-btn
-          flat
-          round
-          dense
-          class="logout"
-          icon="logout"
-          color="black"
-          aria-label="Odjava"
-          @click="logout"
-        />
-
-      </q-toolbar>
-
-    </q-header>
-
+      <!-- Odjava -->
+      <q-btn
+        flat
+        round
+        dense
+        class="logout"
+        icon="logout"
+        color="black"
+        aria-label="Odjava"
+        @click="logout"
+      />
+    </q-toolbar>
+  </q-header>
 </template>
 
-<script setup> 
-
+<script setup>
 import logo from '@/assets/logo/LOGO_APP_finalno_WHITE_BEZ_pozadine_croppedName.png'
 
 import { useRouter } from 'vue-router'
@@ -67,14 +52,12 @@ function goToDashboard() {
 
 //funkcija za odjavu
 function logout() {
-  authStore.logout()      //  čišćenje auth store-a
-  router.replace('/login')  // vraća korisnika na ekran za prijavu
+  authStore.logout() //  čišćenje auth store-a
+  router.replace('/login') // vraća korisnika na ekran za prijavu
 }
-
-</script> 
+</script>
 
 <style scoped>
-
 .app-header {
   background: #111827;
 }
@@ -102,19 +85,19 @@ function logout() {
 
 /*gumb za odjavu*/
 .logout {
-  background: #fffff0; 
+  background: #fffff0;
 }
 
 /* GYM */
 .app-name {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 18px;
   font-weight: 700;
- /* letter-spacing: 1.5px; */
+  /* letter-spacing: 1.5px; */
 }
 /* METRICS */
 .app-name2 {
-  color: #52677D;
+  color: #52677d;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -134,5 +117,4 @@ function logout() {
     padding: 0 10px;
   }
 }
-
 </style>

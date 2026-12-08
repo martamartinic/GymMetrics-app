@@ -8,18 +8,16 @@ import authService from '@/services/auth.service'
 const STORAGE_KEY = 'gymmetrics_auth' //ključ za spremanje podataka u localStorage
 
 export const useAuthStore = defineStore('auth', {
-
   state: () => ({
     isLoggedIn: false,
     trainerId: null,
     trainerName: '',
     trainerSurname: '',
-    trainerEmail: ''
+    trainerEmail: '',
   }),
 
   getters: {
-    fullName: (state) =>
-      `${state.trainerName} ${state.trainerSurname}`.trim()
+    fullName: (state) => `${state.trainerName} ${state.trainerSurname}`.trim(),
   },
 
   actions: {
@@ -36,11 +34,9 @@ export const useAuthStore = defineStore('auth', {
       this.saveSession()
     }, //setTrainer zagrada
 
-     //PRIJAVA TRENERA -  AuthService provjerava email i lozinku te vraća podatke o treneru
+    //PRIJAVA TRENERA -  AuthService provjerava email i lozinku te vraća podatke o treneru
     async login(email, lozinka) {
-      const rezultat = await authService.login(
-        email, lozinka
-      ) //const rezultat zagrada
+      const rezultat = await authService.login(email, lozinka) //const rezultat zagrada
 
       if (rezultat.success) {
         this.setTrainer(rezultat.trener)
@@ -51,12 +47,7 @@ export const useAuthStore = defineStore('auth', {
 
     //REGISTRACIJA TRENERA - AuthService sprema podatke o treneru u bazu i vraća podatke o treneru
     async signup(ime, prezime, email, lozinka) {
-      const rezultat = await authService.signup(
-        ime,
-        prezime,
-        email,
-        lozinka
-      ) //const rezultat zagrada
+      const rezultat = await authService.signup(ime, prezime, email, lozinka) //const rezultat zagrada
 
       if (rezultat.success && rezultat.trener) {
         this.setTrainer(rezultat.trener)
@@ -73,17 +64,18 @@ export const useAuthStore = defineStore('auth', {
           trainerId: this.trainerId,
           trainerName: this.trainerName,
           trainerSurname: this.trainerSurname,
-          trainerEmail: this.trainerEmail
-        })
+          trainerEmail: this.trainerEmail,
+        }),
       )
     },
 
     /* OBNAVLJA PRIJAVU NAKON REFRESHANJA APLIKACIJE */
     restoreSession() {
-      const savedSession =
-        localStorage.getItem(STORAGE_KEY)
+      const savedSession = localStorage.getItem(STORAGE_KEY)
 
-      if (!savedSession) { return false }
+      if (!savedSession) {
+        return false
+      }
 
       try {
         const session = JSON.parse(savedSession)
@@ -101,7 +93,7 @@ export const useAuthStore = defineStore('auth', {
 
         return true
       } catch (error) {
-        console.error( 'Greška pri obnavljanju prijave:', error )
+        console.error('Greška pri obnavljanju prijave:', error)
 
         this.logout()
         return false
@@ -117,16 +109,12 @@ export const useAuthStore = defineStore('auth', {
       this.trainerEmail = ''
 
       localStorage.removeItem(STORAGE_KEY)
-    } //logout zagrada
-
-  } //actions zagrada
+    }, //logout zagrada
+  }, //actions zagrada
 }) //export const useAuthStore = defineStore zagrada
 
 if (import.meta.hot) {
   import.meta.hot.accept(
-    acceptHMRUpdate(
-      useAuthStore,
-      import.meta.hot
-    ) //acceptHMRUpdate zagrada
+    acceptHMRUpdate(useAuthStore, import.meta.hot), //acceptHMRUpdate zagrada
   ) //import.meta zagrada
 } //if zagrada

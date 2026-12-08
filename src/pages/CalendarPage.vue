@@ -3,7 +3,6 @@
 <template>
   <q-page class="calendar-page">
     <div class="calendar-content">
-
       <!-- Zaglavlje ekrana s naslovom i gumbom za dodavanje termina -->
       <div class="page-header">
         <div class="page-title">KALENDAR TERMINA</div>
@@ -56,7 +55,7 @@
           :default-year-month="defaultYearMonth"
           :locale="croatianCalendarLocale"
           :events="appointmentDates"
-          event-color="#BDC4D4"  
+          event-color="#BDC4D4"
           color="primary"
           text-color="white"
           today-btn
@@ -77,65 +76,55 @@
       >
         <!-- Odabrani dan i datum -->
         <div class="selected-day-header">
-
-            <div class="day-navigation">
+          <div class="day-navigation">
             <!-- Gumb za prethodni dan -->
             <q-btn
-                flat
-                round
-                dense
-                icon="chevron_left"
-                class="day-navigation-button"
-                @click="changeDay(-1)"
+              flat
+              round
+              dense
+              icon="chevron_left"
+              class="day-navigation-button"
+              @click="changeDay(-1)"
             />
 
-             <!-- Naziv dana i datum -->
+            <!-- Naziv dana i datum -->
             <div class="selected-day-information">
-                <div class="selected-day-name">
-                    {{ selectedDayName }}
-                </div>
+              <div class="selected-day-name">
+                {{ selectedDayName }}
+              </div>
 
-                <div class="selected-day-date">
-                    {{ formattedSelectedDate }}
-                </div>
+              <div class="selected-day-date">
+                {{ formattedSelectedDate }}
+              </div>
             </div>
 
-             <!-- Gumb za sljedeći dan -->
+            <!-- Gumb za sljedeći dan -->
             <q-btn
-                flat
-                round
-                dense
-                icon="chevron_right"
-                class="day-navigation-button"
-                @click="changeDay(1)"
+              flat
+              round
+              dense
+              icon="chevron_right"
+              class="day-navigation-button"
+              @click="changeDay(1)"
             />
 
             <!-- Gumb za povratak na današnji dan -->
             <q-btn
-                flat
-                round
-                dense
-                icon="today"
-                class="today-navigation-button"
-                @click="goToToday"
+              flat
+              round
+              dense
+              icon="today"
+              class="today-navigation-button"
+              @click="goToToday"
             />
-
-        </div>
+          </div>
         </div>
 
         <!-- Vremenska crta koja se pomiče kroz 24 sata -->
-        <div
-          ref="dayTimelineScroll"
-          class="day-timeline-scroll"
-        >
+        <div ref="dayTimelineScroll" class="day-timeline-scroll">
           <div class="day-timeline">
-
             <!-- Prikaz svih 24 sata -->
-            <div
-              v-for="hour in hours"
-              :key="hour"
-              class="hour-row"
-            >
+            <div v-for="hour in hours" :key="hour" class="hour-row">
               <div class="hour-label">
                 {{ `${hour}h` }}
               </div>
@@ -159,15 +148,11 @@
                 </div>
               </div>
             </div>
-
           </div>
         </div>
 
         <!-- Poruka ako odabrani dan nema termina -->
-        <div
-          v-if="dayAppointments.length === 0 && !loading"
-          class="empty-calendar-message"
-        >
+        <div v-if="dayAppointments.length === 0 && !loading" class="empty-calendar-message">
           Za odabrani dan nema kreiranih termina
         </div>
       </div>
@@ -179,13 +164,11 @@
       >
         U ovom mjesecu nema kreiranih termina
       </div>
-
     </div>
   </q-page>
 </template>
 
 <script setup>
-
 // Uvoz Vue funkcija za upravljanje podacima i prikazom
 import { computed, nextTick, onMounted, ref } from 'vue'
 
@@ -206,23 +189,37 @@ import appointmentService from '@/services/appointment.service.js'
 
 // Hrvatski nazivi dana i mjeseci koji se prikazuju u kalendaru
 const croatianCalendarLocale = {
-  days: [
-    'Nedjelja', 'Ponedjeljak', 'Utorak', 'Srijeda',
-    'Četvrtak', 'Petak', 'Subota'
-  ],
-  daysShort: [
-    'Ned', 'Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub'
-  ],
+  days: ['Nedjelja', 'Ponedjeljak', 'Utorak', 'Srijeda', 'Četvrtak', 'Petak', 'Subota'],
+  daysShort: ['Ned', 'Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub'],
   months: [
-    'Siječanj', 'Veljača', 'Ožujak', 'Travanj',
-    'Svibanj', 'Lipanj', 'Srpanj', 'Kolovoz',
-    'Rujan', 'Listopad', 'Studeni', 'Prosinac'
+    'Siječanj',
+    'Veljača',
+    'Ožujak',
+    'Travanj',
+    'Svibanj',
+    'Lipanj',
+    'Srpanj',
+    'Kolovoz',
+    'Rujan',
+    'Listopad',
+    'Studeni',
+    'Prosinac',
   ],
   monthsShort: [
-    'Sij', 'Velj', 'Ožu', 'Tra', 'Svi', 'Lip',
-    'Srp', 'Kol', 'Ruj', 'Lis', 'Stu', 'Pro'
+    'Sij',
+    'Velj',
+    'Ožu',
+    'Tra',
+    'Svi',
+    'Lip',
+    'Srp',
+    'Kol',
+    'Ruj',
+    'Lis',
+    'Stu',
+    'Pro',
   ],
-  firstDayOfWeek: 1
+  firstDayOfWeek: 1,
 }
 
 //REAKTIVNE VARIJABLE I FUNKCIJE
@@ -237,7 +234,7 @@ const appointments = ref([])
 
 // Spremanje datuma koji imaju barem jedan termin
 const appointmentDates = computed(() => {
-  return [...new Set(appointments.value.map(termin => termin.date.replaceAll('-', '/')))]
+  return [...new Set(appointments.value.map((termin) => termin.date.replaceAll('-', '/')))]
 })
 
 // Spremanje godine i mjeseca koji su trenutno prikazani
@@ -253,7 +250,7 @@ const defaultYearMonth = computed(() => {
 const hours = Array.from({ length: 24 }, (_, index) => index)
 // Referenca na područje dnevnog rasporeda radi automatskog pomicanja
 const dayTimelineScroll = ref(null)
- 
+
 const loading = ref(false) // Praćenje učitavanja termina
 
 // Spremanje početne pozicije dodira za prepoznavanje povlačenja
@@ -262,8 +259,13 @@ const touchStartY = ref(0)
 
 // Spremanje hrvatskih naziva dana za prikaz odabranog datuma
 const croatianDayNames = [
-  'Nedjelja', 'Ponedjeljak', 'Utorak', 'Srijeda',
-  'Četvrtak', 'Petak', 'Subota'
+  'Nedjelja',
+  'Ponedjeljak',
+  'Utorak',
+  'Srijeda',
+  'Četvrtak',
+  'Petak',
+  'Subota',
 ]
 
 // Prikaz naziva dana odabranog datuma
@@ -280,9 +282,7 @@ const formattedSelectedDate = computed(() => {
 
 // Dohvat termina samo za odabrani dan
 const dayAppointments = computed(() => {
-  return appointments.value.filter(
-    termin => termin.date === selectedDate.value
-  )
+  return appointments.value.filter((termin) => termin.date === selectedDate.value)
 })
 
 // FUNKCIJA ZA DOHVAT TRENUTNOG DATUMA
@@ -293,7 +293,7 @@ function getTodayDate() {
   const day = String(today.getDate()).padStart(2, '0') // Dohvat dana
 
   return `${year}-${month}-${day}` // Vraćanje datuma u formatu YYYY-MM-DD
-}  //function getTodayDate zagrada
+} //function getTodayDate zagrada
 
 // FUNKCIJA ZA PRETVARANJE ODABRANOG DATUMA U DATE OBJEKT
 function parseSelectedDate() {
@@ -303,10 +303,11 @@ function parseSelectedDate() {
 
 // FUNKCIJA ZA DOHVAT TERMINA ZA TRENUTNO PRIKAZANI MJESEC
 async function loadAppointments() {
-  if (!trainerId.value) { // Provjera postoji li ID prijavljenog trenera
+  if (!trainerId.value) {
+    // Provjera postoji li ID prijavljenog trenera
     Notify.create({
       type: 'negative',
-      message: 'Podaci o prijavljenom treneru nisu dostupni.'
+      message: 'Podaci o prijavljenom treneru nisu dostupni.',
     })
     return
   } //if zagrada
@@ -317,14 +318,14 @@ async function loadAppointments() {
     appointments.value = await appointmentService.getAppointmentsForMonth(
       trainerId.value,
       currentYear.value,
-      currentMonth.value
+      currentMonth.value,
     ) // Dohvat termina za odabrani mjesec
   } catch (error) {
     console.error('Greška kod dohvata termina:', error) // Ispis greške u konzolu
 
     Notify.create({
       type: 'negative',
-      message: 'Greška kod dohvate termina'
+      message: 'Greška kod dohvate termina',
     })
   } finally {
     loading.value = false // Završetak prikaza učitavanja
@@ -355,7 +356,6 @@ async function onDateSelected(dateValue) {
   selectedView.value = 'day' // Automatsko otvaranje dnevnog prikaza
   await nextTick() // Čekanje da se dnevni prikaz iscrta
   scrollToSelectedDate() // Pomicanje dnevnog rasporeda na odgovarajuću poziciju
-
 } //async function onDateSelected
 
 // FUNKCIJA ZA OTVARANJE MJESEČNOG PRIKAZA
@@ -379,7 +379,6 @@ async function selectDayView() {
   await nextTick() // Čekanje da se dnevni prikaz iscrta
 
   scrollToSelectedDate() // Pomicanje rasporeda ovisno o odabranom datumu
-
 } //async function selectDayView zagrada
 
 // FUNKCIJA ZA PROMJENU DANA POMOĆU NAVIGACIJSKIH STRELICA
@@ -407,11 +406,10 @@ function scrollToCurrentHour() {
 
   const currentHour = new Date().getHours() // Dohvat trenutnog sata
   const currentMinute = new Date().getMinutes() // Dohvat trenutne minute
-  
+
   //dayTimelineScroll.value.scrollTop = currentHour * 72 // Pomicanje na trenutni sat
 
-   dayTimelineScroll.value.scrollTop =
-    (currentHour * 72) + (currentMinute / 60 * 72) - 100 // Postavljanje trenutnog sata malo ispod vrha
+  dayTimelineScroll.value.scrollTop = currentHour * 72 + (currentMinute / 60) * 72 - 100 // Postavljanje trenutnog sata malo ispod vrha
 } //function scrollToCurrentHour() zagrada
 
 // FUNKCIJA ZA AUTOMATSKO POMICANJE RASPOREDA OVISNO O ODABRANOM DATUMU
@@ -427,7 +425,7 @@ function scrollToSelectedDate() {
 
 // FUNKCIJA ZA DOHVAT TERMINA KOJI POČINJU U ODABRANOM SATU
 function getAppointmentsForHour(hour) {
-  return dayAppointments.value.filter(termin => {
+  return dayAppointments.value.filter((termin) => {
     const appointmentHour = Number(termin.time.substring(0, 2)) // Dohvat sata početka termina
     return appointmentHour === hour // Vraćanje termina koji počinju u tom satu
   })
@@ -442,26 +440,23 @@ function formatAppointmentTime(time) {
 function getClientNames(clients) {
   if (!clients || clients.length === 0) return 'Nema odabranih klijenata' // Provjera klijenata
 
-  return clients.map(client => client.name).join(', ') // Spajanje imena klijenata
+  return clients.map((client) => client.name).join(', ') // Spajanje imena klijenata
 } //function getClientNames zagrada
 
 // FUNKCIJA ZA ODREĐIVANJE POZICIJE TERMINA UNUTAR VREMENSKE CRTE
 function getAppointmentStyle(appointment) {
-  
-   // Pretvaranje početka termina u minute od početka dana
+  // Pretvaranje početka termina u minute od početka dana
   const sortedAppointments = [...dayAppointments.value]
-    .map(termin => ({
+    .map((termin) => ({
       ...termin,
-      startMinutes:
-        Number(termin.time.substring(0, 2)) * 60 +
-        Number(termin.time.substring(3, 5))
+      startMinutes: Number(termin.time.substring(0, 2)) * 60 + Number(termin.time.substring(3, 5)),
     }))
     .sort((a, b) => a.startMinutes - b.startMinutes)
 
   // Grupiranje termina koji se vremenski preklapaju
   const appointmentGroups = []
 
-  sortedAppointments.forEach(termin => {
+  sortedAppointments.forEach((termin) => {
     const appointmentEnd = termin.startMinutes + 60
     const lastGroup = appointmentGroups[appointmentGroups.length - 1]
 
@@ -473,21 +468,21 @@ function getAppointmentStyle(appointment) {
       // Stvaranje nove grupe termina koji se ne preklapaju s prethodnima
       appointmentGroups.push({
         appointments: [termin],
-        endMinutes: appointmentEnd
+        endMinutes: appointmentEnd,
       })
     } //else zagrada
   }) //sortedAppointments.forEach zagrada
 
   // Dohvat grupe kojoj pripada trenutačni termin
-  const appointmentGroup = appointmentGroups.find(group =>
-    group.appointments.some(termin => termin.id === appointment.id)
+  const appointmentGroup = appointmentGroups.find((group) =>
+    group.appointments.some((termin) => termin.id === appointment.id),
   )
 
   // Sigurnosna provjera postoji li grupa termina
   if (!appointmentGroup) {
     return {
       top: '0px',
-      height: '68px'
+      height: '68px',
     }
   } //if zagrada
 
@@ -495,11 +490,9 @@ function getAppointmentStyle(appointment) {
   const laneEnds = []
   const appointmentLanes = new Map()
 
-  appointmentGroup.appointments.forEach(termin => {
+  appointmentGroup.appointments.forEach((termin) => {
     // Traženje prvog slobodnog stupca
-    let laneIndex = laneEnds.findIndex(
-      laneEnd => laneEnd <= termin.startMinutes
-    )
+    let laneIndex = laneEnds.findIndex((laneEnd) => laneEnd <= termin.startMinutes)
 
     // Stvaranje novog stupca ako su svi postojeći zauzeti
     if (laneIndex === -1) {
@@ -530,17 +523,13 @@ function getAppointmentStyle(appointment) {
     height: '68px',
     left: `calc(${lanePercentage}% + ${laneOffset}px)`,
     width: `calc((100% - 74px) / ${laneCount})`,
-    right: 'auto'
+    right: 'auto',
   } //return zagrada
 } //function getAppointmentStyle zagrada
 
 // FUNKCIJA ZA PROMJENU MJESECA POVLAČENJEM PRSTA
 async function changeMonthBySwipe(direction) {
-  const newDate = new Date(
-    currentYear.value,
-    currentMonth.value - 1 + direction,
-    1
-  ) // Izračun novog mjeseca
+  const newDate = new Date(currentYear.value, currentMonth.value - 1 + direction, 1) // Izračun novog mjeseca
 
   currentYear.value = newDate.getFullYear() // Spremanje nove godine
   currentMonth.value = newDate.getMonth() + 1 // Spremanje novog mjeseca
@@ -562,10 +551,7 @@ async function changeDayBySwipe(direction) {
   currentMonth.value = selected.getMonth() + 1 // Ažuriranje mjeseca
   selectedDate.value = getFormattedDate(selected) // Spremanje novog datuma
 
-  if (
-    previousYear !== currentYear.value ||
-    previousMonth !== currentMonth.value
-  ) {
+  if (previousYear !== currentYear.value || previousMonth !== currentMonth.value) {
     await loadAppointments() // Dohvat termina ako se promijenio mjesec ili godina
   } //if zagrada
 
@@ -612,12 +598,12 @@ async function handleTouchEnd(event) {
 // FUNKCIJA ZA OTVARANJE DETALJA TERMINA
 function openAppointment(appointment) {
   router.push({
-      path: `/dashboard/calendar/appointment/${appointment.id}`,
-      query: {
-        date: selectedDate.value,
-        view: 'day'
-      }
-    }) // Otvaranje detalja uz pamćenje odabranog datuma
+    path: `/dashboard/calendar/appointment/${appointment.id}`,
+    query: {
+      date: selectedDate.value,
+      view: 'day',
+    },
+  }) // Otvaranje detalja uz pamćenje odabranog datuma
 } //function openAppointment zagrada
 
 // FUNKCIJA ZA OTVARANJE EKRANA DODAVANJA TERMINA
@@ -627,14 +613,11 @@ function addAppointment() {
 }
 
 // DOHVAT TERMINA NAKON OTVARANJA EKRANA
-onMounted(async () => { 
+onMounted(async () => {
   // Provjera je li proslijeđen datum upravo spremljenog termina
   const dateFromRoute = route.query.date
 
-  if (
-    typeof dateFromRoute === 'string' &&
-    /^\d{4}-\d{2}-\d{2}$/.test(dateFromRoute)
-  ) {
+  if (typeof dateFromRoute === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateFromRoute)) {
     // Postavljanje datuma i mjeseca na datum novog termina
     selectedDate.value = dateFromRoute
 
@@ -645,20 +628,18 @@ onMounted(async () => {
   } //if zagrada
 
   // POSTAVLJANJE PRIKAZA KALENDARA PREMA QUERY PARAMETRU
-    if (route.query.view === 'day') {
+  if (route.query.view === 'day') {
     selectedView.value = 'day'
-    } else {
+  } else {
     selectedView.value = 'month'
-    } //else zagrada
+  } //else zagrada
 
   // Učitavanje termina za odgovarajući mjesec
   await loadAppointments()
 }) //onMounted zagrada
-
 </script>
 
 <style scoped>
-
 /* Glavna pozadina ekrana kalendara */
 .calendar-page {
   height: 100%;
@@ -698,7 +679,7 @@ onMounted(async () => {
 
 /* Naslov ekrana */
 .page-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 20px;
   font-weight: 600;
   text-align: center;
@@ -706,8 +687,8 @@ onMounted(async () => {
 
 /* Gumb za dodavanje termina */
 .add-appointment-button {
-  background: #A8B9CC;
-  color: #0F1A2B;
+  background: #a8b9cc;
+  color: #0f1a2b;
   font-size: 14px;
   font-weight: 600;
   min-height: 40px;
@@ -728,16 +709,16 @@ onMounted(async () => {
   flex: 1;
   max-width: 150px;
   min-height: 38px;
-  background: #A8B9CC;
-  color: #0F1A2B;
+  background: #a8b9cc;
+  color: #0f1a2b;
   font-size: 14px;
   font-weight: 600;
 }
 
 /* Izgled trenutno odabranog prikaza */
 .active-view-button {
-  background: #52677D;
-  color: #FFFFFF;
+  background: #52677d;
+  color: #ffffff;
 }
 
 /* Okvir mjesečnog kalendara */
@@ -749,7 +730,7 @@ onMounted(async () => {
   padding: 12px 0;
   border: 1px solid rgba(189, 196, 212, 0.45);
   border-radius: 16px;
-  background: #1C2E4A;
+  background: #1c2e4a;
   touch-action: pan-y;
 }
 
@@ -758,12 +739,12 @@ onMounted(async () => {
   width: 100%;
   max-width: 420px;
   background: transparent;
-  color: #BDC4D4;
+  color: #bdc4d4;
 }
 
 /* Naglašeniji nazivi dana u tjednu */
 .appointment-calendar :deep(.q-date__calendar-weekdays) {
-  color: #FFFFFF;
+  color: #ffffff;
   font-weight: 700;
   opacity: 1;
 }
@@ -793,7 +774,7 @@ onMounted(async () => {
   flex: 1;
   border: 1px solid rgba(189, 196, 212, 0.45);
   border-radius: 16px;
-  background: #1C2E4A;
+  background: #1c2e4a;
   overflow: hidden;
   touch-action: pan-y;
 }
@@ -804,7 +785,7 @@ onMounted(async () => {
   box-sizing: border-box;
   padding: 12px 8px;
   border-radius: 15px 15px 0 0;
-  background: #52677D;
+  background: #52677d;
   flex-shrink: 0;
 }
 
@@ -826,27 +807,27 @@ onMounted(async () => {
 }
 /* Naziv dana u tjednu */
 .selected-day-name {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 17px;
   font-weight: 700;
   text-align: left;
 }
 /* Datum odabranog dana */
 .selected-day-date {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 15px;
   font-weight: 600;
   text-align: left;
 }
 /* Gumbi za prethodni i sljedeći dan */
 .day-navigation-button {
-  color: #FFFFFF;
+  color: #ffffff;
   width: 36px;
   height: 36px;
 }
 /* Gumb za povratak na današnji dan */
 .today-navigation-button {
-  color: #FFFFFF;
+  color: #ffffff;
   width: 36px;
   height: 36px;
   margin-left: 4px;
@@ -895,8 +876,8 @@ onMounted(async () => {
   z-index: 1;
   width: 44px;
   padding: 0 2px;
-  background: #1C2E4A;
-  color: #FFFFFF;
+  background: #1c2e4a;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 700;
   text-align: center;
@@ -928,10 +909,10 @@ onMounted(async () => {
   z-index: 2;
   box-sizing: border-box;
   padding: 7px 9px;
-  border-left: 4px solid #A8B9CC;
+  border-left: 4px solid #a8b9cc;
   border-radius: 7px;
-  background: #52677D;
-  color: #FFFFFF;
+  background: #52677d;
+  color: #ffffff;
   overflow: hidden;
   cursor: pointer;
 }
@@ -953,11 +934,9 @@ onMounted(async () => {
 
 /* Poruka kada nema termina */
 .empty-calendar-message {
-  color: #A8B9CC;
+  color: #a8b9cc;
   font-size: 14px;
   text-align: center;
   padding: 20px 8px;
 }
-
 </style>
-

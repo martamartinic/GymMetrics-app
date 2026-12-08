@@ -2,17 +2,13 @@
 
 <template>
   <q-page class="profile-page">
-
     <!-- Naslov ekrana -->
-     <div class="page-header">
-        <div class="page-title">
-        KORISNIČKI PROFIL
-        </div>
+    <div class="page-header">
+      <div class="page-title">KORISNIČKI PROFIL</div>
     </div>
 
     <!-- Okvir s podacima prijavljenog trenera -->
     <div class="profile-card">
-
       <!-- Ikona korisničkog profila -->
       <div class="profile-icon">
         <q-icon name="account_circle" size="76px" />
@@ -20,9 +16,8 @@
 
       <!-- Podaci o prijavljenom treneru -->
       <div class="profile-information">
-
         <div class="profile-field">
-          <div class="field-label">{{ authStore.trainerName }} {{ authStore.trainerSurname }} </div>
+          <div class="field-label">{{ authStore.trainerName }} {{ authStore.trainerSurname }}</div>
         </div>
 
         <div class="profile-field">
@@ -32,24 +27,14 @@
 
         <!-- Lozinka je skrivena, a olovka otvara ekran za promjenu -->
         <div class="password-field">
-
           <div class="profile-field">
             <div class="field-label">Lozinka</div>
             <div class="field-value password-value">••••••••</div>
           </div>
 
-          <q-btn
-            flat
-            round
-            icon="edit"
-            class="edit-password-button"
-            @click="openPasswordPage"
-          />
-
+          <q-btn flat round icon="edit" class="edit-password-button" @click="openPasswordPage" />
         </div>
-
       </div>
-
     </div>
 
     <!-- Gumb za odjavu nalazi se izvan okvira profila -->
@@ -62,12 +47,10 @@
       class="logout-button"
       @click="logout"
     />
-
   </q-page>
 </template>
 
 <script setup>
-
 // Uvoz potrebnih funkcija i servisa
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
@@ -87,16 +70,14 @@ function logout() {
   // Vraća korisnika na početni ekran aplikacije
   router.replace('/')
 }
-
 </script>
 
 <style scoped>
-
 /* Glavni kontejner ekrana */
 .profile-page {
   background: var(--q-dark-page);
   padding: 24px 20px;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 /* Zaglavlje ekrana */
@@ -111,7 +92,7 @@ function logout() {
 }
 /* Naslov ekrana */
 .page-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 20px;
   font-weight: 600;
   margin-bottom: 20px;
@@ -130,7 +111,7 @@ function logout() {
 
 /* Ikona korisničkog profila */
 .profile-icon {
-  color: #BDC4D4;
+  color: #bdc4d4;
   margin-top: 22px;
 }
 
@@ -145,16 +126,16 @@ function logout() {
 }
 /* Naziv podatka */
 .field-label {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   font-weight: 800;
 }
 /* Vrijednost podatka */
 .field-value {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
-  line-height: 1.45;   /* Razmak između redova teksta.*/
-  overflow-wrap: anywhere;  /* Dugi tekst može se prelomiti. */
+  line-height: 1.45; /* Razmak između redova teksta.*/
+  overflow-wrap: anywhere; /* Dugi tekst može se prelomiti. */
 }
 
 /* Redak s lozinkom i olovkom */
@@ -174,7 +155,7 @@ function logout() {
 }
 /* Gumb za uređivanje lozinke */
 .edit-password-button {
-  color: #BDC4D4;
+  color: #bdc4d4;
   margin-top: 4px;
 }
 
@@ -186,5 +167,4 @@ function logout() {
   border-radius: 12px;
   font-weight: 700;
 }
-
 </style>

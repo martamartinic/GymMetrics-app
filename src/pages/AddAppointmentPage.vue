@@ -3,13 +3,10 @@
 <template>
   <!-- Glavna stranica za dodavanje termina -->
   <q-page class="add-appointment-page">
-
     <!-- Glavni sadržaj ekrana -->
     <div class="page-content">
-
       <!-- Zaglavlje ekrana -->
       <div class="page-header">
-
         <!-- Naslov u dva retka -->
         <div class="page-title">
           <span>DODAVANJE NOVOG</span>
@@ -26,21 +23,17 @@
           class="close-button"
           @click="closePage"
         />
-
       </div>
 
       <!-- Područje za pomicanje sadržaja -->
       <div class="page-scroll-area">
-
         <!-- Obrazac za unos novog termina -->
         <q-form
           ref="appointmentForm"
           @submit.prevent="saveAppointment"
         >
-
           <!-- Kontejner s podacima termina i klijentima -->
           <div class="appointment-container">
-
             <!-- Polje za unos datuma termina -->
             <q-input
               v-model="appointmentDate"
@@ -75,29 +68,21 @@
               aria-label="Vrijeme početka termina"
               class="appointment-input"
               :rules="[
-                  value => !!String(value ?? '').trim() || 'Vrijeme početka termina je obavezno'
+                (value) => !!String(value ?? '').trim() || 'Vrijeme početka termina je obavezno',
               ]"
               lazy-rules
               @click="openTimePicker"
-              readonly 
+              readonly
             />
 
             <!-- Popup za odabir vremena -->
             <q-dialog v-model="timeDialog">
               <q-card class="time-picker-card">
-
                 <!-- Naslov popup prozora -->
-                <div class="time-picker-title">
-                  ODABERITE VRIJEME
-                </div>
+                <div class="time-picker-title">ODABERITE VRIJEME</div>
 
                 <!-- Quasarov odabir vremena -->
-                <q-time
-                  v-model="draftAppointmentTime"
-                  format24h
-                  color="primary"
-                  dark
-                />
+                <q-time v-model="draftAppointmentTime" format24h color="primary" dark />
                 <!-- Gumbi za odustajanje i potvrdu u dva reda -->
                 <div class="time-picker-buttons">
                   <q-btn
@@ -124,36 +109,21 @@
             <q-space class="q-my-md" />
 
             <!-- Naslov popisa klijenata -->
-            <div class="clients-label">
-              KLIJENTI NA TERMINU:
-            </div>
+            <div class="clients-label">KLIJENTI NA TERMINU:</div>
 
             <!-- Prikaz učitavanja klijenata -->
-            <div
-              v-if="loadingClients"
-              class="loading-container"
-            >
-              <q-spinner
-                color="primary"
-                size="32px"
-              />
+            <div v-if="loadingClients" class="loading-container">
+              <q-spinner color="primary" size="32px" />
               <div>Učitavanje klijenata...</div>
             </div>
 
             <!-- Poruka ako trener nema evidentiranih klijenata -->
-            <div
-              v-else-if="clients.length === 0"
-              class="empty-message"
-            >
+            <div v-else-if="clients.length === 0" class="empty-message">
               Trenutno nemate evidentiranih klijenata
             </div>
 
             <!-- Popis checkboxova klijenata -->
-            <div
-              v-else
-              class="clients-checkboxes"
-            >
-
+            <div v-else class="clients-checkboxes">
               <!-- Pojedinačni checkbox za svakog klijenta -->
               <q-checkbox
                 v-for="client in clients"
@@ -166,9 +136,7 @@
                 dark
                 class="client-checkbox"
               />
-
             </div>
-
           </div>
 
           <!-- Gumb za spremanje termina izvan kontejnera -->
@@ -182,19 +150,13 @@
             :loading="saving"
             :disable="saving || loadingClients"
           />
-
         </q-form>
-
       </div>
-
     </div>
-
   </q-page>
 </template>
 
-
 <script setup>
-
 // Uvoz Vue funkcija za upravljanje podacima i životnim ciklusom komponente
 import { onMounted, ref } from 'vue'
 
@@ -214,12 +176,12 @@ import appointmentService from '@/services/appointment.service.js'
 
 // PODACI O NOVOM TERMINU
 const appointmentDate = ref('') // Datum termina koji unosi trener
-const appointmentTime = ref('') // Vrijeme početka termina koje unosi trener 
-const clients = ref([])         // Popis klijenata prijavljenog trenera
+const appointmentTime = ref('') // Vrijeme početka termina koje unosi trener
+const clients = ref([]) // Popis klijenata prijavljenog trenera
 const selectedClientIds = ref([]) // ID-evi klijenata označenih checkboxovima
 
 // STANJA UČITAVANJA I SPREMANJA
-const appointmentForm = ref(null)  // Referenca na obrazac radi ručnog pokretanja validacije
+const appointmentForm = ref(null) // Referenca na obrazac radi ručnog pokretanja validacije
 const loadingClients = ref(false) // Praćenje učitavanja klijenata
 const saving = ref(false) // Praćenje spremanja termina
 
@@ -246,9 +208,7 @@ function validateAppointmentDate(value) {
 
   // Provjera je li uneseni datum stvarno valjan
   const isRealDate =
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
 
   // Prikaz poruke ako datum ne postoji u kalendaru
   if (!isRealDate) {
@@ -287,10 +247,7 @@ async function loadClients() {
 
   try {
     // Dohvat klijenata iz baze prema ID-u prijavljenog trenera
-    clients.value = await appointmentService.getClientsForTrainer(
-      authStore.trainerId
-    )
-
+    clients.value = await appointmentService.getClientsForTrainer(authStore.trainerId)
   } catch (error) {
     // Zapis greške u razvojnu konzolu
     console.error('Greška pri dohvaćanju klijenata:', error)
@@ -299,9 +256,8 @@ async function loadClients() {
     Notify.create({
       message: 'Greška pri dohvaćanju klijenata',
       type: 'negative',
-      position: 'top'
+      position: 'top',
     })
-
   } finally {
     // Isključivanje pokazatelja učitavanja
     loadingClients.value = false
@@ -326,15 +282,15 @@ async function saveAppointment() {
   if (!isFormValid) return
 
   // Provjera je li odabran barem jedan klijent
-    if (selectedClientIds.value.length === 0) {
+  if (selectedClientIds.value.length === 0) {
     Notify.create({
-        message: 'Odaberite barem jednog klijenta',
-        type: 'warning',
-        position: 'top'
+      message: 'Odaberite barem jednog klijenta',
+      type: 'warning',
+      position: 'top',
     })
 
     return // Prekid spremanja ako nije odabran nijedan klijent
-    } //if zagrada
+  } //if zagrada
 
   // Uključivanje pokazatelja spremanja
   saving.value = true
@@ -345,23 +301,22 @@ async function saveAppointment() {
       trainerId: authStore.trainerId, // ID prijavljenog trenera
       date: appointmentDate.value.trim(), // Datum termina
       time: appointmentTime.value, // Vrijeme početka termina
-      clientIds: selectedClientIds.value // ID-evi odabranih klijenata
+      clientIds: selectedClientIds.value, // ID-evi odabranih klijenata
     })
 
     // Obavijest o uspješnom spremanju termina
     Notify.create({
       message: 'Termin je uspješno spremljen',
       type: 'positive',
-      position: 'top'
+      position: 'top',
     })
 
     // Povratak na kalendar nakon uspješnog spremanja
     // Povratak na kalendar uz prosljeđivanje datuma spremljenog termina
     await router.push({
       path: '/dashboard/calendar',
-      query: { date: appointmentDate.value.trim() }
+      query: { date: appointmentDate.value.trim() },
     })
-
   } catch (error) {
     // Zapis greške u razvojnu konzolu
     console.error('Greška pri spremanju termina:', error)
@@ -371,9 +326,8 @@ async function saveAppointment() {
       message: error?.message || 'Greška pri spremanju termina',
       type: 'negative',
       position: 'top',
-      timeout: 5000
+      timeout: 5000,
     })
-
   } finally {
     // Isključivanje pokazatelja spremanja
     saving.value = false
@@ -384,11 +338,9 @@ async function saveAppointment() {
 onMounted(async () => {
   await loadClients() // Dohvat klijenata prijavljenog trenera
 }) // onMounted zagrada
-
 </script>
 
 <style scoped>
-
 /* Glavna pozadina ekrana */
 .add-appointment-page {
   background: var(--q-dark-page);
@@ -421,7 +373,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 18px;
   font-weight: 600;
   line-height: 1.25;
@@ -433,7 +385,7 @@ onMounted(async () => {
 .close-button {
   position: absolute;
   right: 8px;
-  color: #BDC4D4;
+  color: #bdc4d4;
 }
 
 /* Područje za pomicanje sadržaja */
@@ -466,7 +418,7 @@ onMounted(async () => {
   max-width: 340px;
   padding: 16px;
   border-radius: 16px;
-  background: #0F1A2B;
+  background: #0f1a2b;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -474,7 +426,7 @@ onMounted(async () => {
 
 /* Naslov popup prozora */
 .time-picker-title {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 16px;
   font-weight: 700;
   margin-bottom: 12px;
@@ -497,7 +449,7 @@ onMounted(async () => {
 
 /* Oznaka popisa klijenata */
 .clients-label {
-  color: #BDC4D4;
+  color: #bdc4d4;
   font-size: 14px;
   font-weight: 800;
   margin: 8px 0 12px;
@@ -513,7 +465,7 @@ onMounted(async () => {
 
 /* Pojedinačni checkbox klijenta */
 .client-checkbox {
-  color: #BDC4D4;
+  color: #bdc4d4;
   min-width: 0;
 }
 
@@ -529,13 +481,13 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  color: #BDC4D4;
+  color: #bdc4d4;
   padding: 24px 0;
 }
 
 /* Poruka kada trener nema klijenata */
 .empty-message {
-  color: #A8B9CC;
+  color: #a8b9cc;
   text-align: center;
   padding: 20px 8px;
   font-size: 14px;
@@ -545,10 +497,9 @@ onMounted(async () => {
 .save-button {
   width: 100%;
   min-height: 46px;
-  background: #BDC4D4;
-  color: #0F1A2B;
+  background: #bdc4d4;
+  color: #0f1a2b;
   font-weight: 700;
   margin-top: 22px;
 }
-
 </style>

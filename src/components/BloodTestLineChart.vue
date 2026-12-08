@@ -3,7 +3,6 @@
 <template>
   <!-- GLAVNI KONTEJNER GRAFIKONA KRVNE SLIKE -->
   <div class="measurement-chart">
-
     <!-- FIKSNA LIJEVA Y-OS -->
     <div class="measurement-chart-y-axis">
       <canvas ref="yAxisCanvas" width="48" height="270"></canvas>
@@ -11,30 +10,19 @@
 
     <!-- HORIZONTALNO SCROLLABILNI DIO -->
     <div ref="chartScrollContainer" class="measurement-chart-scroll">
-
-      <div
-        class="measurement-chart-scroll-content"
-        :style="{ width: `${chartPixelWidth}px` }"
-      >
-        <canvas
-          ref="chartCanvas"
-          :width="chartPixelWidth"
-          :height="chartHeight"
-        ></canvas>
+      <div class="measurement-chart-scroll-content" :style="{ width: `${chartPixelWidth}px` }">
+        <canvas ref="chartCanvas" :width="chartPixelWidth" :height="chartHeight"></canvas>
       </div>
-
     </div>
 
     <!-- FIKSNI ZAVRŠNI RAZMAK -->
     <div class="measurement-chart-right-space" aria-hidden="true"></div>
-
   </div>
 </template>
 
 <script setup>
-
 // Vue funkcije za životni ciklus, ažuriranje i praćenje promjena
-import { nextTick, onBeforeUnmount, onMounted, ref,  watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 // Chart.js za crtanje grafikona
 import Chart from 'chart.js/auto'
 
@@ -43,21 +31,20 @@ const props = defineProps({
   // Rezultati odabranog parametra krvne slike
   data: {
     type: Array,
-    default: () => []
+    default: () => [],
   },
 
   // Odabrano vremensko razdoblje
   period: {
     type: String,
-    default: '1m'
+    default: '1m',
   },
 
   // Jedinica odabranog parametra
   unit: {
     type: String,
-    default: ''
-  }
-
+    default: '',
+  },
 }) //const props zagrada
 
 // REFERENCE NA ELEMENTE GRAFIKONA
@@ -83,26 +70,34 @@ const chartPixelWidth = ref(minimumChartWidth)
 
 // NAZIVI MJESECI
 const monthLabels = [
-  'SIJ', 'VELJ', 'OŽU', 'TRA', 'SVI', 'LIP',
-  'SRP', 'KOL', 'RUJ', 'LIS', 'STU', 'PRO'
+  'SIJ',
+  'VELJ',
+  'OŽU',
+  'TRA',
+  'SVI',
+  'LIP',
+  'SRP',
+  'KOL',
+  'RUJ',
+  'LIS',
+  'STU',
+  'PRO',
 ]
 
 // FUNKCIJA ZA FORMATIRANJE BROJČANIH VRIJEDNOSTI
 function formatValue(value) {
   return Number(value).toLocaleString('hr-HR', {
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 }
 
 // FUNKCIJA ZA ODREĐIVANJE RAZUMLJIVOG KORAKA Y-OSI
 function getNiceStep(rawStep) {
+  if (!Number.isFinite(rawStep) || rawStep <= 0) {
+    return 1
+  }
 
-  if (!Number.isFinite(rawStep) || rawStep <= 0) { return 1  }
-
-  const magnitude = Math.pow(
-    10,
-    Math.floor(Math.log10(rawStep))
-  )
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)))
 
   const normalized = rawStep / magnitude
 
@@ -119,15 +114,13 @@ function getNiceStep(rawStep) {
   }
 
   return multiplier * magnitude
-
 } //function getNiceStep zagrada
 
 // FUNKCIJA ZA IZRAČUN RASPONA I OZNAKA Y-OSI PREMA STVARNIM NALAZIMA
 function getAxisConfig(values) {
-
   const numericValues = values
-    .map(value => Number(value))
-    .filter(value => Number.isFinite(value))
+    .map((value) => Number(value))
+    .filter((value) => Number.isFinite(value))
 
   // ZADANI RASPON AKO NEMA VALJANIH PODATAKA
   if (numericValues.length === 0) {
@@ -136,7 +129,7 @@ function getAxisConfig(values) {
       max: 5,
       step: 1,
       ticks: [0, 1, 2, 3, 4, 5],
-      gridTicks: [0, 1, 2, 3, 4, 5]
+      gridTicks: [0, 1, 2, 3, 4, 5],
     } //return zagrada
   } //if zagrada
 
@@ -146,15 +139,9 @@ function getAxisConfig(values) {
   const range = maximum - minimum
 
   // KORAK PREMA VELIČINI PARAMETRA
-  const valueMagnitude = Math.max(
-    Math.abs(minimum),
-    Math.abs(maximum),
-    1
-  )
+  const valueMagnitude = Math.max(Math.abs(minimum), Math.abs(maximum), 1)
 
-  let step = valueMagnitude >= 20
-    ? Math.pow(10, Math.floor(Math.log10(valueMagnitude / 2)))
-    : 1
+  let step = valueMagnitude >= 20 ? Math.pow(10, Math.floor(Math.log10(valueMagnitude / 2))) : 1
 
   step = Math.max(1, step)
 
@@ -169,19 +156,16 @@ function getAxisConfig(values) {
 
   const tickCount = Math.round((axisMax - axisMin) / step)
 
-  const ticks = Array.from(
-    { length: tickCount + 1 },
-    (_, index) => Math.round(axisMin + index * step)
+  const ticks = Array.from({ length: tickCount + 1 }, (_, index) =>
+    Math.round(axisMin + index * step),
   ) //const ticks zagrada
 
   // DODATNE LINIJE MREŽE NA POLOVICI GLAVNOG KORAKA
   const gridStep = step / 2
   const gridTickCount = Math.round((axisMax - axisMin) / gridStep)
 
-  const gridTicks = Array.from(
-    { length: gridTickCount + 1 },
-    (_, index) =>
-      Number((axisMin + index * gridStep).toPrecision(12))
+  const gridTicks = Array.from({ length: gridTickCount + 1 }, (_, index) =>
+    Number((axisMin + index * gridStep).toPrecision(12)),
   ) //const gridTicks zagrada
 
   return {
@@ -189,47 +173,43 @@ function getAxisConfig(values) {
     max: axisMax,
     step,
     ticks,
-    gridTicks
+    gridTicks,
   } //return zagrada
-
 } //function getAxisConfig zagrada
 
 // FUNKCIJA ZA PRETVARANJE PODATAKA U FORMAT GRAFIKONA
 function getChartData() {
-
   const measurements = props.data
-    .map(item => ({
+    .map((item) => ({
       date: String(item.date ?? ''),
-      y: Number(item.value)
+      y: Number(item.value),
     }))
-    .filter(item =>
-      item.date &&
-      Number.isFinite(item.y) &&
-      !Number.isNaN(
-        new Date(`${item.date}T00:00:00`).getTime()
-      )
+    .filter(
+      (item) =>
+        item.date &&
+        Number.isFinite(item.y) &&
+        !Number.isNaN(new Date(`${item.date}T00:00:00`).getTime()),
     )
     .sort((a, b) => a.date.localeCompare(b.date))
 
-  if (measurements.length === 0) {   return []  }
+  if (measurements.length === 0) {
+    return []
+  }
 
   // VEĆI RAZMAK ZA JEDNOMJESEČNI PRIKAZ
   if (props.period === '1m') {
-
     const pointSpacing = 48
 
     return measurements.map((measurement, index) => ({
       ...measurement,
-      plotX: edgeSpace + index * pointSpacing
+      plotX: edgeSpace + index * pointSpacing,
     }))
-
   } //if zagrada
 
   // GRUPIRANJE NALAZA PREMA MJESECU I GODINI
   const groups = new Map()
 
-  measurements.forEach(measurement => {
-
+  measurements.forEach((measurement) => {
     const date = new Date(`${measurement.date}T00:00:00`)
     const key = `${date.getFullYear()}-${date.getMonth()}`
 
@@ -238,40 +218,30 @@ function getChartData() {
     } //if zagrada
 
     groups.get(key).push(measurement)
-
   }) //measurements.forEACH zagrada
 
   // IZRAČUN VODORAVNIH POLOŽAJA
   let cursor = edgeSpace
   const result = []
 
-  groups.forEach(group => {
-
+  groups.forEach((group) => {
     group.forEach((measurement, index) => {
-
       result.push({
         ...measurement,
-        plotX: cursor + index * monthPointGap
+        plotX: cursor + index * monthPointGap,
       })
-
     }) //group.forEach
 
     const groupWidth = Math.max(0, group.length - 1) * monthPointGap
 
-    cursor += Math.max(
-      monthGroupSpacing,
-      groupWidth + monthPointGap + 24
-    )
-
+    cursor += Math.max(monthGroupSpacing, groupWidth + monthPointGap + 24)
   }) //groups.forEach zagrada
 
   return result
-
 } //function getChartData zagrada
 
 // FUNKCIJA ZA FORMATIRANJE DATUMA ZA TOOLTIP
 function formatTooltipDate(dateValue) {
-
   const date = new Date(`${dateValue}T00:00:00`)
 
   if (Number.isNaN(date.getTime())) {
@@ -281,14 +251,12 @@ function formatTooltipDate(dateValue) {
   return new Intl.DateTimeFormat('hr-HR', {
     day: '2-digit',
     month: '2-digit',
-    year: 'numeric'
+    year: 'numeric',
   }).format(date)
-
 } //function formatTooltipDate zagrada
 
 // FUNKCIJA ZA FORMATIRANJE DATUMA ZA VODORAVNU OS
 function formatAxisDate(dateValue) {
-
   const date = new Date(`${dateValue}T00:00:00`)
 
   if (Number.isNaN(date.getTime())) {
@@ -299,12 +267,10 @@ function formatAxisDate(dateValue) {
   const month = String(date.getMonth() + 1).padStart(2, '0')
 
   return `${day}.${month}`
-
 } //function formatAxisDate zagrada
 
 // FUNKCIJA - KLJUČ MJESECA I GODINE
 function getMonthGroupKey(dateValue) {
-
   const date = new Date(`${dateValue}T00:00:00`)
 
   if (Number.isNaN(date.getTime())) {
@@ -312,12 +278,10 @@ function getMonthGroupKey(dateValue) {
   } //if zagrada
 
   return `${date.getFullYear()}-${date.getMonth()}`
-
 } //function getMonthGroupKey zagrada
 
 // FUNKCIJA ZA - TEKSTUALNA OZNAKA MJESECA I GODINE
 function formatMonthGroupLabel(dateValue, showYear = true) {
-
   const date = new Date(`${dateValue}T00:00:00`)
 
   if (Number.isNaN(date.getTime())) {
@@ -328,68 +292,56 @@ function formatMonthGroupLabel(dateValue, showYear = true) {
   const year = date.getFullYear()
 
   return showYear ? `${month}\n${year}` : month
-
 } //function formatMonthGroupLabel zagrada
 
 // FUNKCIJA ZA OZNAKE MJESECA NA VODORAVNOJ OSI
 function getGroupedAxisLabels(data) {
-
   const years = new Set(
-    data.map(item => {
+    data
+      .map((item) => {
+        const date = new Date(`${item.date}T00:00:00`)
 
-      const date = new Date(`${item.date}T00:00:00`)
-
-      return Number.isNaN(date.getTime())
-        ? null
-        : date.getFullYear()
-
-    }).filter(year => year !== null)
+        return Number.isNaN(date.getTime()) ? null : date.getFullYear()
+      })
+      .filter((year) => year !== null),
   ) //const years zagrada
 
   const showYear = years.size > 1
   const labels = []
   const displayedGroups = new Set()
 
-  data.forEach(item => {
-
+  data.forEach((item) => {
     const groupKey = getMonthGroupKey(item.date)
 
-    if (!groupKey || displayedGroups.has(groupKey)) { return }
+    if (!groupKey || displayedGroups.has(groupKey)) {
+      return
+    }
 
     displayedGroups.add(groupKey)
 
     labels.push({
       label: formatMonthGroupLabel(item.date, showYear),
-      plotX: item.plotX
+      plotX: item.plotX,
     })
-
   }) //data.forEach zagrada
 
   return labels
-
 } //function getGroupedAxisLabels zagrada
 
 // IZRAČUN ŠIRINE GRAFIKONA
 function calculateChartWidth(data) {
-
   const visibleWidth = Math.max(
     minimumChartWidth,
-    chartScrollContainer.value?.clientWidth || minimumChartWidth
+    chartScrollContainer.value?.clientWidth || minimumChartWidth,
   )
 
-  const lastPoint = data.length > 0
-    ? Math.max(...data.map(item => item.plotX))
-    : edgeSpace
+  const lastPoint = data.length > 0 ? Math.max(...data.map((item) => item.plotX)) : edgeSpace
 
   const trailingSpace = props.period === '1m' ? 48 : 40
 
-  chartPixelWidth.value = Math.max(
-    visibleWidth,
-    lastPoint + trailingSpace
-  )
+  chartPixelWidth.value = Math.max(visibleWidth, lastPoint + trailingSpace)
 
   return chartPixelWidth.value
-
 } //function calculateChartWidth zagrada
 
 // FUNKCIJA ZA UNIŠTAVANJE GRAFIKONA
@@ -416,44 +368,49 @@ function destroyCharts() {
 
 // FUNKCIJA ZA VRAĆANJE SCROLLA NA POČETAK
 function scrollChartToStart() {
-  if (!chartScrollContainer.value) { return }
+  if (!chartScrollContainer.value) {
+    return
+  }
 
   chartScrollContainer.value.scrollLeft = 0
 } //function scrollChartToStart zagrada
 
 // PLUGIN ZA OZNAKE DATUMA
 const xAxisLabelsPlugin = {
-
   id: 'bloodTestXAxisLabels',
 
   afterDraw(chart) {
     const xScale = chart.scales.x
 
-    if (!xScale) { return }
+    if (!xScale) {
+      return
+    }
 
     const ctx = chart.ctx
     const data = chart.data.datasets?.[0]?.data || []
 
-    const labels = props.period === '1m'
-      ? data.map(item => ({
-          label: formatAxisDate(item.date),
-          plotX: item.x
-        }))
-      : getGroupedAxisLabels(
-          data.map(item => ({
-            date: item.date,
-            plotX: item.x
+    const labels =
+      props.period === '1m'
+        ? data.map((item) => ({
+            label: formatAxisDate(item.date),
+            plotX: item.x,
           }))
-        )
+        : getGroupedAxisLabels(
+            data.map((item) => ({
+              date: item.date,
+              plotX: item.x,
+            })),
+          )
 
     ctx.save()
     ctx.fillStyle = '#BDC4D4'
     ctx.font = '700 12px sans-serif'
     ctx.textBaseline = 'top'
 
-    labels.forEach(item => {
-
-      if (!item.label) { return }
+    labels.forEach((item) => {
+      if (!item.label) {
+        return
+      }
 
       const x = xScale.getPixelForValue(item.plotX)
       const y = xScale.bottom + 4
@@ -463,13 +420,10 @@ const xAxisLabelsPlugin = {
       item.label.split('\n').forEach((line, lineIndex) => {
         ctx.fillText(line, x, y + lineIndex * 14)
       })
-
     }) //labels.forEach zagrada
 
     ctx.restore()
-
-  } //afterDraw zagrada
-
+  }, //afterDraw zagrada
 } //const xAxisLabelsPlugin zagrada
 
 // PLUGIN ZA OZNAKE Y-OSI
@@ -479,12 +433,16 @@ const yAxisLabelsPlugin = {
   afterDraw(chart) {
     const yScale = chart.scales.y
 
-    if (!yScale) { return }
+    if (!yScale) {
+      return
+    }
 
     const ctx = chart.ctx
     const axisConfig = chart.options.plugins.bloodTestAxisConfig
 
-    if (!axisConfig?.ticks) { return }
+    if (!axisConfig?.ticks) {
+      return
+    }
 
     ctx.save()
     ctx.fillStyle = '#BDC4D4'
@@ -492,8 +450,7 @@ const yAxisLabelsPlugin = {
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
 
-    axisConfig.ticks.forEach(value => {
-
+    axisConfig.ticks.forEach((value) => {
       const y = yScale.getPixelForValue(value)
 
       if (y < yScale.top - 1 || y > yScale.bottom + 1) {
@@ -501,18 +458,14 @@ const yAxisLabelsPlugin = {
       } //if zagrada
 
       ctx.fillText(formatValue(value), 0, y)
-
     }) //axisConfig zagrada
 
     ctx.restore()
-
-  } //afterDraw zagrada
-
+  }, //afterDraw zagrada
 } //const yAxisLabelsPlugin zagrada
 
 // STVARANJE FIKSNE Y-OSI
 function createYAxisChart(axisConfig) {
-
   yAxisCanvas.value.width = 48
   yAxisCanvas.value.height = chartHeight
 
@@ -532,7 +485,7 @@ function createYAxisChart(axisConfig) {
       plugins: {
         legend: { display: false },
         tooltip: { enabled: false },
-        bloodTestAxisConfig: axisConfig
+        bloodTestAxisConfig: axisConfig,
       },
 
       layout: {
@@ -540,16 +493,15 @@ function createYAxisChart(axisConfig) {
           top: chartTopSpace,
           right: 0,
           bottom: chartBottomSpace,
-          left: 0
-        }
+          left: 0,
+        },
       }, //layout zagrada
 
       scales: {
-
         x: {
           display: false,
           min: 0,
-          max: 1
+          max: 1,
         },
 
         y: {
@@ -557,21 +509,20 @@ function createYAxisChart(axisConfig) {
           max: axisConfig.max,
           ticks: { display: false },
           grid: { display: false },
-          border: { display: false }
-        } //Y zagrada
-      } //scales zagrada
-
-    } //options zagrada
+          border: { display: false },
+        }, //Y zagrada
+      }, //scales zagrada
+    }, //options zagrada
   }) //yAxisChartInstance zagrada
-
 } //function createYAxisChart zagrada
 
 // FUNKCIJA ZA STVARANJE GLAVNOG GRAFIKONA
 async function createChart() {
-
   await nextTick()
 
-  if (!chartCanvas.value || !yAxisCanvas.value) { return }
+  if (!chartCanvas.value || !yAxisCanvas.value) {
+    return
+  }
 
   const chartData = getChartData()
 
@@ -585,9 +536,7 @@ async function createChart() {
   // IZRAČUN DIMENZIJA I SKALE
   calculateChartWidth(chartData)
 
-  const axisConfig = getAxisConfig(
-    chartData.map(item => item.y)
-  )
+  const axisConfig = getAxisConfig(chartData.map((item) => item.y))
 
   await nextTick()
 
@@ -598,21 +547,18 @@ async function createChart() {
 
   // GLAVNI CHART.JS GRAFIKON
   chartInstance = new Chart(chartCanvas.value, {
-
     type: 'line',
     plugins: [xAxisLabelsPlugin],
     data: {
       labels: [],
       datasets: [
         {
-          label: props.unit
-            ? `Rezultat (${props.unit})`
-            : 'Rezultat',
+          label: props.unit ? `Rezultat (${props.unit})` : 'Rezultat',
 
-          data: chartData.map(item => ({
+          data: chartData.map((item) => ({
             x: item.plotX,
             y: item.y,
-            date: item.date
+            date: item.date,
           })),
 
           // STIL ISTI KAO POSTOJEĆI GRAFIKON
@@ -626,11 +572,9 @@ async function createChart() {
           pointBackgroundColor: '#6A85A1',
           pointBorderColor: '#6A85A1',
           pointBorderWidth: 1.5,
-          pointHitRadius: 18
-
-        }
-      ] //datasets zagrada
-
+          pointHitRadius: 18,
+        },
+      ], //datasets zagrada
     }, //data zagrada
 
     options: {
@@ -640,12 +584,12 @@ async function createChart() {
 
       interaction: {
         mode: 'nearest',
-        intersect: true
+        intersect: true,
       },
 
       animation: {
         duration: 0,
-        easing: 'easeOutQuart'
+        easing: 'easeOutQuart',
       },
 
       plugins: {
@@ -661,24 +605,18 @@ async function createChart() {
           cornerRadius: 8,
 
           callbacks: {
-
-            title: items => {
+            title: (items) => {
               const dateValue = items[0]?.raw?.date
               return dateValue ? formatTooltipDate(dateValue) : ''
             },
 
-            label: context => {
-
+            label: (context) => {
               const value = formatValue(context.parsed.y)
 
-              return props.unit
-                ? `Vrijednost: ${value} ${props.unit}`
-                : `Vrijednost: ${value}`
-
-            } //label: zagrada
-          } //callbacks zagrada
-
-        } //tooltip zagrada
+              return props.unit ? `Vrijednost: ${value} ${props.unit}` : `Vrijednost: ${value}`
+            }, //label: zagrada
+          }, //callbacks zagrada
+        }, //tooltip zagrada
       }, //plugins zagrada
 
       layout: {
@@ -686,19 +624,15 @@ async function createChart() {
           top: chartTopSpace,
           right: 10,
           bottom: chartBottomSpace,
-          left: 0
-        } //padding zagrada
+          left: 0,
+        }, //padding zagrada
       }, //layout zagrada
 
       scales: {
         x: {
           type: 'linear',
           min: 0,
-          max: Math.max(
-            1,
-            chartPixelWidth.value -
-              (props.period === '1m' ? 48 : edgeSpace)
-          ),
+          max: Math.max(1, chartPixelWidth.value - (props.period === '1m' ? 48 : edgeSpace)),
 
           grid: { display: false },
 
@@ -707,20 +641,18 @@ async function createChart() {
           border: {
             display: true,
             color: '#52677D',
-            width: 1
-          }
-
+            width: 1,
+          },
         }, //x zagrada
 
         y: {
-
           min: axisConfig.min,
           max: axisConfig.max,
 
           // MREŽA PREMA IZRAČUNATIM VRIJEDNOSTIMA
           afterBuildTicks(scale) {
-            scale.ticks = axisConfig.gridTicks.map(value => ({
-              value
+            scale.ticks = axisConfig.gridTicks.map((value) => ({
+              value,
             }))
           },
 
@@ -729,63 +661,58 @@ async function createChart() {
             drawOnChartArea: true,
             color: 'rgba(189, 196, 212, 0.18)',
             drawTicks: false,
-            lineWidth: 1
+            lineWidth: 1,
           },
 
           ticks: { display: false },
 
-          border: { display: false }
-
-        } //y zagrada
-
-      } //scales zagrada
-
+          border: { display: false },
+        }, //y zagrada
+      }, //scales zagrada
     }, //options zagrada
 
     // KLIK NA TOČKU PRIKAZUJE TOOLTIP
     onClick: (event, elements, chart) => {
-
       const activeElements = chart.getElementsAtEventForMode(
         event,
         'nearest',
         { intersect: true },
-        true
+        true,
       ) //const activeElements
 
-      if (!activeElements.length) { return }
+      if (!activeElements.length) {
+        return
+      }
 
       const element = activeElements[0]
 
       chart.setActiveElements([
         {
           datasetIndex: element.datasetIndex,
-          index: element.index
-        }
+          index: element.index,
+        },
       ]) //chart.setActiveElements
 
       chart.tooltip.setActiveElements(
         [
           {
             datasetIndex: element.datasetIndex,
-            index: element.index
-          }
+            index: element.index,
+          },
         ],
         {
           x: element.element.x,
-          y: element.element.y
-        }
+          y: element.element.y,
+        },
       ) //chart.tooltip zagrada
 
       chart.update('none')
-
-    } //onClick zagrada
-
+    }, //onClick zagrada
   }) //chartInstance zagrada
 
   await nextTick()
 
   scrollChartToStart()
-
 } //async function createChart zagrada
 
 // FUNKCIJA ZA PONOVNO STVARANJE GRAFIKONA
@@ -803,26 +730,20 @@ onMounted(async () => {
 
 // AŽURIRANJE NAKON PROMJENE PODATAKA, FILTERA ILI JEDINICE
 watch(
-  [
-    () => props.data,
-    () => props.period,
-    () => props.unit
-  ],
+  [() => props.data, () => props.period, () => props.unit],
   () => {
     refreshChart()
   },
-  { deep: true }
+  { deep: true },
 ) //watch zagrada
 
 // OSLOBAĐANJE RESURSA
 onBeforeUnmount(() => {
   destroyCharts()
 })
-
 </script>
 
 <style scoped>
-
 /* GLAVNI GRAFIKON */
 .measurement-chart {
   display: flex;
@@ -864,7 +785,7 @@ onBeforeUnmount(() => {
   right: 0;
   bottom: 28px;
   width: 1px;
-  background: #52677D;
+  background: #52677d;
 }
 
 /* HORIZONTALNO POMICANJE scrollabilni središnji dio */
@@ -909,5 +830,4 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   pointer-events: none;
 }
-
 </style>
