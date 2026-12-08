@@ -40,7 +40,7 @@
             type="password"
             label="Stara lozinka"
             class="password-input"
-            :rules="[val => !!val || 'Unesite staru lozinku.']"
+            :rules="[val => !!val || 'Unesite staru lozinku']"
             />
 
             <!-- Nova lozinka -->
@@ -127,7 +127,8 @@ async function savePassword() {
   ) {
     Notify.create({
       type: 'negative',
-      message: 'Sva polja su obavezna'
+      message: 'Sva polja su obavezna',
+      position: 'top'
     })
     return
   } //if zagrada
@@ -137,7 +138,8 @@ async function savePassword() {
 
     Notify.create({
       type: 'negative',
-      message: 'Nova lozinka i potvrda lozinke se ne podudaraju'
+      message: 'Nova lozinka i potvrda lozinke se ne podudaraju',
+      position: 'top'
     })
     return
   } //if zagrada
@@ -146,7 +148,8 @@ async function savePassword() {
   if (oldPassword.value === newPassword.value) {
     Notify.create({
       type: 'negative',
-      message: 'Nova lozinka mora biti različita od stare'
+      message: 'Nova lozinka mora biti različita od stare',
+      position: 'top'
     })
     return
   } //if zagrada
@@ -165,7 +168,8 @@ async function savePassword() {
     if (!rezultat.success) {
       Notify.create({
         type: 'negative',
-        message: rezultat.message
+        message: rezultat.message,
+        position: 'top'
       })
       return
     } //if zagrada
@@ -173,7 +177,8 @@ async function savePassword() {
     // Prikazuje poruku o uspješnoj promjeni lozinke
     Notify.create({
       type: 'positive',
-      message: 'Lozinka je uspješno promijenjena'
+      message: 'Lozinka je uspješno promijenjena',
+      position: 'top'
     })
 
     // Vraća korisnika na ekran profila
@@ -183,7 +188,8 @@ async function savePassword() {
 
     Notify.create({
       type: 'negative',
-      message: 'Došlo je do greške prilikom spremanja lozinke.'
+      message: 'Greška kod promjene lozinke',
+      position: 'top'
     })
   } finally {
     saving.value = false
@@ -222,7 +228,7 @@ async function savePassword() {
 /* Gumb za zatvaranje */
 .close-button {
   position: absolute;
-  right: 8px;
+  right: 10px;
   color: #BDC4D4;
   padding-bottom: 20px;
 }

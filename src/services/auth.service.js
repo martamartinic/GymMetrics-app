@@ -56,7 +56,7 @@ class AuthService {
             // Ako baza nije otvorena, registracija se ne izvršava.
             if (!db) {
                 return {
-                    success: false, message: 'SQLite baza nije otvorena.'
+                    success: false, message: 'SQLite baza nije otvorena'
                 }; //return zagrada
             } //if zagrada
 
@@ -74,7 +74,7 @@ class AuthService {
                 !lozinka
             ) {
                 return {
-                    success: false, message: 'Sva polja su obavezna.'
+                    success: false, message: 'Sva polja su obavezna'
                 }; //return zagrada
             } //if zagrada
 
@@ -89,7 +89,7 @@ class AuthService {
             // Ako postoji barem jedan rezultat, email je već zauzet.
             if (postojiEmail.values && postojiEmail.values.length > 0) {
                 return {
-                    success: false, message: 'Email je već registriran.'
+                    success: false, message: 'Email je već registriran'
                 }; //return zagrada
 
             } //if zagrada
@@ -141,7 +141,7 @@ class AuthService {
 
             const trener = noviTrener.values[0]
             return {
-                success: true, message: 'Registracija je uspješna!',
+                success: true, message: 'Registracija uspješna!',
                 trener: {
                     id: trener.ID_trenera,
                     ime: trener.Ime_trenera,
@@ -157,7 +157,7 @@ class AuthService {
 
             // Vraća poruku pozivatelju metode.
             return {
-                success: false, message: 'Greška kod registracije. \n Registracije neuspješna!'
+                success: false, message: 'Greška kod registracije'
             }; //return zagrada
         } //catch error zagrada
     }//async signup zagrada
@@ -170,7 +170,7 @@ class AuthService {
 
             if(!db){    //provjera baze, ako baza nije otvorena šalje se poruka
                 return{
-                    success:false, message:'SQLite baza nije otvorena.'
+                    success:false, message:'SQLite baza nije otvorena'
                 }; //return zagrada
             } //if zagrada
 
@@ -212,7 +212,7 @@ class AuthService {
             } //if zagrada
 
             return{  //vraća podatke o treneru kako bi kasnije spremili trenutnog trenera u pinia store
-                success:true, message:'Prijava uspješna.',
+                success:true, message:'Prijava uspješna',
                 trener:{
                     id:trener.ID_trenera,
                     ime:trener.Ime_trenera,
@@ -225,7 +225,7 @@ class AuthService {
         catch(error){
             console.error('Greška kod prijave:', error);
             return{
-                success:false, message:'Greška kod prijave.'
+                success:false, message:'Greška kod prijave'
             };
         } //catch error zagrada
     } //async login zagrada
@@ -239,7 +239,7 @@ class AuthService {
             if (!db) {
                 return {
                     success: false,
-                    message: 'SQLite baza nije otvorena.'
+                    message: 'SQLite baza nije otvorena'
                 }
             } //if zagrada
 
@@ -247,7 +247,7 @@ class AuthService {
             if (!trainerId || !oldPassword || !newPassword) {
                 return {
                     success: false,
-                    message: 'Sva polja su obavezna.'
+                    message: 'Sva polja su obavezna'
                 }
             } //if zagrada
 
@@ -265,7 +265,7 @@ class AuthService {
             if (!rezultat.values || rezultat.values.length === 0) {
                 return {
                     success: false,
-                    message: 'Podaci o treneru nisu pronađeni.'
+                    message: 'Podaci o treneru nisu pronađeni'
                 }
             } //if zagrada
 
@@ -280,7 +280,8 @@ class AuthService {
             if (!ispravnaLozinka) {
                 return {
                     success: false,
-                    message: 'Stara lozinka nije ispravna.'
+                    message: 'Stara lozinka nije ispravna',
+                    position: 'top'
                 }
             } //if zagrada
 
@@ -302,7 +303,7 @@ class AuthService {
             if (promjena?.changes?.changes === 0) {
                 return {
                     success: false,
-                    message: 'Lozinka nije promijenjena.'
+                    message: 'Lozinka nije promijenjena'
                 }
             } //if zagrada
 
@@ -315,7 +316,7 @@ class AuthService {
 
             return {
                 success: false,
-                message: 'Došlo je do greške prilikom promjene lozinke.'
+                message: 'Greška kod promjene lozinke!'
             }
         } //catch zagrada
     } // changePassword zagrada

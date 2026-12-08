@@ -203,24 +203,26 @@ function openSignup() {
 }
 
 .login-logo{
-    width:500px;
-    height:200px;
+    width: 100%;
+    max-width: 320px;
+    height: 128px;
+    object-fit: contain;
 }
 
 .title-container{
     text-align:center;
-    margin-top:10px;
-    margin-bottom:30px;
+    margin-top:5px;
+    margin-bottom:18px;
 }
 
 .login-title{
-    font-size:34px;
+    font-size:30px;
     font-weight:bold;
     color:#BDC4D4;
 }
 
 .inputs-container{
-    margin-bottom:35px;
+    margin-bottom:20px;
 }
 
 .buttons-container{
@@ -229,13 +231,13 @@ function openSignup() {
 }
 
 .login-button{
-    height:56px;
+    height:52px;
     font-size:18px;
 }
 
 .login-signup-button{
-    height:52px;
-    margin-top:14px;
+    height:48px;
+    margin-top:10px;
 }
 
 </style>

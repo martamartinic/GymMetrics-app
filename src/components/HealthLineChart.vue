@@ -64,12 +64,12 @@ let yAxisChartInstance = null
 // Dimenzije grafikona
 const minimumChartWidth = 320
 const chartHeight = 270
-const chartTopSpace = 34 
+const chartTopSpace = 34 //gornji prostor za crtanje
 const chartBottomSpace = 38
 const edgeSpace = 18
 const rightEndSpace = 90
-const pointGap = 22          // razmak između mjerenja istog dana
-const dateGroupSpacing = 50 // minimalni razmak između grupa različitih datuma
+const pointGap = 40          // razmak između mjerenja istog dana
+const dateGroupSpacing = 60 // minimalni razmak između grupa različitih datuma
 
 // Širina grafikona prema broju i položaju mjerenja
 const chartPixelWidth = ref(minimumChartWidth)
@@ -87,87 +87,49 @@ function formatValue(value) {
     })
 } // formatValue zagrada
 
-// Određivanje razumljivog koraka Y-osi
-function getNiceStep(rawStep) {
-    if (!Number.isFinite(rawStep) || rawStep <= 0) { return 1 }
-
-    const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)))
-    const normalized = rawStep / magnitude
-
-    let multiplier
-
-    if (normalized <= 1) {
-        multiplier = 1
-    } else if (normalized <= 2) {
-        multiplier = 2
-    } else if (normalized <= 5) {
-        multiplier = 5
-    } else {
-        multiplier = 10
-    } //else zagrada
-
-    return multiplier * magnitude
-} // getNiceStep zagrada
-
 // Izračun raspona i oznaka Y-osi prema stvarnim vrijednostima tlaka
 function getAxisConfig(values) {
+    // Uzimanje samo valjanih brojčanih vrijednosti
     const numericValues = values
         .map(value => Number(value))
         .filter(value => Number.isFinite(value))
 
-    if (numericValues.length === 0) {
-        return {
-            min: 0,
-            max: 5,
-            ticks: [0, 1, 2, 3, 4, 5],
-            gridTicks: [0, 1, 2, 3, 4, 5]
-        } //return zagrada
-    } //if zagrada
+    // Osnovni raspon grafikona
+    const baseMin = 50
+    const baseMax = 300
 
-    const minimum = Math.min(...numericValues)
-    const maximum = Math.max(...numericValues)
-    const range = maximum - minimum
+    // Proširenje raspona ako postoji vrijednost izvan osnovnih granica
+    const minimum = numericValues.length > 0
+        ? Math.min(...numericValues)
+        : baseMin
 
-    const valueMagnitude = Math.max(
-        Math.abs(minimum),
-        Math.abs(maximum),
-        1
+    const maximum = numericValues.length > 0
+        ? Math.max(...numericValues)
+        : baseMax
+
+    const axisMin = Math.min(
+        baseMin,
+        Math.floor(minimum / 50) * 50
     )
 
-    let step = valueMagnitude >= 20
-        ? Math.pow(10, Math.floor(Math.log10(valueMagnitude / 2)))
-        : 1
-
-    step = Math.max(1, step)
-
-    while (range / step > 6) { step = getNiceStep(step * 1.01) }
-
-    const axisMin = Math.floor(minimum / step) * step - step
-    const axisMax = Math.ceil(maximum / step) * step + step
-
-    const tickCount = Math.round((axisMax - axisMin) / step)
-
-    const ticks = Array.from(
-        { length: tickCount + 1 },
-        (_, index) => Math.round(axisMin + index * step)
+    const axisMax = Math.max(
+        baseMax,
+        Math.ceil(maximum / 50) * 50
     )
 
-    const gridStep = step / 2
-    const gridTickCount = Math.round((axisMax - axisMin) / gridStep)
+    // Oznake i mrežne linije svakih 50 jedinica
+    const ticks = []
 
-    const gridTicks = Array.from(
-        { length: gridTickCount + 1 },
-        (_, index) => Number(
-            (axisMin + index * gridStep).toPrecision(12)
-        )
-    )
+    for (let value = axisMin; value <= axisMax; value += 50) {
+        ticks.push(value)
+    }
 
     return {
         min: axisMin,
         max: axisMax,
         ticks,
-        gridTicks
-    } //return zagrada
+        gridTicks: ticks
+    }
 } // getAxisConfig zagrada
 
 // Pretvaranje podataka iz baze u format grafikona
@@ -381,7 +343,7 @@ const xAxisLabelsPlugin = {
                     plotX: item.x
                 }))
             )
-
+        
         ctx.save()
         ctx.fillStyle = '#BDC4D4'
         ctx.font = '700 12px sans-serif'

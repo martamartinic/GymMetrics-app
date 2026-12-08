@@ -1,0 +1,14 @@
+{
+  "params": {
+    "include": [
+      "capacitor"
+    ],
+    "icon": "src/assets/icon/GymMetrics_IKONA_APP.png",
+    "themeColor": "0F1A2B",
+    "pngColor": "FFFFFF",
+    "splashscreenColor": "0F1A2B",
+    "splashscreenIconRatio": 0,
+    "quality": 12
+  },
+  "assets": []
+}
