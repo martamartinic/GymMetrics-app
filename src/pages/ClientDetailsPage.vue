@@ -344,16 +344,26 @@
 
                              <!-- gumb prikaži više kod popisa detalja treninga prikazat će se kad postoji više od 5 treninga -->
                               <div 
-                                v-if="visibleTrainingCount < filteredTrainings.length"
+                                v-if="filteredTrainings.length > 5"
                                 class="show-more-container"                              
                               >
                               <!-- svaki klik na prikaži više dodaje max još 5 zapisa po kliku na gumb-->
                               <q-btn
+                                v-if="visibleTrainingCount < filteredTrainings.length"
                                 flat
                                 rounded
                                 class="show-more-button"
                                 label="Prikaži više"
                                 @click="showMoreTrainings" 
+                              />
+                              <!-- PRIKAŽI MANJE -->
+                              <q-btn
+                                v-if="visibleTrainingCount > 5"
+                                flat
+                                rounded
+                                class="show-more-button"
+                                label="Prikaži manje"
+                                @click="visibleTrainingCount = 5"
                               />
                               </div>
                         </div>

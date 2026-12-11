@@ -174,15 +174,25 @@
 
       <!-- GUMB ZA PRIKAZ DODATNIH REZULTATA -->
       <div
-        v-if="visibleBloodTestCount < selectedParameterRecords.length"
+        v-if="selectedParameterRecords.length > 5"
         class="blood-test-show-more-container"
       >
         <q-btn
+          v-if="visibleBloodTestCount < selectedParameterRecords.length"
           flat
           rounded
           class="blood-test-show-more-button"
           label="PRIKAŽI VIŠE"
           @click="showMoreBloodTests"
+        />
+        <!-- PRIKAŽI MANJE -->
+        <q-btn
+          v-if="visibleBloodTestCount > 5"
+          flat
+          rounded
+          class="show-more-button"
+          label="Prikaži manje"
+          @click="visibleBloodTestCount = 5"
         />
       </div>
 
@@ -706,15 +716,12 @@ watch(
 .blood-test-show-more-container {
   display: flex;
   justify-content: center;
-  width: 100%;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .blood-test-show-more-button {
-  background: #263B54;
   color: #BDC4D4;
-  font-weight: 700;
-  padding: 4px 18px;
+  font-weight: 600;
 }
 
 </style>

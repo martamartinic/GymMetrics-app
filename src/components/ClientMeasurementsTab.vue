@@ -200,15 +200,25 @@
 
             <!-- Gumb za prikaz sljedećih pet zapisa -->
             <div
-                v-if="visibleMeasurementCount < filteredMeasurements.length"
+                v-if="filteredMeasurements.length > 5"
                 class="show-more-container"
             >
                 <q-btn
+                    v-if="visibleMeasurementCount < filteredMeasurements.length"
                     flat
                     rounded
                     class="show-more-button"
                     label="PRIKAŽI VIŠE"
                     @click="showMoreMeasurements"
+                />
+                <!-- PRIKAŽI MANJE -->
+                <q-btn
+                    v-if="visibleMeasurementCount > 5"
+                    flat
+                    rounded
+                    class="show-more-button"
+                    label="Prikaži manje"
+                    @click="visibleMeasurementCount = 5"
                 />
             </div>
         </div>

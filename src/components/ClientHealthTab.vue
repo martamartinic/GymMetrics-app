@@ -231,16 +231,26 @@
 
         <!-- GUMB PRIKAŽI VIŠE -->
         <div
-            v-if="visiblePressureCount < allPressures.length"
+            v-if="allPressures.length > 5"
             class="show-more-container"
           >
             <q-btn
-                    flat
-                    rounded
-                    class="show-more-button"
-                    label="PRIKAŽI VIŠE"
-                    @click="showMorePressures"
-                />
+                v-if="visiblePressureCount < allPressures.length"
+                flat
+                rounded
+                class="show-more-button"
+                label="PRIKAŽI VIŠE"
+                @click="showMorePressures"
+            />
+             <!-- PRIKAŽI MANJE -->
+            <q-btn
+                v-if="visiblePressureCount > 5"
+                flat
+                rounded
+                class="show-more-button"
+                label="Prikaži manje"
+                @click="visiblePressureCount = 5"
+            />
         </div>
 
     </div> <!-- <div class="pressure-history-container"> -->
@@ -1051,6 +1061,17 @@ function addClientHealth() {
     font-size: 13px;
     text-align: center;
     padding: 20px 10px;
+}
+
+/* PRIKAŽI VIŠE/PRIKAŽI MANJE KONTEJNER */
+.show-more-container{
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+}
+.show-more-button{
+    color: #BDC4D4;
+    font-weight: 600;
 }
 
 </style>

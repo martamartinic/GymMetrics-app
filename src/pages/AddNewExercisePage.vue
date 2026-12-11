@@ -386,7 +386,7 @@ onMounted(async () => {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 58px;
+    min-height: 80px;
     flex-shrink: 0;
 }
 

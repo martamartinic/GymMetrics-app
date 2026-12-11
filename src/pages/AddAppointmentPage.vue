@@ -88,7 +88,7 @@
 
                 <!-- Naslov popup prozora -->
                 <div class="time-picker-title">
-                  ODABERITE VRIJEME
+                  ODABERITE VRIJEME POČETKA
                 </div>
 
                 <!-- Quasarov odabir vremena -->
@@ -411,7 +411,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 58px;
+  min-height: 80px;
   flex-shrink: 0;
   padding-top: 8px;
 }

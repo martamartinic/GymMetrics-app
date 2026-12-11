@@ -63,10 +63,52 @@
               rounded
               dark
               color="primary"
-              type="time"
+              type="text"
               label="Vrijeme"
-              :rules="[value => !!value || 'Vrijeme termina je obavezno']"
+              placeholder="pr. 15:00"
+              aria-label="Vrijeme početka termina"
+              class="appointment-input"
+              :rules="[
+                value => !!String(value ?? '').trim() || 'Vrijeme početka termina je obavezno'
+              ]"
+              lazy-rules
+              @click="openTimePicker"
+              readonly
             />
+            <!-- POPUP ZA ODABIR VREMENA -->
+            <q-dialog v-model="timeDialog">
+              <q-card class="time-picker-card">
+                <div class="time-picker-title">
+                  ODABERITE VRIJEME POČETKA
+                </div>
+
+                <q-time
+                  v-model="draftAppointmentTime"
+                  format24h
+                  color="primary"
+                  dark
+                />
+
+                <div class="time-picker-buttons">
+                  <q-btn
+                    flat
+                    rounded
+                    label="ODUSTANI"
+                    class="time-picker-button"
+                    @click="timeDialog = false"
+                  />
+
+                  <q-btn
+                    unelevated
+                    rounded
+                    color="primary"
+                    label="POSTAVI"
+                    class="time-picker-button"
+                    @click="confirmTime"
+                  />
+                </div>
+              </q-card>
+            </q-dialog>
           </div>
 
         </div>
@@ -210,6 +252,22 @@ function validateAppointmentDate(value) {
 
   return true
 } // validateAppointmentDate zagrada
+
+// STANJE POPUP PROZORA ZA ODABIR VREMENA
+const timeDialog = ref(false)
+const draftAppointmentTime = ref('12:00')
+
+// OTVARANJE POPUP PROZORA
+function openTimePicker() {
+  draftAppointmentTime.value = appointmentTime.value || '12:00'
+  timeDialog.value = true
+}
+
+// POTVRDA ODABRANOG VREMENA
+function confirmTime() {
+  appointmentTime.value = draftAppointmentTime.value
+  timeDialog.value = false
+}
 
 // FUNKCIJA ZA POVRATAK NA DETALJE TERMINA
 function closePage() {
@@ -463,6 +521,43 @@ onMounted(async () => {
   padding: 12px 16px 18px;
   border: 1px solid rgba(189, 196, 212, 0.45);
   border-radius: 16px;
+}
+
+/* POLJE ZA UNOS DATUMA I VREMENA */
+.appointment-input {
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+
+/* POPUP ZA ODABIR VREMENA */
+.time-picker-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #0F1A2B;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* NASLOV POPUPA */
+.time-picker-title {
+  color: #BDC4D4;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+/* GUMBI */
+.time-picker-buttons {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-top: 16px;
+}
+.time-picker-button {
+  width: 100%;
+  min-height: 42px;
 }
 
 /* POJEDINO POLJE */

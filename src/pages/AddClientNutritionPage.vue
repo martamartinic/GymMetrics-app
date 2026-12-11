@@ -279,7 +279,7 @@ async function saveClientNutrition() {
 /* Zaglavlje ekrana */
 .page-header {
     flex-shrink: 0;
-    height: 58px;
+    height: 100px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -309,7 +309,7 @@ async function saveClientNutrition() {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 12px 16px 20px;
+    padding: 12px 16px 10px;
     box-sizing: border-box;
 }
 
@@ -323,7 +323,7 @@ async function saveClientNutrition() {
 /* RAZMAK IZMEĐU POLJA ZA UNOS */
 .nutrition-input{
     width: 100%;
-    margin-bottom: 8px;
+    margin-bottom: 2px;
 }
 /* ujednačena visina i pozadina polja */
 :deep(.nutrition-input .q.field__control) {

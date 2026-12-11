@@ -566,7 +566,7 @@ onMounted(async () => {
 /* Zaglavlje ekrana */
 .page-header {
     flex-shrink: 0;
-    height: 58px;
+    height: 100px;
     display: flex;
     align-items: center;
     justify-content: center;
