@@ -24,7 +24,7 @@
       <!-- ODABIR PARAMETRA KRVNE SLIKE -->
       <div class="blood-test-parameter-select">
         <!-- Oznaka padajućeg izbornika -->
-        <span class="blood-test-parametar-select-label">Parametar krvne slike:</span>
+        <span class="blood-test-info-label">Parametar krvne slike:</span>
 
         <q-select
           v-model="selectedBloodParametarId"
@@ -38,6 +38,7 @@
           dark
           behavior="menu"
           popup-content-class="blood-test-parameter-popup"
+          options-max-height="50vh"
           :loading="loading"
           :disable="loading || bloodTestParameters.length === 0"
           :display-value="selectedParameter?.name || ''"
@@ -512,7 +513,7 @@ watch(
 
 /* Polje izbornika */
 .blood-test-select-control {
-  width: 100%;
+  flex: 1;
   min-width: 0;
   min-height: 42px;
 }
@@ -540,25 +541,13 @@ watch(
   color: #0F1A2B;
 }
 
-/* Popup izbornika */
-:global(.blood-test-parameter-popup) {
-  background: #1C2E4A !important;
-  color: #BDC4D4 !important;
-  border-radius: 12px !important;
-  padding: 4px 0;
-}
-
-/* Opcije izbornika */
-:global(.blood-test-parameter-popup .q-item) {
-  color: #BDC4D4;
-  font-size: 13px;
-  min-height: 38px;
-}
-
-/* Odabrana opcija */
-:global(.blood-test-parameter-popup .q-item--active) {
-  background: rgba(168, 185, 204, 0.18);
-  color: #BDC4D4;
+/* POZADINA OTVORENOG IZBORNIKA PARAMETARA KRVNE SLIKE */
+/* OMOGUĆAVANJE VERTIKALNOG SCROLLANJA OPCIJA */
+:global(.q-menu.blood-test-parameter-popup .q-virtual-scroll) {
+  max-height: 50vh !important; /*ograničava visinu izbornika na polovicu visine ekrana */
+  overflow-y: auto !important; /* za vertikalno pomicanje opcija kada ih ima više nego što stane u izbornik */
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Referentne vrijednosti */
@@ -576,7 +565,7 @@ watch(
 
 .blood-test-info-label {
   color: #BDC4D4;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 

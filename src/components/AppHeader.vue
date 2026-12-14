@@ -76,7 +76,7 @@ function logout() {
 <style scoped>
 
 .app-header {
-  background: #111827;
+  background: #0F1A2B; /* #111827; */
 }
 
 .app-toolbar {

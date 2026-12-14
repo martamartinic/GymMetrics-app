@@ -146,11 +146,13 @@
                                 :key="goal.id"
                                 clickable
                                 v-close-popup 
+                                :active="selectedGoal?.id === goal.id"
+                                active-class="goal-option-selected"
                                 @click="selectGoal(goal)"
                             >          
-                             <!-- Sekcija unutar stavke dropdowna. -->               
+                             <!-- Sekcija unutar stavke dropdowna -->               
                                 <q-item-section>
-                                <q-item-label> {{goal.name}} </q-item-label>
+                                    <q-item-label> {{goal.name}} </q-item-label>
                                 </q-item-section>
                             </q-item>
 
@@ -678,20 +680,36 @@ onMounted(() => {
  /* flex: 1; */
 }
 /* DROPDOWM MENI */
-.goal-dropdown-menu {
-  background: #1C2E4A; 
- /* background: #0F1A2B;*/
-  color: #BDC4D4;
+/* GUMB DROPDOWNA */
+.goal-dropdown-button {
+  width: 100%;
+  background: #A8B9CC;
+  color: #0F1A2B;
+}
+/* POZADINA DROPDOWN IZBORNIKA */
+:global(.goal-dropdown-menu) {
+  background: #0a121d !important;
+  color: #FFFFFF !important;
   min-width: 220px;
+
 }
-/* TEKST POJEDINAČNE OPCIJE DROPDOWN MENU */
-.goal-dropdown-menu .q-item {
-  color: #BDC4D4;
+/*  OPCIJE */
+:global(.goal-dropdown-menu .q-item) {
+  color: #FFFFFF !important;
+  background: transparent  !important;
+  min-height: 42px;
 }
-/* KADA JE POJEDINAČNA OPCIJA DODIRNUTA ILI OZNAČENA */
-.goal-dropdown-button .q-item:hover {
-    background: #52677D;
-    color:#FFFFFF;
+/* TEKST OPCIJA */
+:global(.goal-dropdown-menu .q-item__label) {
+  color: #FFFFFF !important;
+  font-weight: 500;
+}
+:global(.goal-dropdown-menu .goal-option-selected) {
+  background: transparent !important;
+}
+:global(.goal-dropdown-menu .goal-option-selected .q-item__label) {
+  color: #52677D !important;
+  font-weight: 600;
 }
 
 /* GUMB DODAJ NOVI CILJ */
@@ -711,8 +729,9 @@ onMounted(() => {
 /* GUMB SPREMI */
 .save-button{
   width: 100%;
-  height:52px;
-  font-size:18px;
+  min-height: 46px;
+  background: #BDC4D4;
+  font-weight: 700;
 }
 
 /* POZADINA POPUPA ZA NOVI CILJ */

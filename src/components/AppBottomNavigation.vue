@@ -109,7 +109,7 @@ function navigateToTab(tabName) {
 
 /* Pozadina donje navigacije */
 .app-footer {
-    background: #111827;
+    background:#0F1A2B; /* #111827;*/
 }
 
 /* Visina donje navigacije */

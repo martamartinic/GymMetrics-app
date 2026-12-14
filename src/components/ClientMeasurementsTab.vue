@@ -767,7 +767,6 @@ onMounted(async () => {
     margin: 20px 0;
     min-width: 0;
 }
-
 /* Oznaka izbornika */
 .measurement-select-label {
     color: #BDC4D4;
@@ -775,14 +774,12 @@ onMounted(async () => {
     font-weight: 800;
     flex-shrink: 0;
 }
-
 /* Izbornik zauzima preostali prostor */
 .measurement-select-control {
     flex: 1;
     min-width: 0;
     min-height: 42px;
 }
-
 /* Pozadina izbornika */
 :deep(.measurement-type-popup) {
     background: #1C2E4A;
@@ -821,7 +818,6 @@ onMounted(async () => {
     font-weight: 600;
     justify-content: center;
 }
-
 /* Strelica izbornika */
 :deep(.measurement-select-control .q-icon) {
     color: #0F1A2B;

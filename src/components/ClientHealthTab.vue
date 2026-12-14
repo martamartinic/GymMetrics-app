@@ -680,21 +680,18 @@ function addClientHealth() {
     border: none;
     padding: 4px 0;
 }
-
 /* Tekst opcija izbornika */
 :deep(.health-type-popup .q-item) {
     color: #BDC4D4;
     font-size: 14px;
     border: none;
 }
-
 /* Trenutačno odabrana opcija */
 :deep(.health-type-popup .q-item--active) {
     background: rgba(168, 185, 204, 0.18);
     color: #BDC4D4;
     border: none;
 }
-
 /* Izgled izbornika */
 :deep(.health-select-control .q-field__control) {
     background: #A8B9CC;
@@ -702,7 +699,6 @@ function addClientHealth() {
     border: none;
     min-height: 42px;
 }
-
 /* Tekst odabrane vrste */
 :deep(.health-select-control .q-field__native),
 :deep(.health-select-control .q-field__input) {
@@ -710,7 +706,6 @@ function addClientHealth() {
     font-weight: 600;
     justify-content: center;
 }
-
 /* Strelica izbornika */
 :deep(.health-select-control .q-icon) {
     color: #0F1A2B;
