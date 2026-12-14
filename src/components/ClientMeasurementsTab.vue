@@ -189,18 +189,31 @@
         </div>
       </div>
 
-      <!-- Gumb za prikaz sljedećih pet zapisa -->
-      <div v-if="visibleMeasurementCount < filteredMeasurements.length" class="show-more-container">
-        <q-btn
-          flat
-          rounded
-          class="show-more-button"
-          label="PRIKAŽI VIŠE"
-          @click="showMoreMeasurements"
-        />
-      </div>
+            <!-- Gumb za prikaz sljedećih pet zapisa -->
+            <div
+                v-if="filteredMeasurements.length > 5"
+                class="show-more-container"
+            >
+                <q-btn
+                    v-if="visibleMeasurementCount < filteredMeasurements.length"
+                    flat
+                    rounded
+                    class="show-more-button"
+                    label="PRIKAŽI VIŠE"
+                    @click="showMoreMeasurements"
+                />
+                <!-- PRIKAŽI MANJE -->
+                <q-btn
+                    v-if="visibleMeasurementCount > 5"
+                    flat
+                    rounded
+                    class="show-more-button"
+                    label="Prikaži manje"
+                    @click="visibleMeasurementCount = 5"
+                />
+            </div>
+        </div>
     </div>
-  </div>
 
   <!-- Dijalog za potvrdu brisanja mjerenja -->
   <q-dialog v-model="showDeleteDialog">
@@ -759,7 +772,6 @@ onMounted(async () => {
   margin: 20px 0;
   min-width: 0;
 }
-
 /* Oznaka izbornika */
 .measurement-select-label {
   color: #bdc4d4;
@@ -767,14 +779,12 @@ onMounted(async () => {
   font-weight: 800;
   flex-shrink: 0;
 }
-
 /* Izbornik zauzima preostali prostor */
 .measurement-select-control {
   flex: 1;
   min-width: 0;
   min-height: 42px;
 }
-
 /* Pozadina izbornika */
 :deep(.measurement-type-popup) {
   background: #1c2e4a;
@@ -813,7 +823,6 @@ onMounted(async () => {
   font-weight: 600;
   justify-content: center;
 }
-
 /* Strelica izbornika */
 :deep(.measurement-select-control .q-icon) {
   color: #0f1a2b;

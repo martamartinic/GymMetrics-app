@@ -604,7 +604,7 @@ onMounted(async () => {
 /* Zaglavlje ekrana */
 .page-header {
   flex-shrink: 0;
-  height: 58px;
+  height: 100px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -639,7 +639,6 @@ onMounted(async () => {
   overflow-x: hidden;
   padding: 12px 16px 28px;
   box-sizing: border-box;
-  margin-top: 12px;
 }
 
 /* Glavni kontejner datuma i kategorija */
@@ -653,7 +652,7 @@ onMounted(async () => {
 /* Polje datuma nalaza */
 .measurement-input {
   width: 100%;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 /* Visina i pozadina polja datuma */

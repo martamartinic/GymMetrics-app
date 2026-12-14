@@ -418,7 +418,7 @@ watch(
   font-size: 12px !important;
   font-weight: 600 !important;
 }
-/* Dodatno ciljanje prvog dijela popup prozora u kojem je naslov */
+/* Dodatno -- prvi dio popup prozora u kojem je naslov */
 :global(.q-popup-edit > .q-card__section:first-child) {
   color: #bdc4d4 !important;
   font-size: 12px !important;

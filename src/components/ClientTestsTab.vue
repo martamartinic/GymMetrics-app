@@ -189,12 +189,32 @@
         </div>
       </div>
 
-      <!-- Gumb PRIKAŽI VIŠE za prikaz sljedećih pet zapisa -->
-      <div v-if="visibleTestCount < filteredTests.length" class="show-more-container">
-        <q-btn flat rounded class="show-more-button" label="PRIKAŽI VIŠE" @click="showMoreTests" />
-      </div>
+            <!-- Gumb PRIKAŽI VIŠE za prikaz sljedećih pet zapisa -->
+            <div
+                v-if="filteredTests.length > 5"
+                class="show-more-container"
+            >
+                <q-btn
+                    v-if="visibleTestCount < filteredTests.length"
+                    flat
+                    rounded
+                    class="show-more-button"
+                    label="PRIKAŽI VIŠE"
+                    @click="showMoreTests"
+                />
+                <!-- PRIKAŽI MANJE -->
+                <q-btn
+                    v-if="visibleTestCount > 5"
+                    flat
+                    rounded
+                    class="show-more-button"
+                    label="Prikaži manje"
+                    @click="visibleTestCount = 5"
+                />
+            </div>
+        </div>
     </div>
-  </div>
+
 
   <!-- Dijalog za potvrdu brisanja testa -->
   <q-dialog v-model="showDeleteDialog">

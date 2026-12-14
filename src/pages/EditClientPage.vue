@@ -138,48 +138,53 @@
       </div>
 
       <!-- OBRUBLJEN KONTEJNER ZA CILJEVE KLIJENTA -->
-      <div class="goals-container">
-        <!-- UNUTARNJI KONTAJNER ELEMENATA CILJA -->
-        <div class="goals-controls">
-          <div class="goals-label">Cilj klijenta:</div>
+            <div class="goals-container">
+                <!-- UNUTARNJI KONTAJNER ELEMENATA CILJA -->
+                <div class="goals-controls">
+                    <div class="goals-label"> Cilj klijenta: </div>
+                    
+                    <q-btn-dropdown
+                        rounded
+                        :label="selectedGoal ? selectedGoal.name : 'Učitavanje ciljeva...'"
+                        aria-haspopup="menu"
+                        class="goal-dropdown-button"
+                        dropdown-icon="expand_more"
+                    >
 
-          <q-btn-dropdown
-            rounded
-            :label="selectedGoal ? selectedGoal.name : 'Učitavanje ciljeva...'"
-            aria-haspopup="menu"
-            class="goal-dropdown-button"
-            dropdown-icon="expand_more"
-          >
-            <!-- LISTA CILJEVA (STVARNI PODACI) IZ BAZE (SEED PODACI) -->
-            <q-list class="goal-dropdown-menu">
-              <!-- Kreiranje jedne stavke za svaki cilj iz baze: -->
-              <q-item
-                v-for="goal in goals"
-                :key="goal.id"
-                clickable
-                v-close-popup
-                @click="selectGoal(goal)"
-              >
-                <!-- Sekcija unutar stavke dropdowna. -->
-                <q-item-section>
-                  <q-item-label> {{ goal.name }} </q-item-label>
-                </q-item-section>
-              </q-item>
-            </q-list>
-          </q-btn-dropdown>
+                        <!-- LISTA CILJEVA (STVARNI PODACI) IZ BAZE (SEED PODACI) -->
+                        <q-list class="goal-dropdown-menu">
+                            <!-- Kreiranje jedne stavke za svaki cilj iz baze: -->
+                            <q-item  
+                                v-for="goal in goals"
+                                :key="goal.id"
+                                clickable
+                                v-close-popup 
+                                :active="selectedGoal?.id === goal.id"
+                                active-class="goal-option-selected"
+                                @click="selectGoal(goal)"
+                            >          
+                             <!-- Sekcija unutar stavke dropdowna. -->               
+                                <q-item-section>
+                                <q-item-label> {{goal.name}} </q-item-label>
+                                </q-item-section>
+                            </q-item>
 
-          <!-- GUMB DODAJ NOVI CILJ ZA OTVARANJE POPUP PROZORA -->
-          <q-btn
-            unelevated
-            rounded
-            color="secondary"
-            class="add-goals-button"
-            label="Dodaj novi cilj"
-            :loading="loading"
-            @click="addGoal"
-          />
+                        </q-list>
+
+                    </q-btn-dropdown>
+            
+                    <!-- GUMB DODAJ NOVI CILJ ZA OTVARANJE POPUP PROZORA -->
+                    <q-btn
+                        unelevated
+                        rounded
+                        color="secondary"
+                        class="add-goals-button"
+                        label="Dodaj novi cilj"
+                        :loading="loading"
+                        @click="addGoal"
+                    />
+            </div>
         </div>
-      </div>
 
       <!-- DONJI DIO EKRANA -->
       <div class="buttons-container">
@@ -701,7 +706,7 @@ onMounted(async () => {
   border-radius: 16px;
   padding: 14px;
   box-sizing: border-box;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 /* KONTEJNER ZA CILJ KLIJENTA */
@@ -731,15 +736,38 @@ onMounted(async () => {
   background: #a8b9cc;
   color: #0f1a2b;
 }
-/* POPIS CILJEVA U DROPDOWNU */
-.goal-dropdown-menu {
-  background: #1c2e4a;
-  color: #bdc4d4;
-  min-width: 220px;
+
+/* DROPDOWM MENI */
+/* GUMB DROPDOWNA */
+.goal-dropdown-button {
+  width: 100%;
+  background: #A8B9CC;
+  color: #0F1A2B;
 }
-/* TEKST POJEDINOG CILJA */
-.goal-dropdown-menu .q-item {
-  color: #bdc4d4;
+/* POZADINA DROPDOWN IZBORNIKA */
+:global(.goal-dropdown-menu) {
+  background: #0a121d !important;
+  color: #FFFFFF !important;
+  min-width: 220px;
+
+}
+/*  OPCIJE */
+:global(.goal-dropdown-menu .q-item) {
+  color: #FFFFFF !important;
+  background: transparent  !important;
+  min-height: 42px;
+}
+/* TEKST OPCIJA */
+:global(.goal-dropdown-menu .q-item__label) {
+  color: #FFFFFF !important;
+  font-weight: 500;
+}
+:global(.goal-dropdown-menu .goal-option-selected) {
+  background: transparent !important;
+}
+:global(.goal-dropdown-menu .goal-option-selected .q-item__label) {
+  color: #52677D !important;
+  font-weight: 600;
 }
 /* GUMB ZA DODAVANJE NOVOG CILJA */
 .add-goals-button {
@@ -758,8 +786,9 @@ onMounted(async () => {
 /* GUMB SPREMI */
 .save-button {
   width: 100%;
-  height: 52px;
-  font-size: 18px;
+  min-height: 46px;
+  background: #BDC4D4;
+  font-weight: 700;
 }
 
 /* POZADINA POPUPA ZA DODAVANJE NOVOG CILJA */

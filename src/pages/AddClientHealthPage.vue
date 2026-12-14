@@ -346,13 +346,13 @@ async function saveClientHealth() {
 }
 /* Zaglavlje ekrana */
 .page-header {
-  flex-shrink: 0;
-  height: 58px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  position: relative;
+    flex-shrink: 0;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    position: relative;
 }
 /* Naslov ekrana */
 .page-title {

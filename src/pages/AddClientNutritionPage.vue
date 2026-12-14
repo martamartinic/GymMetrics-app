@@ -277,13 +277,13 @@ async function saveClientNutrition() {
 }
 /* Zaglavlje ekrana */
 .page-header {
-  flex-shrink: 0;
-  height: 58px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  position: relative;
+    flex-shrink: 0;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    position: relative;
 }
 /* Naslov ekrana */
 .page-title {
@@ -305,11 +305,11 @@ async function saveClientNutrition() {
 }
 /* Područje koje se može pomicati */
 .page-scroll-area {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 12px 16px 20px;
-  box-sizing: border-box;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 16px 10px;
+    box-sizing: border-box;
 }
 
 /* KONTEJNER SA POLJIMA ZA UNOS */
@@ -320,9 +320,9 @@ async function saveClientNutrition() {
   box-sizing: border-box;
 }
 /* RAZMAK IZMEĐU POLJA ZA UNOS */
-.nutrition-input {
-  width: 100%;
-  margin-bottom: 8px;
+.nutrition-input{
+    width: 100%;
+    margin-bottom: 2px;
 }
 /* ujednačena visina i pozadina polja */
 :deep(.nutrition-input .q.field__control) {

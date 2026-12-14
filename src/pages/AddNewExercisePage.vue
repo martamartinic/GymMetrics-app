@@ -341,12 +341,12 @@ onMounted(async () => {
 
 /* Zaglavlje stranice */
 .page-header {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 58px;
-  flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 80px;
+    flex-shrink: 0;
 }
 
 /* Naslov stranice u dva retka */

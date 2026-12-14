@@ -1,9 +1,9 @@
 // app global css
 
 body {
-  background: #0f1a2b; //deep navy
-  color: #bdc4d4; //ivory
-  font-family: 'Roboto', sans-serif;
+    background: #0F1A2B; //deep navy
+    color: #BDC4D4;      //ivory
+    font-family: "Roboto", sans-serif;
 } //body zagrada
 
 .auth-card {
@@ -17,10 +17,9 @@ body {
 }
 
 .page-background {
-  height: 100dvh;
-  min-height: 0 !important;
-  max-height: 100dvh;
-  overflow: hidden;
-
-  background: #0f1a2b;
+   height: 100dvh;
+    min-height: 0 !important;
+    max-height: 100dvh;
+    overflow: hidden;
+    background: #0F1A2B;
 }

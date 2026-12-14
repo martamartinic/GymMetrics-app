@@ -219,20 +219,32 @@
         </div>
       </div>
 
-      <!-- GUMB PRIKAŽI VIŠE -->
-      <div v-if="visiblePressureCount < allPressures.length" class="show-more-container">
-        <q-btn
-          flat
-          rounded
-          class="show-more-button"
-          label="PRIKAŽI VIŠE"
-          @click="showMorePressures"
-        />
-      </div>
-    </div>
-    <!-- <div class="pressure-history-container"> -->
-  </div>
-  <!-- <div class="client-health-tab"> -->
+        <!-- GUMB PRIKAŽI VIŠE -->
+        <div
+            v-if="allPressures.length > 5"
+            class="show-more-container"
+          >
+            <q-btn
+                v-if="visiblePressureCount < allPressures.length"
+                flat
+                rounded
+                class="show-more-button"
+                label="PRIKAŽI VIŠE"
+                @click="showMorePressures"
+            />
+             <!-- PRIKAŽI MANJE -->
+            <q-btn
+                v-if="visiblePressureCount > 5"
+                flat
+                rounded
+                class="show-more-button"
+                label="Prikaži manje"
+                @click="visiblePressureCount = 5"
+            />
+        </div>
+
+    </div> <!-- <div class="pressure-history-container"> -->
+  </div> <!-- <div class="client-health-tab"> -->
 </template>
 
 <script setup>
@@ -666,21 +678,18 @@ function addClientHealth() {
   border: none;
   padding: 4px 0;
 }
-
 /* Tekst opcija izbornika */
 :deep(.health-type-popup .q-item) {
   color: #bdc4d4;
   font-size: 14px;
   border: none;
 }
-
 /* Trenutačno odabrana opcija */
 :deep(.health-type-popup .q-item--active) {
   background: rgba(168, 185, 204, 0.18);
   color: #bdc4d4;
   border: none;
 }
-
 /* Izgled izbornika */
 :deep(.health-select-control .q-field__control) {
   background: #a8b9cc;
@@ -688,7 +697,6 @@ function addClientHealth() {
   border: none;
   min-height: 42px;
 }
-
 /* Tekst odabrane vrste */
 :deep(.health-select-control .q-field__native),
 :deep(.health-select-control .q-field__input) {
@@ -696,7 +704,6 @@ function addClientHealth() {
   font-weight: 600;
   justify-content: center;
 }
-
 /* Strelica izbornika */
 :deep(.health-select-control .q-icon) {
   color: #0f1a2b;
@@ -1050,4 +1057,16 @@ function addClientHealth() {
   text-align: center;
   padding: 20px 10px;
 }
+
+/* PRIKAŽI VIŠE/PRIKAŽI MANJE KONTEJNER */
+.show-more-container{
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+}
+.show-more-button{
+    color: #BDC4D4;
+    font-weight: 600;
+}
+
 </style>

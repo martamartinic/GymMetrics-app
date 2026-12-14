@@ -553,14 +553,14 @@ onMounted(async () => {
   box-sizing: border-box;
 }
 /* ZAGLAVLJE EKRANA */
-.page-header {
-  flex-shrink: 0;
-  height: 58px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  position: relative;
+.page-header{
+    flex-shrink: 0;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    position: relative;
 }
 /* Naslov ekrana */
 .page-title {
