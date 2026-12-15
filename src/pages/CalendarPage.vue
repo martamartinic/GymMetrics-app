@@ -675,6 +675,7 @@ onMounted(async () => {
   gap: 18px;
   flex-shrink: 0;
   padding: 20px 0 26px;
+  margin-top: 14px;
 }
 
 /* Naslov ekrana */

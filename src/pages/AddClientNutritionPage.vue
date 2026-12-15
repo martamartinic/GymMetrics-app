@@ -259,9 +259,11 @@ async function saveClientNutrition() {
     saving.value = false
   } //finally zagrada
 } //saveClientNutrition zagrada
+
 </script>
 
 <style scoped>
+
 /* GLAVNA POZADINA EKRANA ZA UNOS PREHRANE KLIJENTA */
 .add-client-nutrition-page {
   height: 100%;
@@ -277,13 +279,14 @@ async function saveClientNutrition() {
 }
 /* Zaglavlje ekrana */
 .page-header {
-    flex-shrink: 0;
-    height: 100px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 12px;
-    position: relative;
+  flex-shrink: 0;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  position: relative;
+  margin-top: 14px;
 }
 /* Naslov ekrana */
 .page-title {

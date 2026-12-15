@@ -58,8 +58,12 @@ function logout() {
 </script>
 
 <style scoped>
+
 .app-header {
   background: #0F1A2B; /* #111827; */
+
+  /* Sigurna zona iznad headera */
+  padding-top: var(--app-safe-top, 0px);
 }
 
 .app-toolbar {
@@ -93,7 +97,6 @@ function logout() {
   color: #bdc4d4;
   font-size: 18px;
   font-weight: 700;
-  /* letter-spacing: 1.5px; */
 }
 /* METRICS */
 .app-name2 {
@@ -117,4 +120,5 @@ function logout() {
     padding: 0 10px;
   }
 }
+
 </style>

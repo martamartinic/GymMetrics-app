@@ -450,6 +450,7 @@ onMounted(async () => {
   justify-content: center;
   position: relative;
   padding: 20px 0 26px;
+  margin-top: 14px;
 }
 
 /* NASLOV */
@@ -463,10 +464,10 @@ onMounted(async () => {
 /* X GUMB */
 .close-button {
   position: absolute;
-  right: 0;
+  right: 12px;
   color: #bdc4d4;
-  width: 38px;
-  height: 38px;
+  padding: 0;
+  min-width: 0;
 }
 
 /* FORMA */

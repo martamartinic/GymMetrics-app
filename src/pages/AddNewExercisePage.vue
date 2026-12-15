@@ -341,12 +341,13 @@ onMounted(async () => {
 
 /* Zaglavlje stranice */
 .page-header {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 80px;
-    flex-shrink: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  flex-shrink: 0;
+  margin-top: 14px;
 }
 
 /* Naslov stranice u dva retka */
@@ -365,8 +366,10 @@ onMounted(async () => {
 /* Gumb za zatvaranje stranice */
 .close-button {
   position: absolute;
-  right: 0;
+  right: 12px;
   color: #bdc4d4;
+  padding: 0;
+  min-width: 0;
 }
 
 /* Područje za pomicanje sadržaja */

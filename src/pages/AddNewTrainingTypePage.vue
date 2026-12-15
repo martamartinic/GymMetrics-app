@@ -304,6 +304,7 @@ onMounted(async () => {
   justify-content: center;
   min-height: 58px;
   flex-shrink: 0;
+  margin-top: 14px;
 }
 
 /* Naslov stranice */
@@ -318,8 +319,10 @@ onMounted(async () => {
 /* Gumb za zatvaranje stranice */
 .close-button {
   position: absolute;
-  right: 0;
+  right: 12px;
   color: #bdc4d4;
+  padding: 0;
+  min-width: 0;
 }
 
 /* Područje za pomicanje sadržaja */

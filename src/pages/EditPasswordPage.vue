@@ -75,10 +75,12 @@
         @click="savePassword"
       />
     </div>
+    
   </q-page>
 </template>
 
 <script setup>
+
 // Uvoz potrebnih funkcija i servisa
 import { ref } from 'vue'
 
@@ -177,9 +179,11 @@ async function savePassword() {
     saving.value = false
   } //finally zagrada
 } //savePassword zagrada
+
 </script>
 
 <style scoped>
+
 /* Glavni kontejner ekrana */
 .edit-password-page {
   background: var(--q-dark-page);
@@ -244,4 +248,5 @@ async function savePassword() {
   font-weight: 700;
   margin-top: 24px;
 }
+
 </style>

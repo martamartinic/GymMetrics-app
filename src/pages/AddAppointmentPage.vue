@@ -368,6 +368,7 @@ onMounted(async () => {
   min-height: 80px;
   flex-shrink: 0;
   padding-top: 8px;
+  margin-top: 14px;
 }
 
 /* Naslov ekrana u dva retka */
@@ -386,8 +387,10 @@ onMounted(async () => {
 /* Gumb za zatvaranje ekrana */
 .close-button {
   position: absolute;
-  right: 8px;
+  right: 12px;
   color: #bdc4d4;
+  padding: 0;
+  min-width: 0;
 }
 
 /* Područje za pomicanje sadržaja */

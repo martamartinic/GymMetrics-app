@@ -246,6 +246,7 @@ onMounted(() => {
   justify-content: center;
   position: relative;
   padding: 20px 0 26px;
+  margin-top: 14px;
 }
 
 /* Naslov ekrana */

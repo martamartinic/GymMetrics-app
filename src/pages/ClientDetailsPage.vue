@@ -1102,6 +1102,7 @@ onMounted(async () => {
   justify-content: center; /* Naslov ide u sredinu. */
   padding: 0 12px; /* Unutarnji horizontalni razmak. */
   position: relative; /* Omogućuje apsolutno pozicioniranje X gumba. */
+  margin-top: 14px;
 }
 /* Naslov DETALJI KLIJENTA */
 .page-title {

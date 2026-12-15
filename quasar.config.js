@@ -79,7 +79,11 @@ export default defineConfig((/* ctx */) => {
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
     framework: {
-      config: {},
+      config: {
+        capacitor: {
+          androidStatusBarPadding: true, //da q-header i q-footer uzimaju u obzir sigurnosnu zonu android uređaja da ne smeta statusna traka...
+        }, //capacitor zagrada
+      }, //config zagrada
 
       // iconSet: 'material-icons', // Quasar icon set
       // lang: 'en-US', // Quasar language pack

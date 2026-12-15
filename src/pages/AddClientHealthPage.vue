@@ -353,6 +353,7 @@ async function saveClientHealth() {
     justify-content: center;
     padding: 0 12px;
     position: relative;
+    margin-top: 14px;
 }
 /* Naslov ekrana */
 .page-title {

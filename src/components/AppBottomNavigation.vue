@@ -10,7 +10,7 @@
             no-caps
             active-color="secondary"
             inactive-color="tertiary"
-            indicator-color="secondary"
+            indicator-color="primary"
             class="bottom-navigation"
             @update:model-value="navigateToTab"
         >
@@ -110,11 +110,23 @@ function navigateToTab(tabName) {
 /* Pozadina donje navigacije */
 .app-footer {
     background:#0F1A2B; /* #111827;*/
+
+    /* Sigurna zona iznad Android navigacijskih tipki */
+   padding-bottom: var(--app-safe-bottom, 0px);
 }
 
 /* Visina donje navigacije */
 .bottom-navigation {
     min-height: 64px;
+}
+/* Aktivna kartica donje navigacije */
+.bottom-navigation :deep(.q-tab--active) {
+    background: rgba(82, 103, 125, 0.20); /*boja ispune oko aktivne ikone */
+}
+/* Aktivni indikator */
+.bottom-navigation :deep(.q-tab__indicator) {
+    background: #52677d !important; /*boja crte ispod aktivne ikone */
+    height: 4px; /*debljina crte ispod aktivne ikone */
 }
 
 </style>

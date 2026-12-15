@@ -1,5 +1,15 @@
 // app global css
 
+/* SIGURNE ZONE ANDROID UREĐAJA */
+html {
+  --app-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px) );
+  --app-safe-bottom: var( --safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)  );
+}
+/* Quasar obavijesti - odmak od Android statusne trake */
+.q-notifications__list--top {
+  padding-top: calc(var(--app-safe-top, 0px) + 8px);
+}
+
 body {
     background: #0F1A2B; //deep navy
     color: #BDC4D4;      //ivory

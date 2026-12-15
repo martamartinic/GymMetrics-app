@@ -377,6 +377,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   padding: 0 12px;
+  margin-top: 14px;
 }
 
 /* NASLOV EKRANA */
